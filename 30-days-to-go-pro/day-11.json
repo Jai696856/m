@@ -1,0 +1,322 @@
+{
+ "day": 11,
+ "title": "Day 11: The Secret",
+ "style": "comic",
+ "render3d": true,
+ "words_file": "audio/voicestudio/day-11-vs.wav.words.json",
+ "voices": {
+  "marcus": "narrator clone",
+  "dez": "designed: male, elderly, very low pitch"
+ },
+ "optionsTitle": [
+  "DAY 12:",
+  "WHAT NEXT?"
+ ],
+ "ctaComment": "A, B or the secret C? 🔒👇",
+ "teams": [
+  "MARCUS",
+  "DEZ"
+ ],
+ "statsBefore": [
+  [
+   "SPD",
+   30
+  ],
+  [
+   "SHO",
+   35
+  ],
+  [
+   "PAS",
+   37
+  ],
+  [
+   "DRI",
+   37
+  ],
+  [
+   "DEF",
+   24
+  ],
+  [
+   "PHY",
+   34
+  ]
+ ],
+ "statsAfter": [
+  [
+   "SPD",
+   33,
+   "Speed"
+  ],
+  [
+   "SHO",
+   35,
+   ""
+  ],
+  [
+   "PAS",
+   37,
+   ""
+  ],
+  [
+   "DRI",
+   41,
+   "Dribbling"
+  ],
+  [
+   "DEF",
+   24,
+   ""
+  ],
+  [
+   "PHY",
+   34,
+   ""
+  ]
+ ],
+ "upBursts": [
+  [
+   "+4 DRI",
+   "Dribbling",
+   "#7c4dff"
+  ],
+  [
+   "+3 SPD",
+   "Speed",
+   "#2196f3"
+  ]
+ ],
+ "ovrBefore": 34,
+ "ovrAfter": 36,
+ "chunks": [
+  {
+   "scene": "d11open",
+   "lines": [
+    [
+     "marcus",
+     "Day eleven. You voted C... the secret. So I opened the envelope."
+    ]
+   ],
+   "text": "Day eleven. You voted C... the secret. So I opened the envelope."
+  },
+  {
+   "scene": "letter",
+   "lines": [
+    [
+     "marcus",
+     "Inside... a letter. An open trial at the academy in Barcelona. Day twenty-five. One spot. One chance."
+    ]
+   ],
+   "text": "Inside... a letter. An open trial at the academy in Barcelona. Day twenty-five. One spot. One chance."
+  },
+  {
+   "scene": "photo",
+   "lines": [
+    [
+     "marcus",
+     "And an old photo. A young player in a packed stadium. Number four. On the back... two words. Ask Dez."
+    ]
+   ],
+   "text": "And an old photo. A young player in a packed stadium. Number four. On the back... two words. Ask Dez."
+  },
+  {
+   "scene": "shed",
+   "lines": [
+    [
+     "marcus",
+     "I ran to the shed and held up the photo."
+    ],
+    [
+     "dez",
+     "That was me. Nineteen ninety-eight. One season in the big time... then my knee gave out."
+    ]
+   ],
+   "text": "I ran to the shed and held up the photo. That was me. Nineteen ninety-eight. One season in the big time... then my knee gave out."
+  },
+  {
+   "scene": "scout",
+   "lines": [
+    [
+     "dez",
+     "So I wrote to an old teammate. He scouts for the academy now. He saw your cage match... and he wants you there."
+    ]
+   ],
+   "text": "So I wrote to an old teammate. He scouts for the academy now. He saw your cage match... and he wants you there."
+  },
+  {
+   "scene": "teach",
+   "lines": [
+    [
+     "dez",
+     "But they'll test you one on one. So tonight, I teach you my move. The drag-back spin."
+    ]
+   ],
+   "text": "But they'll test you one on one. So tonight, I teach you my move. The drag-back spin."
+  },
+  {
+   "scene": "cage",
+   "play": "dz1",
+   "view": "side",
+   "gapAfter": 4,
+   "nohud": true,
+   "tag": "🎥 SIDE CAM",
+   "score": [
+    0,
+    0
+   ],
+   "lines": [
+    [
+     "marcus",
+     "First try... too slow. He took it every time."
+    ]
+   ],
+   "text": "First try... too slow. He took it every time."
+  },
+  {
+   "scene": "cage",
+   "play": "dz2",
+   "view": "drone",
+   "gapAfter": 3,
+   "nohud": true,
+   "score": [
+    0,
+    0
+   ],
+   "lines": [
+    [
+     "marcus",
+     "From above you can see it. Drag it back... spin away... into the space."
+    ]
+   ],
+   "text": "From above you can see it. Drag it back... spin away... into the space."
+  },
+  {
+   "scene": "cage",
+   "play": "dz2",
+   "view": "low",
+   "gapAfter": 3,
+   "nohud": true,
+   "score": [
+    0,
+    0
+   ],
+   "lines": [
+    [
+     "dez",
+     "There it is!"
+    ],
+    [
+     "marcus",
+     "Hour four. I finally beat him."
+    ]
+   ],
+   "text": "There it is! Hour four. I finally beat him."
+  },
+  {
+   "scene": "cage",
+   "play": "dz2",
+   "view": "replay",
+   "gapAfter": 2,
+   "nohud": true,
+   "score": [
+    0,
+    0
+   ],
+   "lines": [
+    [
+     "marcus",
+     "One more time. Slow."
+    ]
+   ],
+   "text": "One more time. Slow."
+  },
+  {
+   "scene": "fund",
+   "lines": [
+    [
+     "marcus",
+     "Fourteen days to the trial. Three hundred fifty-eight dollars saved. Eight hundred forty-two to go."
+    ]
+   ],
+   "text": "Fourteen days to the trial. Three hundred fifty-eight dollars saved. Eight hundred forty-two to go."
+  },
+  {
+   "scene": "key",
+   "lines": [
+    [
+     "dez",
+     "And take this. The key to my old locker. You'll know when."
+    ],
+    [
+     "marcus",
+     "Lana wouldn't stop sniffing it."
+    ]
+   ],
+   "text": "And take this. The key to my old locker. You'll know when. Lana wouldn't stop sniffing it."
+  },
+  {
+   "scene": "upgradeG",
+   "lines": [
+    [
+     "marcus",
+     "Card check. Dribbling: thirty-seven to forty-one. Speed: thirty to thirty-three. Overall... thirty-six!"
+    ]
+   ],
+   "text": "Card check. Dribbling: thirty-seven to forty-one. Speed: thirty to thirty-three. Overall... thirty-six!"
+  },
+  {
+   "scene": "options",
+   "letter": "A",
+   "title": "STREET SHOW",
+   "sub": "Freestyle downtown for tips",
+   "icon": "busk",
+   "lines": [
+    [
+     "marcus",
+     "Option A: freestyle tricks downtown for tips."
+    ]
+   ],
+   "text": "Option A: freestyle tricks downtown for tips."
+  },
+  {
+   "scene": "options",
+   "letter": "B",
+   "title": "CAGE CUP",
+   "sub": "$1,000 prize · tough teams",
+   "icon": "cagecup",
+   "lines": [
+    [
+     "marcus",
+     "Option B: enter the cage tournament. One thousand dollar prize."
+    ]
+   ],
+   "text": "Option B: enter the cage tournament. One thousand dollar prize."
+  },
+  {
+   "scene": "options",
+   "letter": "C",
+   "title": "THE LOCKER",
+   "sub": "Dez's old key",
+   "icon": "locker",
+   "secret": true,
+   "lines": [
+    [
+     "marcus",
+     "And the secret option C... use Dez's key."
+    ]
+   ],
+   "text": "And the secret option C... use Dez's key."
+  },
+  {
+   "scene": "cta3",
+   "lines": [
+    [
+     "marcus",
+     "Comment A, B... or the secret C. Day twelve."
+    ]
+   ],
+   "text": "Comment A, B... or the secret C. Day twelve."
+  }
+ ]
+}

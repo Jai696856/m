@@ -12,12 +12,15 @@ CAGE_SFX = {
     'cg2': [(0.3, 'kick'), (0.56, 'kick'), (0.67, 'roar')],
     'cg3': [(0.5, 'kick'), (0.66, 'roar')],
     'cg4': [(0.3, 'kick'), (0.5, 'kick'), (0.64, 'roar'), (0.92, 'whistle3')],
+    'dz1': [(0.5, 'kick'), (0.56, 'kick')],
+    'dz2': [(0.4, 'kick'), (0.6, 'kick'), (0.71, 'net')],
 }
 SFX = {
     'whistle': "sine=f=2900:d=0.45,volume=0.35,tremolo=f=30:d=0.6",
     'whistle3': "sine=f=2900:d=1.6,volume=0.35,tremolo=f=30:d=0.6,afade=t=out:st=1.3:d=0.3",
     'kick': "sine=f=70:d=0.18,volume=1.6,afade=t=out:st=0.02:d=0.16",
     'roar': "anoisesrc=d=3.5:c=pink:a=0.7,lowpass=f=2600,afade=t=in:d=0.2,afade=t=out:st=1.8:d=1.7",
+    'net': "anoisesrc=d=0.5:c=white:a=0.25,highpass=f=1200,afade=t=out:st=0.05:d=0.45",
     'groan': "anoisesrc=d=1.6:c=brown:a=0.5,lowpass=f=700,afade=t=in:d=0.2,afade=t=out:st=0.6:d=1.0",
 }
 
@@ -34,8 +37,10 @@ def main(ep_path, voice, out):
                 f = (p - 0.22) / 0.5 if c.get("view") == "replay" else p
                 if 0 <= f <= 1 and not (c.get("view") == "replay" and kind.startswith("whistle")):
                     events.append((T0 + f * (T1 - T0), kind))
-        if c["scene"] in ("cage", "cagecard", "cagewon"):
+        if c["scene"] in ("cage", "cagecard", "cagewon") and not c.get("nohud"):
             beds.append((T0, T1, "anoisesrc=c=pink:a=0.12,lowpass=f=1500,tremolo=f=0.35:d=0.35"))
+        if c.get("nohud") or c["scene"] == "teach":
+            beds.append((T0, T1, "anoisesrc=c=brown:a=0.05,lowpass=f=400"))
         if c["scene"] in ("bigmike", "shift", "tasha"):
             beds.append((T0, T1, "anoisesrc=c=white:a=0.03,highpass=f=3000,tremolo=f=7:d=0.5"))
     inputs, filters, labels = ["-i", voice], [], []

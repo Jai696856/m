@@ -2143,9 +2143,9 @@ function sCage(t, seg) {
   let sc = [...seg.score];
   if (p > scoredP + 0.02) sc[P_.goalAt[1]]++;
   const m = Math.floor(lerp(P_.min[0], P_.min[1], p));
-  s += scoreboard(t, { ...seg, teams: EP.teams }, sc, `${m}'`, view !== 'replay');
+  if (!seg.nohud) s += scoreboard(t, { ...seg, teams: EP.teams }, sc, `${m}'`, view !== 'replay');
   const tags = { side: '📺 BROADCAST CAM', drone: '🚁 DRONE CAM', low: '🎥 GROUND CAM', goal: '🥅 GOAL CAM', replay: '⏪ REPLAY · SLOW-MO' };
-  s += camTag(tags[view] || tags.side, seg.t0, t, view === 'replay' ? '#c62828' : '#1a1d24');
+  s += camTag((view !== 'side' && tags[view]) || seg.tag || tags.side, seg.t0, t, view === 'replay' ? '#c62828' : '#1a1d24');
   if (view !== 'replay') for (const [ep_, label, col, small] of P_.events) {
     const et = seg.t0 + ep_ * (seg.t1 - seg.t0);
     if (t > et && t < et + (small ? 1.4 : 2.4)) s += burst(540, small ? 620 : 560, label, small ? 56 : 84, col, et, t, small ? 4 : -4);
@@ -2228,13 +2228,14 @@ function artEnvelope(t) {
   return `<rect width="420" height="392" fill="#1a1030"/><circle cx="210" cy="190" r="${150 + 10 * Math.sin(t * 3)}" fill="#ffe082" opacity=".15"/>
   <g transform="translate(210,190) rotate(-6)"><rect x="-150" y="-95" width="300" height="190" rx="8" fill="#fff8e1" stroke="#111" stroke-width="6"/><path d="M-150,-95 L0,25 L150,-95" fill="none" stroke="#111" stroke-width="5"/>${crest(0, 45, 0.55)}</g>${txt(345, 330, '🔒', 60, '#fff')}`;
 }
+const OPT_ART = { shifts: artShifts, cageteam: artCageTeam, envelope: artEnvelope };
 const _sceneOptionsD10 = SCENES.options;
 SCENES.options = function (t, seg) {
   const opts = TL.filter(o => o.scene === 'options');
   if (opts.length < 3) return _sceneOptionsD10(t, seg);
   let s = COMIC_DEFS + `<rect width="${W}" height="${H}" fill="url(#cBlue)"/>`;
   s += `${txt(540, 230, EP.optionsTitle[0], 68, '#fff', 'filter="url(#tsh)"')}${txt(540, 315, EP.optionsTitle[1], 68, Y, 'filter="url(#tsh)"')}`;
-  const ART = { shifts: artShifts, cageteam: artCageTeam, envelope: artEnvelope };
+  const ART = OPT_ART;
   opts.forEach((o, i) => {
     const appear = eo((t - o.t0) / 0.45);
     if (appear <= 0) return;
@@ -2284,5 +2285,215 @@ cam3d = function (t, seg) {
     case 'payday': return { cam: 'wide', t, blur: true };
     case 'envelope': return { cam: 'wide', t, blur: true, night: true };
     default: return _cam3d_d9(t, seg);
+  }
+};
+
+// ===================================================================== DAY 11: THE SECRET (envelope, Dez's past, the drag-back spin)
+Object.assign(LOOKS, {
+  dezY: { top: '#1565c0', topD: '#0d47a1', pants: '#fff', pantsD: '#ddd', skin: '#7a4a30', skinD: '#5e3722', hair: '#1a0f0a', shoe: '#111', num: 4 },
+});
+// training plays on the cage pitch (attacking the goal at x = -72)
+Object.assign(CAGE, {
+  dz1: { // too slow: Dez pokes it away
+    ball: [[0, -96, 0, -1], [0.4, -88.1, 0, -0.85], [0.5, -87.7, 0, -0.9], [0.56, -86.9, 0, -1.5], [0.8, -80, 0, -3], [1, -77.5, 0, -3.4]],
+    dribbler: [[0, 0.4, 'marcus']],
+    actors: [
+      { who: 'dez', keys: [[0, -86, -1], [0.45, -86.9, -1], [0.56, -87.1, -1.3], [1, -87, -1.2]], face: -1, pose: (p, t) => p < 0.45 ? pose('idle', t) : p < 0.56 ? pose('kick', t, (p - 0.45) / 0.11) : pose('point', t) },
+      { who: 'marcus', keys: [[0, -96.6, -1], [0.4, -88.8, -1], [0.55, -89, -0.8], [1, -89.6, -0.6]], pose: (p, t) => p < 0.4 ? pose('dribble', t) : p < 0.54 ? pose('stepover', t) : pose('sad', t) },
+    ],
+    goalAt: [2, 0], min: [0, 0],
+    events: [[0.42, 'STEPOVER?', '#7c4dff', 1], [0.58, 'TOO SLOW ❌', '#c62828', 0]],
+  },
+  dz2: { // drag back, spin, finish
+    ball: [[0, -96, 0, -1], [0.3, -87.9, 0, -1], [0.36, -88.9, 0, -1], [0.44, -87.3, 0, 1.1], [0.58, -82.1, 0, 0.5], [0.6, -81.8, 0, 0.45], [0.7, -71.4, 1.2, -2.4], [1, -71, 0.2, -2.4]],
+    dribbler: [[0, 0.3, 'marcus'], [0.45, 0.57, 'marcus']],
+    actors: [
+      { who: 'dez', keys: [[0, -86.4, -1], [0.3, -87.2, -1], [0.38, -87.6, -1.3], [0.5, -87.6, -1.5], [1, -87.3, -1.4]], face: -1, pose: (p, t) => p < 0.3 ? pose('idle', t) : p < 0.42 ? pose('kick', t, (p - 0.3) / 0.12) : p < 0.72 ? pose('sad', t) : pose('point', t) },
+      { who: 'marcus', keys: [[0, -96.6, -1], [0.3, -88.6, -1], [0.36, -89.2, -1], [0.44, -88.3, 0.9], [0.58, -82.7, 0.4], [1, -82, 0.4]], pose: (p, t) => p < 0.3 ? pose('dribble', t) : p < 0.36 ? pose('stepover', t) : p < 0.44 ? pose('run', t) : p < 0.58 ? pose('dribble', t) : p < 0.68 ? pose('strike', t, (p - 0.58) / 0.1) : p > 0.72 ? pose('celebrate', t) : pose('idle', t) },
+    ],
+    goalAt: [0.7, 0], min: [0, 0],
+    events: [[0.31, 'DRAG-BACK ↩️', '#7c4dff', 1], [0.4, 'SPIN 🌀', '#2196f3', 1], [0.72, 'GOAL! ⚽', '#2ecc71', 0]],
+  },
+});
+
+const SEPIA = `<filter id="sepia"><feColorMatrix type="matrix" values=".39 .77 .19 0 0 .35 .69 .17 0 0 .27 .53 .13 0 0 0 0 0 1 0"/></filter>`;
+function envelopeArt(open, t) {
+  const flap = open ? -1 : 1;
+  return `<rect x="-230" y="-150" width="460" height="300" rx="12" fill="#fff8e1" ${ink(8)}/>
+    ${open ? `<rect x="-190" y="${-150 - 170 * open}" width="380" height="250" fill="#fffdf5" ${ink(5)}/>${[0, 1, 2].map(i => `<path d="M-150,${-110 - 170 * open + i * 40} H${120 - i * 50}" stroke="#90a4ae" stroke-width="8" stroke-linecap="round"/>`).join('')}` : ''}
+    <path d="M-230,150 L0,-10 L230,150" fill="#fff3d6" ${ink(6)}/>
+    <path d="M-230,-150 L0,${40 * flap} L230,-150" fill="#ffecb3" ${ink(7)}/>${!open ? crest(0, 30, 0.5) : ''}`;
+}
+function sD11open(t, seg) {
+  let s = COMIC_DEFS + bgRect('cDusk');
+  s += burst(540, 330, 'DAY 11', 140, Y, seg.t0, t, -5);
+  const tB = kw(seg, 'voted'), tO = kw(seg, 'opened');
+  if (t > tB) s += `<g transform="translate(540,540) scale(${eb((t - tB) / 0.4)})" filter="url(#dsh)"><rect x="-320" y="-58" width="640" height="116" rx="58" fill="#7c4dff" ${ink(8)}/>${ctext(0, 4, 'C: THE SECRET 🔒✓', 52, '#fff')}</g>`;
+  const shake = t < tO ? Math.sin(t * 40) * 4 * clamp((t - seg.t0) / 2) : 0, op = clamp((t - tO) / 0.7);
+  s += `<circle cx="540" cy="960" r="${300 + 20 * Math.sin(t * 3)}" fill="#ffe082" opacity="${0.12 + 0.2 * op}" filter="url(#b30)"/>`;
+  s += `<g transform="translate(${540 + shake},980) rotate(${shake})" filter="url(#dsh)">${envelopeArt(eo(op), t)}</g>`;
+  if (t > tO) s += sparkles(540, 900, t, tO, 10, 420, '#ffe082');
+  s += athlete(250, 1800, 0.9, 'marcus', { ...pose(t > tO ? 'celebrate' : 'idle', t), expr: t > tO ? 'happy' : 'focus' }, t, 1, blinking(t));
+  s += dog(840, 1800, 0.95, t, t > tO ? 'run' : 'sit', -1);
+  return s;
+}
+function sLetter(t, seg) {
+  let s = COMIC_DEFS + `<rect width="${W}" height="${H}" fill="#0b0d1a" opacity=".55"/>`;
+  const p = eb((t - seg.t0) / 0.5);
+  s += `<g transform="translate(540,900) scale(${p}) rotate(${-2 + Math.sin(t) * 0.6})" filter="url(#dsh)"><rect x="-420" y="-620" width="840" height="1240" rx="14" fill="#fffdf5" ${ink(8)}/>
+    <path d="M-420,-460 H420" stroke="#a50044" stroke-width="6"/>${crest(0, -530, 0.7)}`;
+  const rows = [['trial', 'OPEN TRIAL', 78, '#111'], ['academy', 'YOUTH ACADEMY 🏟️', 54, '#1565c0'], ['twenty', '📅 DAY 25', 92, '#a50044'], ['spot', '1 SPOT', 70, '#111'], ['chance', '1 CHANCE', 70, '#e53935']];
+  rows.forEach(([k, l, sz, c], i) => {
+    const a = (k === 'twenty' ? kwN(seg, 'twenty-five.') < 1e8 ? kwN(seg, 'twenty-five.') : kw(seg, 'twenty') : kw(seg, k)) - 0.15;
+    if (t > a) s += `<g opacity="${eo((t - a) / 0.3)}" transform="translate(0,${-340 + i * 170}) scale(${0.8 + 0.2 * eb((t - a) / 0.4)})">${ctext(0, 0, l, sz, c)}</g>`;
+  });
+  s += `<text x="300" y="560" font-family="${FONT}" font-size="30" font-weight="700" fill="#777" text-anchor="end" font-style="italic">— a friend</text></g>`;
+  s += burst(860, 300, '😳', 80, '#7c4dff', seg.t0 + 0.4, t, 8);
+  return s;
+}
+function polaroid(t, flip, seg) {
+  // front: sepia stadium + young player #4 / back: "ASK DEZ"
+  const sx = Math.cos(flip * Math.PI), back = sx < 0;
+  let g = `<g transform="scale(${Math.abs(sx) || 0.01},1)"><rect x="-340" y="-420" width="680" height="840" rx="10" fill="#fbf7ea" ${ink(8)}/>`;
+  if (!back) {
+    g += `<g filter="url(#sepia)"><clipPath id="pcl"><rect x="-300" y="-380" width="600" height="620"/></clipPath><g clip-path="url(#pcl)">
+      <rect x="-300" y="-380" width="600" height="620" fill="#6d8fb8"/>
+      ${Array.from({ length: 7 }, (_, r) => Array.from({ length: 16 }, (_, c) => `<circle cx="${-300 + c * 40 + (r % 2) * 20}" cy="${-360 + r * 34}" r="13" fill="${['#c62828', '#1565c0', '#f4b41a', '#eee'][(r * 7 + c * 3) % 4]}"/>`).join('')).join('')}
+      <rect x="-300" y="-130" width="600" height="370" fill="#3f8f3a"/><path d="M-300,-60 H300" stroke="#fff" stroke-width="6" opacity=".7"/>
+      ${athlete(0, 230, 0.75, 'dezY', pose('celebrate', 0.3), 0.3, 1)}</g></g>
+      <rect x="-300" y="-380" width="600" height="620" fill="none" ${ink(5)}/>
+      <text x="0" y="320" font-family="${FONT}" font-size="44" font-weight="700" fill="#5d4037" text-anchor="middle" font-style="italic">'98 ⭐</text>`;
+  } else {
+    g += `<text x="0" y="-40" font-family="'Comic Sans MS','Marker Felt',${FONT}" font-size="130" font-weight="900" fill="#1a237e" text-anchor="middle" transform="rotate(-6)">ASK</text>
+      <text x="0" y="130" font-family="'Comic Sans MS','Marker Felt',${FONT}" font-size="150" font-weight="900" fill="#1a237e" text-anchor="middle" transform="rotate(-6)">DEZ.</text>`;
+  }
+  return g + '</g>';
+}
+function sPhoto(t, seg) {
+  let s = COMIC_DEFS + `<defs>${SEPIA}</defs><rect width="${W}" height="${H}" fill="#0b0d1a" opacity=".6"/>`;
+  const tB = kw(seg, 'back'), flip = clamp((t - tB) / 0.6);
+  const p = eb((t - seg.t0) / 0.5);
+  s += `<g transform="translate(540,940) scale(${p}) rotate(${3 - flip * 6})" filter="url(#dsh)">${polaroid(t, eo(flip), seg)}</g>`;
+  s += burst(260, 360, 'NUMBER 4', 56, '#1565c0', kw(seg, 'four'), t, -6);
+  if (t > kw(seg, 'Dez') - 0.1) s += burst(540, 1560, 'ASK DEZ?! 😱', 80, RED, kw(seg, 'Dez') - 0.1, t, 4);
+  return s;
+}
+function shedBG() {
+  return `<rect x="700" y="1240" width="360" height="480" fill="#5d4037" ${ink(7)}/><path d="M680,1250 L880,1120 L1080,1250Z" fill="#3e2723" ${ink(7)}/><rect x="820" y="1460" width="120" height="260" fill="#8d6e63" ${ink(5)}/>
+    <circle cx="760" cy="1330" r="22" fill="#ffe082" filter="url(#b30)"/><circle cx="760" cy="1330" r="10" fill="#fff8e1"/>`;
+}
+function sShed(t, seg) {
+  const tD = kw(seg, 'That'), tK = kw(seg, 'knee');
+  let s = COMIC_DEFS + `<defs>${SEPIA}</defs><rect width="${W}" height="${H}" fill="#0a1030" opacity=".4"/>` + shedBG();
+  s += athlete(720, 1790, 1.2, 'dez', pose(t < tD ? 'idle' : t < tK ? 'arms' : 'sad', t), t, -1, blinking(t, .5));
+  s += athlete(260, 1790, 0.95, 'marcus', { ...pose(t < tD ? 'point' : 'idle', t), expr: 'focus' }, t, 1, blinking(t));
+  if (t < tD + 1) s += `<g transform="translate(400,1300) rotate(-8) scale(.28)">${polaroid(t, 0, seg)}</g>`;
+  s += dog(470, 1800, 0.75, t, 'sit', 1);
+  if (t > tD - 0.1) s += bubble(540, 330, '"THAT WAS ME."', tD - 0.1, t, 64);
+  s += burst(300, 620, '1998 ⭐', 70, '#f4b41a', kwN(seg, 'nineteen'), t, -5);
+  s += burst(780, 640, 'ONE SEASON', 52, '#1565c0', kw(seg, 'season'), t, 5);
+  // flashback: the knee
+  if (t > tK - 0.4) {
+    const f = eo((t - tK + 0.4) / 0.5);
+    s += `<g opacity="${f}" filter="url(#dsh)"><g transform="translate(540,1010) rotate(-3)"><rect x="-400" y="-230" width="800" height="460" rx="10" fill="#fbf7ea" ${ink(8)}/>
+      <g filter="url(#sepia)"><rect x="-370" y="-200" width="740" height="400" fill="#3f8f3a"/><rect x="-370" y="-200" width="740" height="120" fill="#6d8fb8"/>
+      <g transform="rotate(-70 0 160)">${athlete(0, 160, 0.55, 'dezY', pose('sad', t), t, 1)}</g></g>
+      ${burst(250, -120, 'OUCH', 40, RED, tK, t, 8)}</g></g>`;
+  }
+  return s;
+}
+function sScout(t, seg) {
+  const tS = kw(seg, 'scouts'), tC = kw(seg, 'cage'), tW = kw(seg, 'wants');
+  let s = COMIC_DEFS + `<rect width="${W}" height="${H}" fill="#0a1030" opacity=".4"/>` + shedBG();
+  s += athlete(760, 1790, 1.1, 'dez', pose(t < tW ? 'arms' : 'point', t), t, -1, blinking(t, .5));
+  s += athlete(270, 1790, 0.95, 'marcus', { ...pose(t > tW ? 'celebrate' : 'idle', t), expr: t > tW ? 'happy' : 'focus' }, t, 1, blinking(t));
+  s += dog(480, 1800, 0.75, t, t > tW ? 'run' : 'sit', 1);
+  s += burst(300, 330, '✉️ OLD TEAMMATE', 50, '#1565c0', kw(seg, 'teammate'), t, -5);
+  if (t > tS - 0.2) {
+    // scout silhouette watching through the cage fence
+    const f = eo((t - tS + 0.2) / 0.5);
+    s += `<g opacity="${f}" transform="translate(540,${830 + (1 - f) * 80})" filter="url(#dsh)"><rect x="-330" y="-240" width="660" height="480" rx="24" fill="#101728" ${ink(8)}/>
+      <circle cx="160" cy="-160" r="40" fill="#ffe082" opacity=".8" filter="url(#b30)"/>
+      <path d="M-60,240 Q-60,40 0,20 Q60,40 60,240Z" fill="#05070f"/><circle cx="0" cy="-30" r="56" fill="#05070f"/><path d="M-62,-48 Q0,-120 62,-48Z" fill="#05070f"/>
+      <rect x="40" y="70" width="90" height="110" rx="6" fill="#fff" transform="rotate(12 85 125)" ${ink(4)}/>
+      <g stroke="#9aa7c0" stroke-width="4" opacity=".7">${Array.from({ length: 12 }, (_, i) => `<path d="M${-330 + i * 60},-240 l120,480 M${-210 + i * 60},-240 l-120,480"/>`).join('')}</g>
+      ${t > tC ? burst(180, -150, '👀 WATCHING', 40, '#7c4dff', tC, t, 6) : ''}</g>`;
+  }
+  if (t > tW - 0.1) s += bubble(540, 330, '"HE WANTS YOU THERE."', tW - 0.1, t, 52);
+  return s;
+}
+function sTeach(t, seg) {
+  const tM = kw(seg, 'move'), tD = kw(seg, 'drag');
+  let s = COMIC_DEFS;
+  s += athlete3(-87, 2.2, 'dez', pose(t < tM ? 'arms' : 'point', t), t, -1, blinking(t, .5), { max: 1.3 });
+  s += athlete3(-90.2, 2.6, 'marcus', pose(t > tD ? 'stepover' : 'idle', t), t, 1, blinking(t), { max: 1.3 });
+  s += ball3(-89.5, 0, 2.9, t, t > tD ? 400 : 0);
+  s += dog3(-92.5, 4, t, 'sit', 1);
+  s += bubble(540, 330, '"ONE ON ONE."', kw(seg, 'one') - 0.1, t, 60);
+  if (t > tD - 0.2) s += `<g transform="translate(540,620) scale(${eb((t - tD + 0.2) / 0.45)}) rotate(-3)" filter="url(#dsh)"><rect x="-400" y="-90" width="800" height="180" rx="34" fill="#7c4dff" ${ink(9)}/>${ctext(0, -18, 'THE DEZ TURN', 66, '#fff')}${ctext(0, 48, 'DRAG-BACK ↩️ + SPIN 🌀', 40, '#e1d5ff')}</g>`;
+  return s;
+}
+function sFund(t, seg) {
+  let s = COMIC_DEFS + bgRect('cBlue');
+  const tD = kwN(seg, 'fourteen'), tS = kw(seg, 'saved'), tG = kw(seg, 'go.');
+  // calendar
+  s += `<g transform="translate(300,520) rotate(-4) scale(${eb((t - tD) / 0.4)})" filter="url(#dsh)"><rect x="-190" y="-200" width="380" height="400" rx="26" fill="#fff" ${ink(8)}/><rect x="-190" y="-200" width="380" height="110" rx="26" fill="${RED}" ${ink(8)}/>${ctext(0, -145, 'TRIAL', 52, '#fff')}${ctext(0, 30, '14', 170, '#111')}${ctext(0, 140, 'DAYS', 50, '#555')}</g>`;
+  // jar / progress
+  const f = clamp((t - tS + 0.4) / 1.0), amt = Math.round(358 * eo(f));
+  s += `<g transform="translate(760,640)" filter="url(#dsh)"><rect x="-150" y="-260" width="300" height="420" rx="50" fill="#e3f2fd" opacity=".9" ${ink(8)}/><rect x="-120" y="-300" width="240" height="60" rx="14" fill="#8d6e63" ${ink(6)}/>
+    <clipPath id="jar"><rect x="-146" y="-256" width="292" height="412" rx="46"/></clipPath><rect clip-path="url(#jar)" x="-150" y="${160 - 420 * (358 / 1200) * eo(f)}" width="300" height="420" fill="#43a047"/>
+    ${ctext(0, -60, `$${amt}`, 70, '#111')}${ctext(0, 20, '/ $1,200', 40, '#333')}</g>`;
+  if (t > tG - 0.6) s += `<g transform="translate(540,1120) scale(${eb((t - tG + 0.6) / 0.4)})" filter="url(#dsh)"><rect x="-380" y="-80" width="760" height="160" rx="30" fill="#1a1d24" ${ink(8)}/>${ctext(0, 4, '$842 TO GO 😤', 70, RED)}</g>`;
+  s += athlete(300, 1800, 0.85, 'marcus', pose(t > tG ? 'tired' : 'idle', t), t, 1, blinking(t));
+  s += dog(780, 1810, 0.9, t, 'sit', -1);
+  return s;
+}
+function keyArt(x, y, s, rot) {
+  return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})"><circle cx="-90" cy="0" r="58" fill="#f4b41a" ${ink(8)}/><circle cx="-90" cy="0" r="24" fill="#1a1d24" ${ink(5)}/>
+    <rect x="-36" y="-16" width="200" height="32" fill="#f4b41a" ${ink(7)}/><path d="M120,16 v40 h22 v-40 M80,16 v30 h22 v-30" fill="#f4b41a" ${ink(6)}/>
+    <text x="-90" y="78" font-family="${FONT}" font-size="0" fill="#000">4</text></g>`;
+}
+function sKey(t, seg) {
+  const tK = kw(seg, 'key'), tL = kw(seg, 'Lana');
+  let s = COMIC_DEFS + `<rect width="${W}" height="${H}" fill="#0a1030" opacity=".45"/>` + shedBG();
+  s += athlete(760, 1790, 1.1, 'dez', pose(t < tK + 0.8 ? 'point' : 'arms', t), t, -1, blinking(t, .5));
+  s += athlete(260, 1790, 0.95, 'marcus', { ...pose('idle', t), expr: 'focus' }, t, 1, blinking(t));
+  if (t > tK - 0.3) {
+    const p = eb((t - tK + 0.3) / 0.5);
+    s += `<circle cx="540" cy="820" r="${260 * p}" fill="#ffe082" opacity=".2" filter="url(#b30)"/>` + keyArt(540, 820, 1.5 * p, -12 + Math.sin(t * 2) * 6) + sparkles(540, 820, t, tK, 8, 300, '#ffe082');
+    s += `<g transform="translate(540,1010)">${captionBox(0, 0, "🔑 LOCKER #4", tK, t, '#1a1d24', '#f4b41a', 48)}</g>`;
+  }
+  s += bubble(540, 330, '"YOU\'LL KNOW WHEN."', kw(seg, 'know') - 0.1, t, 56);
+  s += dog(470, 1800, 0.8, t, t > tL ? 'run' : 'sit', 1);
+  if (t > tL) s += burst(470, 1480, 'sniff sniff 🐶', 40, '#ff8a65', tL, t, -6);
+  return s;
+}
+// option art (Day 12)
+function artBusk(t) {
+  const up = Math.abs(Math.sin(t * 4));
+  return `<rect width="420" height="392" fill="#ff7043"/><rect y="300" width="420" height="92" fill="#8d6e63"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${i * 90}" y="40" width="60" height="200" fill="#ffccbc" opacity=".5"/>`).join('')}
+  ${athlete(150, 385, 0.38, 'marcus', pose('juggle', t, (t * 2) % 1), t, 1)}${comicBall(170, 250 - up * 70, 14, t * 500)}
+  <path d="M290,345 h90 l-12,40 h-66Z" fill="#212121" stroke="#111" stroke-width="5"/>${txt(335, 320, '💵', 40, '#fff')}${txt(320, 90, '🎤', 60, '#fff')}`;
+}
+function artCageCup(t) {
+  let s = `<rect width="420" height="392" fill="#0b1630"/><rect y="290" width="420" height="102" fill="#1b8a44"/>`;
+  for (let i = 0; i < 14; i++) s += `<path d="M${i * 32},0 L${i * 32 + 60},290 M${i * 32 + 60},0 L${i * 32},290" stroke="#5c6b8a" stroke-width="3" opacity=".6"/>`;
+  return s + `<circle cx="210" cy="150" r="${90 + 6 * Math.sin(t * 4)}" fill="#f4b41a" opacity=".25"/>${txt(210, 140, '🏆', 120, '#fff')}${txt(210, 255, '$1,000', 54, '#ffd60a')}${athlete(80, 385, 0.32, 'marcusK', pose('arms', t), t, 1)}${athlete(340, 385, 0.32, 'owl1', pose('arms', t), t, -1)}`;
+}
+function artLocker(t) {
+  return `<rect width="420" height="392" fill="#1a1030"/><circle cx="210" cy="190" r="${150 + 10 * Math.sin(t * 3)}" fill="#ffe082" opacity=".15"/>
+  <rect x="130" y="40" width="160" height="320" rx="8" fill="#546e7a" stroke="#111" stroke-width="6"/>${[0, 1, 2].map(i => `<path d="M160,${80 + i * 22} H260" stroke="#37474f" stroke-width="8"/>`).join('')}
+  ${txt(210, 200, '4', 70, '#f4b41a')}${keyArt(300, 300, 0.45, -20 + Math.sin(t * 3) * 8)}${txt(80, 330, '🔒', 50, '#fff')}`;
+}
+Object.assign(OPT_ART, { busk: artBusk, cagecup: artCageCup, locker: artLocker });
+Object.assign(SCENES, { d11open: sD11open, letter: sLetter, photo: sPhoto, shed: sShed, scout: sScout, teach: sTeach, fund: sFund, key: sKey });
+const _cam3d_d10 = cam3d;
+cam3d = function (t, seg) {
+  switch (seg.scene) {
+    case 'd11open': case 'letter': case 'photo': return { cam: 'wide', t, blur: true, night: true };
+    case 'shed': case 'scout': case 'key': return { cam: 'juggle', x: 40, t, k: 0.7, blur: true, night: true };
+    case 'teach': return { cam: 'free', pos: [-88.5 + Math.sin(t * 0.25) * 1.5, 2.0, 9.5], look: [-88.5, 1.0, 2.4], fov: 52, night: true, t };
+    case 'fund': return { cam: 'wide', t, blur: true };
+    default: return _cam3d_d10(t, seg);
   }
 };
