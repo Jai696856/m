@@ -64,6 +64,10 @@ button,input{font:inherit; color:inherit}
 .ico{width:24px; height:24px; image-rendering:pixelated; vertical-align:middle; flex:none}
 .ico.sm{width:18px; height:18px}
 .ico.xs{width:12px; height:12px}
+.tries{flex-basis:100%; margin:0; color:var(--dim); display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-height:22px}
+.tries .tp{width:12px; height:12px; border:2px solid #061a30; background:var(--gold); display:inline-block}
+.tries .tp.used{background:var(--bad)}
+.tries .wrong{color:#ffb0b0}
 .field .joinbox{flex:none}
 .mode b span{font-size:inherit; color:inherit}
 .start{gap:14px}
@@ -330,6 +334,7 @@ body:not(.on-menu) .water{background:none; padding:0; min-height:0}
           <input id="answer" name="answer" type="text" maxlength="60" placeholder="type and press Enter" spellcheck="false" autocapitalize="off">
           <button class="btn primary" id="digBtn" type="submit">Dive</button>
           <button class="btn" id="skipBtn" type="button">Pass</button>
+          <p class="tries" id="tryInfo" aria-live="polite"></p>
         </form>
         <div class="reveal" id="reveal" hidden></div>
         <div class="report" id="report" hidden></div>
@@ -746,30 +751,30 @@ TOPICS.mixed = null; // built at play time from every other sea
    SEAS (visual themes). water = colour at the top of each of six zones.
    ===================================================================== */
 const WORLDS = [
- {id:"wild", name:"Wild Kingdom", sea:"Coral Reef", accent:"#6ee07a", blurb:"Mammals, sharks, dog breeds, dinosaurs",
-  sky:["#a9dcf5","#e8f7fd"], water:["#4fd0d8","#2aa6c4","#17709a","#0e4568","#0a2a46","#061a2e"],
-  rock:["#c98f6a","#a8705a","#7a4f43"], glow:"#7affc4", life:["#ffb13d","#ff6b9a","#ffe14f","#6ee07a"], plant:"#3aa060",
-  zones:["Coral Shallows","Kelp Forest","Twilight Zone","Midnight Zone","Abyssal Plain","Hadal Trench"]},
- {id:"atlas", name:"World Atlas", sea:"Open Ocean", accent:"#ffb347", blurb:"Countries, capitals, landmarks, US cities",
+ {id:"wild", name:"Wild Kingdom", sea:"Fossil Dig", verb:"Digging", kind:"earth", tool:"shovel", decor:"jungle", fossil:"bone", gem:"gem", accent:"#6ee07a", blurb:"Mammals, sharks, dog breeds, dinosaurs",
+  sky:["#8fd0f2","#e2f6fc"], ground:"#46b04a", water:["#7b5734","#93603a","#6b7a5e","#474b54","#1d4a3d","#9c2e17"],
+  rock:["#c98f6a","#a8705a","#7a4f43"], glow:"#3dffa2", life:["#ffb13d","#ff6b9a","#ffe14f","#6ee07a"], plant:"#3aa060",
+  zones:["Topsoil","Root Clay","Mossy Stone","Bedrock","Emerald Vault","Magma Heart"]},
+ {id:"atlas", name:"World Atlas", sea:"Open Ocean", verb:"Diving", kind:"sea", accent:"#ffb347", blurb:"Countries, capitals, landmarks, US cities",
   sky:["#f6c38a","#fde8c8"], water:["#5cc8e8","#2f97c8","#1a64a0","#11406f","#0b2649","#06152b"],
   rock:["#b9a088","#8c7766","#5e4f45"], glow:"#ffe066", life:["#ffd447","#ff8a3d","#e6eef5","#5fe0f0"], plant:"#4f9a5a",
   zones:["Sunlit Swells","Blue Water","Twilight Zone","Midnight Zone","The Abyss","Ocean Trench"]},
- {id:"kitchen", name:"Kitchen Cosmos", sea:"Soda Sea", accent:"#ff8fc4", blurb:"Fruits, cheeses, candy, drinks, world dishes",
-  sky:["#ffb3d4","#ffe6f1"], water:["#ff9ec7","#e070b0","#a84d9a","#6e3480","#40205a","#22103a"],
+ {id:"kitchen", name:"Kitchen Cosmos", sea:"Candy Mine", verb:"Mining", kind:"earth", tool:"pick", decor:"candy", fossil:"sprinkle", gem:"gem", accent:"#ff8fc4", blurb:"Fruits, cheeses, candy, drinks, world dishes",
+  sky:["#ffb3d4","#ffe6f1"], ground:"#fff2f8", water:["#f7a8c8","#e9c27d","#6a3d29","#2e1c28","#47336e","#c8701f"],
   rock:["#e9c27d","#c99a5a","#8a5a33"], glow:"#9ef0ff", life:["#5fd3ff","#ffe14f","#ffffff","#7cf08a"], plant:"#7cf08a",
-  zones:["Fizzy Top","Berry Syrup","Grape Depths","Jelly Dark","Licorice Abyss","Caramel Trench"]},
- {id:"lab", name:"Science Lab", sea:"Polar Sea", accent:"#7fd8ff", blurb:"Elements, moons, weather, shapes, scientists",
-  sky:["#b9cde6","#eef5fc"], water:["#a6e1f2","#6cb8dc","#3a7fb0","#1f4f80","#122e55","#0a1a36"],
+  zones:["Frosting","Sponge Cake","Chocolate","Licorice","Rock Candy","Caramel Core"]},
+ {id:"lab", name:"Science Lab", sea:"Glacier Drill", verb:"Drilling", kind:"earth", tool:"drill", decor:"frost", fossil:"ice", gem:"gem", accent:"#7fd8ff", blurb:"Elements, moons, weather, shapes, scientists",
+  sky:["#b9cde6","#eef5fc"], ground:"#f4f8ff", water:["#d9e6f2","#7fb3d9","#5a6d7d","#333947","#1c2d5c","#521a85"],
   rock:["#eaf3fb","#b8cde0","#7e98b2"], glow:"#6ff0ff", life:["#e6eef5","#ffb13d","#9fe8ff","#ff8fa8"], plant:"#9fe8ff",
-  zones:["Ice Floes","Cold Shelf","Twilight Zone","Midnight Zone","Cryo Abyss","Plasma Trench"]},
- {id:"arts", name:"Arts & Play", sea:"Volcanic Sea", accent:"#ff7a45", blurb:"Instruments, sports, heroes, composers",
-  sky:["#f19a7a","#ffd9b8"], water:["#5ab8d0","#2f80a8","#1d4d78","#1d2a4d","#2a1630","#3a0e14"],
+  zones:["Snowpack","Blue Ice","Permafrost","Basalt","Cryo Crystal","Plasma Core"]},
+ {id:"arts", name:"Arts & Play", sea:"Volcano Mine", verb:"Mining", kind:"earth", tool:"pick", decor:"volcano", fossil:"ember", gem:"lava", accent:"#ff7a45", blurb:"Instruments, sports, heroes, composers",
+  sky:["#f19a7a","#ffd9b8"], ground:"#5a4f58", water:["#7a7077","#483d42","#251c2b","#4a1520","#6e220d","#e85d12"],
   rock:["#5a4f58","#4a4048","#2a2228"], glow:"#ff8a3d", life:["#ffd447","#ff6b9a","#5fe0f0","#ffffff"], plant:"#6a8a3a",
-  zones:["Warm Shallows","Ash Drift","Twilight Zone","Obsidian Deep","Ember Vents","Lava Trench"]},
- {id:"mixed", name:"Random Sea", sea:"Glow Lagoon", accent:"#ff6b9a", blurb:"Topics from every sea",
-  sky:["#a9c4f5","#e6ecff"], water:["#7fd0f0","#4a90d8","#3a5ab0","#2a2c78","#1a164a","#0e0a2a"],
+  zones:["Ash Field","Basalt","Obsidian","Ruby Seam","Ember Vault","Lava Core"]},
+ {id:"mixed", name:"Random Mix", sea:"Crystal Caves", verb:"Caving", kind:"earth", tool:"pick", decor:"prism", fossil:"shell", gem:"gem", accent:"#ff6b9a", blurb:"Topics from every map",
+  sky:["#140c2c","#33245e"], ground:"#6e52b8", water:["#57457a","#6b7cb0","#386c80","#262140","#341a50","#d0567a"],
   rock:["#6e52b8","#5a3fa0","#3a2870"], glow:"#ff6ec7", life:["#ffe95c","#ff6ec7","#7affc4","#ffffff"], plant:"#7affc4",
-  zones:["Prism Shallows","Opal Blue","Twilight Zone","Glow Zone","Starlight Abyss","Void Trench"]},
+  zones:["Dusk Soil","Opal Clay","Prism Stone","Void Rock","Rainbow Geode","Starfire Core"]},
 ];
 
 const MODES = {
@@ -794,6 +799,14 @@ const FLAVOR = [
   "Few people think of that. Sinking into the twilight.",
   "Hardly anyone knows that one. Into the midnight dark!",
   "Legendary find. All the way to the abyss!"];
+const FLAVOR_EARTH = [
+  "Not in the logbook. Your pick bounced off the rock.",
+  "Everyone says that one. You barely scratched the soil.",
+  "A solid answer. A few good shovelfuls down.",
+  "Few people think of that. Breaking into deep rock.",
+  "Hardly anyone knows that one. Down into the dark!",
+  "Legendary find. Straight through to the core!"];
+function flavorFor(t){ return (S && S.world.kind === "earth" ? FLAVOR_EARTH : FLAVOR)[t]; }
 const LAYER_START = [0,60,180,350,550,780];
 const TOPICS_PER_RUN = 10;
 const W = 128, WW = 128, SURF = 40, ZERO = SURF + 12;
@@ -834,19 +847,26 @@ function buildIndex(topic){
   topic.idx = idx; topic.byTier = byTier;
   return idx;
 }
+/* edit distance with swapped neighbours counted as one edit (Damerau) */
 function lev(a,b,max){
   if (Math.abs(a.length-b.length) > max) return max+1;
-  let prev = Array.from({length:b.length+1},(_,i)=>i);
+  let pp = null, prev = Array.from({length:b.length+1},(_,i)=>i);
   for (let i=1;i<=a.length;i++){
     const cur=[i]; let rowMin=i;
     for (let j=1;j<=b.length;j++){
-      cur[j] = Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(a[i-1]===b[j-1]?0:1));
-      if (cur[j]<rowMin) rowMin=cur[j];
+      let v = Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(a[i-1]===b[j-1]?0:1));
+      if (pp && i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1]) v = Math.min(v, pp[j-2]+1);
+      cur[j] = v; if (v<rowMin) rowMin=v;
     }
     if (rowMin>max) return max+1;
-    prev=cur;
+    pp=prev; prev=cur;
   }
   return prev[b.length];
+}
+/* a rough "sounds like" key so common misspellings meet the real word */
+function soundKey(k){
+  return k.replace(/ph/g,"f").replace(/ck/g,"k").replace(/q/g,"k").replace(/x/g,"ks").replace(/z/g,"s")
+          .replace(/ee|ea/g,"i").replace(/y/g,"i").replace(/oo/g,"u").replace(/([a-z])\1+/g,"$1").replace(/h/g,"");
 }
 function variants(k){
   const v=[k];
@@ -857,24 +877,34 @@ function variants(k){
   if (k.endsWith("y")) v.push(k.slice(0,-1)+"ies");
   return v;
 }
+function soundIndex(topic){
+  if (topic.sidx) return topic.sidx;
+  const m = new Map();
+  for (const [key,val] of buildIndex(topic)){ if (key.length < 4) continue; const sk = soundKey(key); const prev = m.get(sk); if (!prev || val.tier < prev.tier) m.set(sk, val); }
+  return topic.sidx = m;
+}
+/* Returns {tier, display, corrected}. corrected is true when the answer was auto-corrected. */
 function lookup(topic, raw){
   const idx = buildIndex(topic);
   const keys = [norm(raw, topic.strip)];
   if (topic.last){ const w = raw.trim().split(/\s+/); if (w.length>1) keys.push(norm(w[w.length-1], topic.strip)); }
-  for (const k of keys){ if (!k) continue; for (const v of variants(k)) if (idx.has(v)) return idx.get(v); }
+  for (const k of keys){ if (!k) continue; for (const v of variants(k)) if (idx.has(v)) return {...idx.get(v), corrected:false}; }
   const k = keys[0];
-  if (!k || k.length < 5) return null;
-  const tol = k.length >= 7 ? 2 : 1;
+  if (!k || k.length < 4) return null;
+  const sidx = soundIndex(topic);
+  for (const kk of keys){ if (kk && kk.length >= 4){ for (const v of variants(kk)){ const hit = sidx.get(soundKey(v)); if (hit) return {...hit, corrected:true}; } } }
+  const tol = k.length >= 10 ? 3 : k.length >= 7 ? 2 : 1;
   let best=null, bd=99;
   for (const [key,val] of idx){
     if (key.length < 4) continue;
     const d = lev(k,key,tol);
-    if (d===2 && key[0]!==k[0]) continue;
-    if (d<=tol && (d<bd || (d===bd && val.tier<best.tier))){ bd=d; best=val; }
+    if (d > tol) continue;
+    if (d >= 2 && key[0]!==k[0]) continue;
+    if (d===1 && k.length <= 5 && key[0]!==k[0]) continue;
+    if (d<bd || (d===bd && val.tier<best.tier)){ bd=d; best=val; }
   }
-  return best;
+  return best ? {...best, corrected:true} : null;
 }
-
 
 /* =====================================================================
    PIXEL OCEAN
@@ -925,7 +955,7 @@ const CHEST_HD = [
   "GBBBBBBBBBBBBBBBBG",
   "GGGGGGGGGGGGGGGGGG"];
 
-function buildWorld(w, seed, depth, k=K, margin=0){
+function buildSea(w, seed, depth, k=K, margin=0){
   const WH = ZERO + depth + 20, FW = (WW + 2*margin)*k, FH = WH*k;
   const cv = document.createElement("canvas"); cv.width = FW; cv.height = FH;
   const ctx = cv.getContext("2d");
@@ -1016,8 +1046,225 @@ function buildWorld(w, seed, depth, k=K, margin=0){
   for (let i=0; i<7; i++){ const cx = (80 + margin)*k + ((rnd()*26)|0), cy = FH - 12*k - ((rnd()*3)|0); px(ctx, cx, cy, "#ffd447", 2, 2); px(ctx, cx, cy, "#fff3b0"); }
   return cv;
 }
+/* =====================================================================
+   UNDERGROUND MAPS: digging, mining and drilling.
+   An earth map's `water` list holds its six rock layers; `ground` is the
+   surface crust, `tool` is what the miner digs with, `decor` the scenery.
+   The tunnel is carved into the world picture as the miner goes down.
+   ===================================================================== */
+function buildWorld(w, seed, depth, k=K, margin=0){ return w.kind === "earth" ? buildEarth(w, seed, depth, k, margin) : buildSea(w, seed, depth, k, margin); }
+function groundAt(x, seed){ return SURF + (vnoise(x*0.05, 3, seed) - 0.5)*5; }
+function buildEarth(w, seed, depth, k=K, margin=0){
+  const WH = ZERO + depth + 20, FW = (WW + 2*margin)*k, FH = WH*k, UW = WW + 2*margin;
+  const cv = document.createElement("canvas"); cv.width = FW; cv.height = FH;
+  const ctx = cv.getContext("2d");
+  const img = ctx.createImageData(FW, FH), d = img.data;
+  const sky = w.sky.map(hexRgb), lay = w.water.map(hexRgb), top = hexRgb(w.ground), glow = hexRgb(w.glow);
+  // wavy layer boundaries per column
+  const cols = Math.ceil(UW) + 2, bnd = [];
+  for (let c=0; c<cols; c++){ const x = c - margin; bnd.push(LAYER_START.map((s,i)=> i ? s + (vnoise(x*0.06, i*13, seed) - 0.5)*18 : -1e9)); }
+  const gnd = []; for (let c=0; c<cols; c++) gnd.push(groundAt(c - margin, seed));
+  // hollow cave pockets
+  let rs = seed*7 + 1; const rnd = ()=>{ rs = (Math.imul(rs, 1103515245) + 12345) >>> 0; return rs / 4294967296; };
+  const caves = [];
+  for (let i=0; i<Math.round(depth/60); i++){ const y = ZERO + 70 + rnd()*(depth - 90); let x = -margin + rnd()*UW; if (Math.abs(x - (BOAT_X + 9)) < 18) x += x < BOAT_X + 9 ? -26 : 26; caves.push({x, y, rx: 9 + rnd()*16, ry: 4 + rnd()*6}); }
+  for (let Y=0; Y<FH; Y++){
+    const y = Y/k, m = y - ZERO;
+    for (let X=0; X<FW; X++){
+      const xu = X/k, x = xu - margin, ci = Math.min(cols - 1, Math.max(0, Math.round(xu))), p = (Y*FW + X)*4;
+      const gy = gnd[ci];
+      let c;
+      if (y < gy){ c = mix(sky[0], sky[1], Math.pow(Math.max(0, y)/SURF, 1.3)); }
+      else if (y < gy + 3.5){
+        c = y < gy + 1 ? mix(top, [255,255,255], 0.25) : top;
+        if (hash(X>>1, Y, seed+31) > 0.7) c = mix(top, [0,0,0], 0.15);
+      } else {
+        const b = bnd[ci]; let L = 0; for (let i=1;i<6;i++) if (m >= b[i]) L = i;
+        const n = vnoise(x*0.5, y*0.5, seed + L)*0.55 + vnoise(x*0.12, y*0.12, seed + 40 + L)*0.45;
+        c = n < 0.38 ? mix(lay[L], [0,0,0], 0.22) : n > 0.66 ? mix(lay[L], [255,255,255], 0.12) : lay[L];
+        if (hash(X>>2, Y>>2, seed+99) > 0.975){ const lx = (X>>1)&1, ly = (Y>>1)&1; if (lx || ly) c = mix(c, [0,0,0], 0.3); }   // pebbles
+        if (L >= 3){ const v = vnoise(x*0.16, y*0.1, seed + L*5); if (v > 0.8 && v < 0.835) c = glow; }                   // ore veins
+        if (Math.abs(m - b[L]) < 0.8 && L > 0) c = mix(c, [0,0,0], 0.45);                                                  // layer seam
+        c = mix(c, [0,0,0], Math.min(0.35, Math.max(0, m)/2600));
+        for (const cv2 of caves){ const dx = (x - cv2.x)/cv2.rx, dy = (y - cv2.y)/cv2.ry; const r = dx*dx + dy*dy; if (r < 1){ c = mix(lay[L], [5,4,10], r > 0.8 ? 0.5 : 0.72); break; } }
+      }
+      const jit = (hash(X, Y, seed+9) - 0.5)*3;
+      d[p] = c[0] + jit; d[p+1] = c[1] + jit; d[p+2] = c[2] + jit; d[p+3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  ctx.save(); ctx.setTransform(k, 0, 0, k, margin*k, 0);
+  // stalactites and crystals in the caves
+  caves.forEach(cv2=>{
+    const L = zoneOf(Math.max(0, cv2.y - ZERO)), sc = rgb(mix(lay[L], [0,0,0], 0.15));
+    for (let i=0;i<6;i++){ const sx = cv2.x - cv2.rx*0.7 + rnd()*cv2.rx*1.4, len = 1 + rnd()*3; for (let j=0;j<len;j++) px(ctx, sx + j*0.15, cv2.y - cv2.ry*0.85 + j, sc, Math.max(0.5, 1.5 - j*0.4), 1); }
+    for (let i=0;i<3;i++){ const sx = cv2.x - cv2.rx*0.6 + rnd()*cv2.rx*1.2, h = 1.5 + rnd()*2.5; for (let j=0;j<h*2;j++) px(ctx, sx, cv2.y + cv2.ry*0.8 - j*0.5, j % 2 ? w.glow : rgb(mix(glow, [255,255,255], 0.4)), 1, 0.5); }
+  });
+  // fossils, gems and theme treats in the rock
+  const shallowOrn = w.fossil, deepOrn = w.gem;
+  for (let i=0; i<Math.round(depth/9); i++){
+    const y = ZERO + 10 + rnd()*(depth - 20), x = -margin + 4 + rnd()*(UW - 8), m = y - ZERO;
+    if (Math.abs(x - (BOAT_X + 9)) < 9) continue;
+    const kind = m < 340 ? shallowOrn : deepOrn;
+    drawOre(ctx, kind, x, y, w, rnd);
+  }
+  if (w.decor === "jungle"){ // a buried dinosaur skull
+    const x = 18, y = ZERO + 120; ctx.fillStyle = "#f0dcae";
+    [[0,0,9,4],[1,-1,7,1],[8,1,3,3],[2,4,2,1],[5,4,2,1]].forEach(([a,b,cw,ch])=>ctx.fillRect(x+a, y+b, cw, ch)); ctx.fillStyle = "#5e4026"; ctx.fillRect(x+2, y+1, 2, 1.5);
+  }
+  // sea bed equivalent: a glowing core at the very bottom
+  for (let x=-margin; x<WW+margin; x+=1){ const h = 4 + vnoise(x*0.1, 4, seed)*5; px(ctx, x, WH - h, w.water[5], 1, h); px(ctx, x, WH - h, rgb(mix(glow, [255,255,255], 0.3)), 1, 0.5); }
+  drawSprite(ctx, CHEST_HD, {G:"#ffd447", B:"#8a5428", b:"#6a3e1c", Y:"#fff3b0"}, 82, WH - 12, false);
+  // scenery on the surface, repeated across wide screens
+  drawEarthDecor(ctx, w, seed, rnd, margin);
+  ctx.restore();
+  return cv;
+}
+function drawOre(ctx, kind, x, y, w, rnd){
+  const g = w.glow;
+  if (kind === "bone"){ const hz = rnd() < 0.5;
+    ctx.fillStyle = "#e9d6a8"; if (hz){ ctx.fillRect(x, y, 6, 1); ctx.fillRect(x-1, y-1, 1.5, 1.5); ctx.fillRect(x-1, y+0.5, 1.5, 1.5); ctx.fillRect(x+5.5, y-1, 1.5, 1.5); ctx.fillRect(x+5.5, y+0.5, 1.5, 1.5); }
+    else { ctx.fillRect(x, y, 1, 6); ctx.fillRect(x-1, y-1, 1.5, 1.5); ctx.fillRect(x+0.5, y-1, 1.5, 1.5); ctx.fillRect(x-1, y+5.5, 1.5, 1.5); ctx.fillRect(x+0.5, y+5.5, 1.5, 1.5); } }
+  else if (kind === "shell"){ ctx.fillStyle = "#e9d6a8"; for (let a=0; a<9; a++){ const r = 0.4 + a*0.3, an = a*0.9; ctx.fillRect(x + Math.cos(an)*r, y + Math.sin(an)*r, 1, 1); } }
+  else if (kind === "sprinkle"){ const cs = ["#5fd3ff","#ff5a7a","#ffe14f","#7cf08a","#ffffff"]; for (let i=0;i<3;i++){ ctx.fillStyle = cs[(rnd()*cs.length)|0]; const dx = rnd()*6 - 3, dy = rnd()*6 - 3; rnd() < 0.5 ? ctx.fillRect(x+dx, y+dy, 2.5, 0.8) : ctx.fillRect(x+dx, y+dy, 0.8, 2.5); } }
+  else if (kind === "ice"){ ctx.fillStyle = "#ffffff"; ctx.fillRect(x, y-1.5, 0.8, 3.5); ctx.fillRect(x-1.5, y, 3.5, 0.8); ctx.fillStyle = "#bfe8ff"; ctx.fillRect(x-1, y-1, 0.8, 0.8); ctx.fillRect(x+1, y+1, 0.8, 0.8); }
+  else if (kind === "ember"){ ctx.fillStyle = "#ffb13d"; ctx.fillRect(x, y, 1.5, 1.5); ctx.fillStyle = "rgba(255,120,40,.4)"; ctx.fillRect(x-1, y-1, 3.5, 3.5); }
+  else if (kind === "lava"){ ctx.fillStyle = "#ff8a1f"; ctx.fillRect(x-2, y, 5, 2); ctx.fillRect(x-1, y-1, 3, 1); ctx.fillStyle = "#fff07a"; ctx.fillRect(x-0.5, y+0.3, 1.5, 0.8); }
+  else { // gem
+    ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fillRect(x-2, y-2, 5, 5);
+    ctx.fillStyle = g; ctx.fillRect(x, y-1.5, 1, 1); ctx.fillRect(x-1, y-0.5, 3, 1.5); ctx.fillRect(x, y+1, 1, 1); ctx.fillStyle = "#ffffff"; ctx.fillRect(x-0.5, y-0.5, 0.8, 0.8); }
+}
+function drawEarthDecor(ctx, w, seed, rnd, margin){
+  const G = x=>groundAt(x, seed);
+  const spots = []; for (let x = -margin + 6; x < WW + margin - 6; x += 20 + rnd()*22) if (Math.abs(x - (BOAT_X + 9)) > 26) spots.push(x);
+  if (w.decor !== "prism" && w.decor !== "volcano"){ for (let i=0; i<Math.max(3, Math.round((WW + 2*margin)/45)); i++){ const cx = -margin + rnd()*(WW + 2*margin), cy = 4 + rnd()*12; px(ctx,cx,cy,"#ffffff",10,2); px(ctx,cx+2,cy-1.5,"#ffffff",5,2); px(ctx,cx+1,cy+2,"rgba(255,255,255,.55)",8,1); } }
+  spots.forEach((x, i)=>{
+    const g = G(x);
+    if (w.decor === "jungle"){ const h = 9 + (i*7)%6; px(ctx,x,g-h,"#5a3a1e",1.5,h); for (let a=0;a<12;a++){ const an = a/12*Math.PI*2; px(ctx,x+Math.cos(an)*5,g-h+Math.sin(an)*3,a%2?"#2e8b3a":"#46b04a",2,2); } px(ctx,x-3,g-h-2,"#3aa043",8,3); if (i%3===0){ px(ctx,x+6,g-2,"#e84a6a",1.5,1.5); px(ctx,x+8,g-1.5,"#ffd23f",1.5,1.5); } }
+    else if (w.decor === "candy"){ const cs = ["#ff5a7a","#5fd3ff","#ffe14f"][i%3]; if (i%2){ px(ctx,x,g-12,"#ffffff",1,12); for (let a=0;a<16;a++){ const an = a/16*Math.PI*2; px(ctx,x+Math.cos(an)*3,g-15+Math.sin(an)*3,a%2?cs:"#ffffff",1,1); } px(ctx,x-1,g-16,cs,3,3); } else { for (let j=0;j<10;j++) px(ctx,x,g-10+j,j%2?"#ff3d5a":"#ffffff",1.4,1); px(ctx,x+1,g-11,"#ff3d5a"); px(ctx,x+2,g-10,"#ffffff"); px(ctx,x+3,g-9,"#ff3d5a"); } }
+    else if (w.decor === "frost"){ const h = 11 + (i%2)*4; for (let r=0;r<h;r++){ const half = Math.floor(r/2.2); px(ctx,x-half,g-h+r,r%4===0?"#ffffff":"#2f5f4f",half*2+1,1); } px(ctx,x,g-2,"#5a3a1e",1,2); }
+    else if (w.decor === "volcano"){ if (i%3===0){ for (let r=0;r<16;r++){ const half = 3 + r; px(ctx,x-half,g-16+r,r%5===0?"#2c2228":"#3a2f36",half*2,1); } px(ctx,x-2,g-17,"#ff8a1f",5,1.5); px(ctx,x,g-15,"#ff5a1f",1,7); for (let s=0;s<5;s++) px(ctx,x-2+rnd()*6,g-20-rnd()*8,"rgba(200,190,200,.5)",2,1.5); } else { px(ctx,x,g-3,"#3a2f36",4,3); px(ctx,x+1,g-4,"#4a4048",2,1); } }
+    else if (w.decor === "prism"){ const c = ["#ff6ec7","#7affc4","#ffe95c","#6fb8ff"][i%4], h = 6 + (i%3)*3; for (let r=0;r<h;r++){ const half = Math.floor(r/3); px(ctx,x-half,g-h+r,c,half*2+1,1); } px(ctx,x,g-h+1,"#ffffff",1,2); }
+  });
+  if (w.decor === "prism"){ for (let i=0;i<50;i++) px(ctx, -margin + rnd()*(WW + 2*margin), rnd()*(SURF - 8), rnd() < 0.2 ? "#ffe95c" : "#ffffff", 0.8, 0.8); }
+  if (w.decor === "volcano"){ for (let i=0;i<18;i++) px(ctx, -margin + rnd()*(WW + 2*margin), rnd()*20, "#ffd8a0", 0.8, 0.8); }
+}
+
+/* ---------- the miner, the headframe winch and the tunnel ---------- */
+const MINER_HD = [
+  "....YYYYYY....",
+  "...YYYYYYYYL..",
+  "..YYYYYYYYYYL.",
+  "....SSSSSS....",
+  "....SESSES....",
+  "....SSSSSS....",
+  ".....SSSS.....",
+  "...OOOOOOOO...",
+  "..OOOOOOOOOO..",
+  ".SOOBBBBBBOOS.",
+  ".S.OBBBBBBO.S.",
+  "...OBBBBBBO...",
+  "....BBBBBB....",
+  "....BBBBBB....",
+  "....BBB.BBB...",
+  "....BBB.BBB...",
+  "....BBB.BBB...",
+  "....BBB.BBB...",
+  "...KKKK.KKKK..",
+  "...KKKK.KKKK.."];
+function drawMinerHD(g, X, Y, swing, suit, tool, moving, t){
+  const cols = {Y:"#ffcc3a", L:"#fffbe0", S:"#f1c08e", E:"#1a1020", O:suit, B:"#3f5f9a", K:"#3a2a1e"};
+  const ox = Math.round(X) - 7, oy = Math.round(Y) - 20;
+  for (let r=0; r<MINER_HD.length; r++) for (let c=0; c<14; c++){
+    const ch = MINER_HD[r][c]; if (ch === ".") continue;
+    g.fillStyle = cols[ch]; g.fillRect(ox + c, oy + r, 1, 1);
+  }
+  g.fillStyle = darken(suit, 0.25); g.fillRect(ox + 3, oy + 8, 8, 1);
+  if (tool === "drill"){
+    g.fillStyle = "#9aa4b0"; g.fillRect(ox + 4, oy + 19, 6, 3);
+    for (let r=0; r<9; r++){ const half = Math.max(0, 4 - Math.floor(r/2)); g.fillStyle = ((r + Math.floor(t*(moving ? 20 : 2))) % 3 === 0) ? "#5f6a78" : "#cfd6e0"; g.fillRect(ox + 7 - half, oy + 22 + r, half*2 + 1, 1); }
+    return;
+  }
+  // pickaxe or shovel, swinging from the right hand
+  const hx = ox + 12, hy = oy + 9, a = -1.3 + swing*2.0, len = 10;
+  g.fillStyle = "#8a5a2b";
+  for (let i=1; i<=len; i++) g.fillRect(Math.round(hx + Math.cos(a)*i), Math.round(hy + Math.sin(a)*i), 1, 1);
+  const ex = hx + Math.cos(a)*len, ey = hy + Math.sin(a)*len, pa = a + Math.PI/2;
+  g.fillStyle = "#cfd6e0";
+  if (tool === "shovel"){ for (let i=-2; i<=2; i++) for (let j=0; j<4; j++) g.fillRect(Math.round(ex + Math.cos(pa)*i + Math.cos(a)*j), Math.round(ey + Math.sin(pa)*i + Math.sin(a)*j), 1, 1); }
+  else { for (let i=-4; i<=4; i++) g.fillRect(Math.round(ex + Math.cos(pa)*i - Math.cos(a)*Math.abs(i)*0.25), Math.round(ey + Math.sin(pa)*i - Math.sin(a)*Math.abs(i)*0.25), 1, 1); }
+}
+const EARTH_TIP_R = {dx:18, dy:-40}, EARTH_TIP_L = {dx:-22, dy:-40};
+function beam(g, x0, y0, x1, y1, c, w2){ const n = Math.max(Math.abs(x1-x0), Math.abs(y1-y0)); g.fillStyle = c; for (let i=0; i<=n; i++) g.fillRect(Math.round(x0 + (x1-x0)*i/n), Math.round(y0 + (y1-y0)*i/n), w2, 1); }
+function drawHeadframe(g, X, Y, t, spin, shed){
+  X = Math.round(X); Y = Math.round(Y);
+  if (shed){
+    g.fillStyle = "#8a5a33"; g.fillRect(X - 52, Y - 14, 20, 14); g.fillStyle = "#6b4022"; for (let i=0;i<4;i++) g.fillRect(X - 52 + i*5, Y - 14, 1, 14);
+    g.fillStyle = "#c0392b"; for (let i=0;i<5;i++) g.fillRect(X - 54 + i, Y - 19 + i, 24 - i*2, 1);
+    g.fillStyle = "#ffd447"; g.fillRect(X - 45, Y - 10, 5, 4);
+    g.fillStyle = "#6b6b6b"; g.fillRect(X + 16, Y - 2, 46, 1); g.fillRect(X + 16, Y, 46, 1);
+    for (let i=0;i<8;i++){ g.fillStyle = "#5a3a1e"; g.fillRect(X + 18 + i*6, Y - 2, 2, 3); }
+    g.fillStyle = "#4a4e55"; g.fillRect(X + 34, Y - 11, 16, 8); g.fillStyle = "#2f3237"; g.fillRect(X + 34, Y - 11, 16, 1);
+    g.fillStyle = "#ffd447"; g.fillRect(X + 37, Y - 13, 3, 3); g.fillStyle = "#7affc4"; g.fillRect(X + 41, Y - 14, 3, 3); g.fillStyle = "#ff6b9a"; g.fillRect(X + 45, Y - 13, 3, 3);
+    g.fillStyle = "#1f2d48"; g.fillRect(X + 36, Y - 3, 3, 3); g.fillRect(X + 45, Y - 3, 3, 3);
+  }
+  beam(g, X - 15, Y, X - 3, Y - 44, "#6b4a2b", 2); beam(g, X + 15, Y, X + 3, Y - 44, "#6b4a2b", 2);
+  beam(g, X - 11, Y - 14, X + 11, Y - 14, "#8a6a40", 1); beam(g, X - 7, Y - 28, X + 7, Y - 28, "#8a6a40", 1);
+  beam(g, X - 11, Y - 14, X + 7, Y - 28, "#5a3a1e", 1); beam(g, X + 11, Y - 14, X - 7, Y - 28, "#5a3a1e", 1);
+  g.fillStyle = "#4a3020"; g.fillRect(X - 6, Y - 46, 13, 2);
+  for (let a=0; a<20; a++){ const an = a/20*Math.PI*2; g.fillStyle = "#cfd6e0"; g.fillRect(Math.round(X + Math.cos(an)*6), Math.round(Y - 40 + Math.sin(an)*6), 1, 1); }
+  for (let s=0; s<3; s++){ const an = spin + s*Math.PI/3*2; beam(g, X, Y - 40, Math.round(X + Math.cos(an)*5), Math.round(Y - 40 + Math.sin(an)*5), "#9aa4b0", 1); }
+  g.fillStyle = "#ff3d5a"; g.fillRect(X - 1, Y - 41, 3, 3);
+  g.fillStyle = "#3a2a1e"; g.fillRect(X - 9, Y, 19, 2);
+}
+function carveTunnel(dv, d0, d1){
+  if (!S || S.world.kind !== "earth" || !worldCanvas) return;
+  const c = worldCanvas.getContext("2d"), cx = (BOAT_X + dv.anchor + MARGIN)*K;
+  const y0 = Math.max(Math.round((SURF + 2)*K), Math.floor((ZERO + d0 - 14)*K)), y1 = Math.ceil((ZERO + d1 + 1)*K);
+  if (y1 <= y0) return;
+  c.fillStyle = "rgba(10,6,16,.82)"; c.fillRect(cx - 14, y0, 28, y1 - y0);
+  c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(cx - 16, y0, 2, y1 - y0); c.fillRect(cx + 14, y0, 2, y1 - y0);
+  c.fillStyle = "rgba(255,255,255,.08)"; c.fillRect(cx - 14, y0, 1, y1 - y0);
+  for (let y = y0 - (y0 % 40) + 40; y < y1; y += 40){ c.fillStyle = "#6b4a2b"; c.fillRect(cx - 15, y, 30, 2); c.fillRect(cx - 15, y - 8, 2, 10); c.fillRect(cx + 13, y - 8, 2, 10); }
+}
+function recarve(){ if (!S || S.world.kind !== "earth") return; divers.forEach(dv=>{ dv.carved = 0; carveTunnel(dv, -20, dv.d); dv.carved = dv.d; }); }
+
+/* ---------- underground creatures ---------- */
+const MOLE_HD = ["....DDDDDD....","..DDDDDDDDDD..",".DDDDDDDDDDDD.","DDDDDDDDDDDEDP","DDDDDDDDDDDDPP",".DDDDDDDDDDDD.","..HHH....HHH.."];
+const BEETLE_HD = ["..A....A..","...A..A...","..SSSSSS..",".SWSSSSSSS","SSSSLSSSSS","SSSSLSSSSS",".SSSLSSSS.","..L.L.L..."];
+function spawnEarthCreatures(w, depth){
+  const out = [], n = Math.round(34*depth/1100);
+  for (let i=0; i<n; i++){
+    const m = 14 + Math.random()*(depth - 30), L = zoneOf(m), r = Math.random();
+    let type = L <= 1 ? (r < 0.4 ? "worm" : r < 0.7 ? "mole" : "beetle") : L <= 3 ? (r < 0.4 ? "mole" : r < 0.75 ? "beetle" : "worm") : (w.decor === "volcano" ? "blob" : "glowbug");
+    const speed = {worm:2, mole:4, beetle:5, glowbug:4, blob:1.5}[type];
+    out.push({type, x:-70 + Math.random()*(W + 140), y:ZERO + m, vx:(Math.random() < .5 ? -1 : 1)*speed, c: type === "beetle" ? ["#4a8a3a","#3a5aa0","#8a3a6a"][i%3] : w.glow, ph:Math.random()*6, glow:w.glow, earth:true});
+  }
+  return out;
+}
+function drawEarthCreature(g, k, X, Y, t){
+  const flip = k.vx < 0;
+  if (k.type === "worm"){
+    for (let i=0; i<9; i++){ const sx = X + (flip ? i : -i)*2, sy = Y + Math.round(Math.sin(t*4 + i*0.8 + k.ph)*1.5); g.fillStyle = i === 3 ? "#d86a7a" : "#f2a0a8"; g.fillRect(sx, sy, 2, 2); }
+    g.fillStyle = "#1a1020"; g.fillRect(X + (flip ? -1 : 1), Y, 1, 1); return;
+  }
+  if (k.type === "blob"){
+    const r = 4 + Math.sin(t*3 + k.ph);
+    for (let yy=-6; yy<=6; yy++) for (let xx=-6; xx<=6; xx++){ const d2 = Math.hypot(xx, yy); if (d2 <= r) { g.fillStyle = d2 < r*0.45 ? "#fff07a" : d2 < r*0.8 ? "#ffb13d" : "#ff5a1f"; g.fillRect(X + xx, Y + yy, 1, 1); } }
+    return;
+  }
+  let spr;
+  if (k.type === "mole") spr = spriteCanvas("mole", MOLE_HD, {D:"#4a3a3a", E:"#0b0b0b", P:"#ff9fb0", H:"#ffb6c1"});
+  else if (k.type === "beetle") spr = spriteCanvas("beetle" + k.c, BEETLE_HD, {A:"#1a1020", S:k.c, W:lighten(k.c, 0.5), L:darken(k.c, 0.4)});
+  else if (k.type === "glowbug"){ spr = spriteCanvas("glowbug" + k.c, BEETLE_HD, {A:"#1a1020", S:"#2a2440", W:k.c, L:k.c}); g.fillStyle = "rgba(255,255,255,.12)"; g.fillRect(X - 8, Y - 7, 16, 14); }
+  if (!spr) return;
+  const img = spr[flip ? 1 : 0];
+  g.drawImage(img, Math.round(X - img.width/2), Math.round(Y - img.height/2));
+}
+
 /* ---------- sea creatures (detailed sprites, drawn in fine pixels) ---------- */
 function spawnCreatures(w, depth){
+  if (w.kind === "earth") return spawnEarthCreatures(w, depth);
   const out=[], n = Math.round(46*depth/1100);
   for (let i=0;i<n;i++){
     const m = 8 + Math.random()*(depth-30), L = zoneOf(m), r = Math.random();
@@ -1118,6 +1365,7 @@ function whaleSprite(){
   })[0];
 }
 function drawCreatureAt(g, k, X, Y, t){
+  if (k.earth) return drawEarthCreature(g, k, X, Y, t);
   const flip = k.vx < 0;
   let spr = null;
   if (k.type === "jelly"){
@@ -1431,6 +1679,7 @@ function startRun(worldId, mode, room){
   makeWaveStrip();
   const duel = mode==="duel";
   divers = (duel ? [0,1] : [0]).map(p=>({p, d:0, td:0, moving:false, t:0, tier:0, anchor: p===0 ? 9 : -10, suit: PLAYERS[p].col}));
+  S.spin = 0; recarve();
   cam.y = 0; particles=[]; overview=false;
   document.body.classList.remove("on-menu");
   $("menu").hidden = true; $("game").hidden = false; $("topbar").hidden = false;
@@ -1461,6 +1710,18 @@ function renderPips(){
     el.appendChild(p);
   }
 }
+const MAX_TRIES = 3;
+function renderTries(justMissed){
+  const el = $("tryInfo"); if (!el) return; el.innerHTML = "";
+  const left = MAX_TRIES - S.tries;
+  for (let i=0; i<MAX_TRIES; i++){ const d = document.createElement("span"); d.className = "tp" + (i < S.tries ? " used" : ""); el.appendChild(d); }
+  const txt = document.createElement("span");
+  if (justMissed){
+    const w = document.createElement("span"); w.className = "wrong"; w.textContent = `“${S.tried[S.tried.length - 1]}” isn't on the list.`;
+    txt.append(w, ` ${left} ${left === 1 ? "try" : "tries"} left.`);
+  } else txt.textContent = `${left} ${left === 1 ? "try" : "tries"}. Typos are auto-corrected.`;
+  el.appendChild(txt);
+}
 function showTopic(){
   if (S.mode==="survival" && S.i >= S.topics.length) S.topics = S.topics.concat(shuffle(S.pool.slice(), S.rng || Math.random));
   const t = S.topics[S.i]; buildIndex(t);
@@ -1472,6 +1733,7 @@ function showTopic(){
   else if (S.mode==="daily"){ turn.hidden=false; turn.textContent = S.practice ? `DAILY ${todayKey()} · PRACTICE` : `DAILY ${todayKey()}`; turn.style.background = "var(--gold)"; }
   else turn.hidden = true;
   $("reveal").hidden = true; $("reveal").className = "reveal"; $("askForm").hidden = false; S.roomAns = [];
+  S.tries = 0; S.tried = []; renderTries(false);
   const inp = $("answer"); inp.value=""; inp.disabled=false; $("digBtn").disabled=false; $("skipBtn").disabled=false;
   inp.placeholder = S.mode==="duel" ? `${PLAYERS[curPlayer()].name}, type and press Enter` : "type and press Enter";
   inp.focus({preventScroll:true});
@@ -1486,8 +1748,15 @@ function submit(raw, reason){
   if (S.phase!=="ask") return;
   const t = S.topics[S.i], p = curPlayer();
   const hit = raw && raw.trim() ? lookup(t, raw) : null;
+  if (!hit && reason === "answer" && S.tries < MAX_TRIES - 1){
+    S.tries++; S.tried.push(raw.trim().slice(0, 40));
+    sfx.miss(); shake = 0.3; popText("TRY AGAIN", TIER_COL[0]);
+    const inp = $("answer"); inp.value = ""; inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); inp.focus({preventScroll:true});
+    renderTries(true);
+    return;
+  }
   const tier = hit ? hit.tier : 0, dm = DEPTH[tier];
-  const res = {q:t.q, input: raw ? raw.trim() : "", display: hit ? hit.display : null, tier, dm, reason, p, best: bestAnswer(t)};
+  const res = {q:t.q, input: raw ? raw.trim() : "", display: hit ? hit.display : null, tier, dm, reason, p, best: bestAnswer(t), corrected: !!(hit && hit.corrected), tries: S.tries + 1, tried: S.tried.slice()};
   $("answer").disabled = true; $("digBtn").disabled=true; $("skipBtn").disabled=true; $("askForm").hidden = true;
   S.pending = {res, t};
   const shown = (res.display ? titleCase(res.display) : res.input || "").slice(0, 40);
@@ -1535,16 +1804,25 @@ function renderReveal(res, t){
   const el = $("reveal"); el.innerHTML = ""; el.hidden = false;
   const head = document.createElement("div"); head.className="head";
   const chip = document.createElement("span"); chip.className="chip"; chip.style.background=TIER_COL[res.tier];
-  chip.textContent = res.tier ? `${TIER_NAME[res.tier]} · TIER ${res.tier}` : (res.reason==="time" ? "TIME UP" : res.reason==="pass" ? "PASSED" : "NO MATCH");
+  chip.textContent = res.tier ? `${TIER_NAME[res.tier]} · TIER ${res.tier}` : (res.reason==="time" ? "TIME UP" : res.reason==="pass" ? "PASSED" : "OUT OF TRIES");
   const gain = document.createElement("span"); gain.className="gain"; gain.style.color = TIER_COL[res.tier]; gain.textContent = `+${res.dm}m`;
   head.append(chip, gain);
   if (S.mode==="survival" && res.tier===0){ const a=document.createElement("span"); a.className="chip"; a.style.background="var(--bad)"; a.textContent = S.air>0 ? `-1 AIR TANK (${S.air} LEFT)` : "OUT OF AIR"; head.appendChild(a); }
   const ans = document.createElement("p"); ans.className="ans";
   ans.textContent = res.display ? titleCase(res.display) : (res.input ? `“${res.input}”` : "No answer");
   const fl = document.createElement("p"); fl.className="flavor";
-  fl.textContent = res.tier ? FLAVOR[res.tier] : res.reason==="time" ? "The timer ran out before you answered." : res.reason==="pass" ? "You stayed on the boat for this one." : FLAVOR[0];
+  fl.textContent = res.tier ? flavorFor(res.tier) : res.reason==="time" ? "The timer ran out before you answered." : res.reason==="pass" ? (S.world.kind === "earth" ? "You stayed at the surface for this one." : "You stayed on the boat for this one.") : flavorFor(0);
   el.append(head, ans, fl);
-  if (res.tier && res.input && norm(res.input)!==norm(res.display)){ const n=document.createElement("p"); n.className="flavor"; n.textContent=`(read as ${titleCase(res.display)})`; el.appendChild(n); }
+  if (res.corrected){
+    const n = document.createElement("p"); n.className = "flavor";
+    const c2 = document.createElement("span"); c2.className = "chip"; c2.style.background = "var(--cyan)"; c2.textContent = "AUTO-CORRECTED";
+    n.append(c2, ` you typed “${res.input}”`); el.appendChild(n);
+  } else if (res.tier && res.input && norm(res.input)!==norm(res.display)){ const n=document.createElement("p"); n.className="flavor"; n.textContent=`(read as ${titleCase(res.display)})`; el.appendChild(n); }
+  if (res.tried && res.tried.length){
+    const n = document.createElement("p"); n.className = "flavor";
+    n.textContent = (res.tier ? `Got it on try ${res.tries}. ` : "") + "Missed: " + res.tried.map(x=>`“${x}”`).join(", ");
+    el.appendChild(n);
+  }
   const deeper = sampleDeeper(t, res.tier);
   const dv = document.createElement("div"); dv.className="deeper";
   const lab = document.createElement("span"); lab.className="label";
@@ -1667,8 +1945,10 @@ function startDive(dv, dm, tier){
   const t = performance.now()/1000;
   if (dm<=0){
     shake = 0.45; sfx.miss();
-    for (let i=0;i<10;i++) particles.push({x:diverX(dv,t)+(Math.random()*6-3), y:diverY(dv)-10, vx:Math.random()*10-5, vy:-10-Math.random()*25, life:1.2, c:"#cfefff", bubble:true});
-    popText(S.mode==="survival" ? "-1 AIR" : "BLUB!", TIER_COL[0]);
+    const earth = S.world.kind === "earth";
+    for (let i=0;i<10;i++) particles.push(earth ? {x:diverX(dv,t)+(Math.random()*8-4), y:diverY(dv)-2, vx:Math.random()*30-15, vy:-20-Math.random()*30, life:0.8, c:"#b8a890", debris:true}
+                                                : {x:diverX(dv,t)+(Math.random()*6-3), y:diverY(dv)-10, vx:Math.random()*10-5, vy:-10-Math.random()*25, life:1.2, c:"#cfefff", bubble:true});
+    popText(S.mode==="survival" ? "-1 AIR" : earth ? "CLANK!" : "BLUB!", TIER_COL[0]);
     return;
   }
   dv.td = dv.d + dm; dv.moving = true; dv.tier = tier;
@@ -1692,8 +1972,10 @@ function frame(now){
       if (!dv.moving) return;
       const speed = 30 + (dv.td-dv.d)*0.45;
       dv.d = Math.min(dv.td, dv.d + speed*dt); dv.t += dt;
+      if (S.world.kind === "earth"){ carveTunnel(dv, dv.carved || 0, dv.d); dv.carved = dv.d; }
       if (Math.floor(dv.t*6) !== Math.floor((dv.t-dt)*6)) sfx.bloop();
-      if (Math.random()<0.5) particles.push({x:diverX(dv,t)+(Math.random()*4-2), y:diverY(dv)-11, vx:Math.random()*6-3, vy:-14-Math.random()*16, life:1.4, c:"#cfefff", bubble:true});
+      if (S.world.kind === "earth"){ const L = zoneOf(Math.max(0, dv.d)); for (let q=0;q<2;q++) particles.push({x:diverX(dv,t)+(Math.random()*10-5), y:diverY(dv)+1, vx:Math.random()*40-20, vy:-25-Math.random()*35, life:0.6+Math.random()*0.3, c: Math.random()<0.2 ? S.world.glow : lighten(S.world.water[L], Math.random()*0.3), debris:true}); }
+      else if (Math.random()<0.5) particles.push({x:diverX(dv,t)+(Math.random()*4-2), y:diverY(dv)-11, vx:Math.random()*6-3, vy:-14-Math.random()*16, life:1.4, c:"#cfefff", bubble:true});
       if (dv.d >= dv.td){
         dv.moving=false; sfx.tier(dv.tier);
         if (dv.tier>=3){
@@ -1706,9 +1988,10 @@ function frame(now){
     const focus = divers.find(d=>d.moving) || activeDiver();
     const target = Math.max(0, Math.min(worldCanvas.height/K-H, diverY(focus) - H*0.3));
     cam.y += (target-cam.y)*Math.min(1, dt*5);
-    particles.forEach(p=>{ p.x+=p.vx*dt + (p.bubble?Math.sin(t*6+p.y)*0.1:0); p.y+=p.vy*dt; if (p.spark){ p.vx*=0.96; p.vy*=0.96; } p.life-=dt; });
+    particles.forEach(p=>{ p.x+=p.vx*dt + (p.bubble?Math.sin(t*6+p.y)*0.1:0); p.y+=p.vy*dt; if (p.debris) p.vy += 160*dt; if (p.spark){ p.vx*=0.96; p.vy*=0.96; } p.life-=dt; });
     particles = particles.filter(p=>p.life>0 && (!p.bubble || p.y>SURF+1));
-    creatures.forEach(k=>{ const lim = k.y - ZERO > 40 ? 14 : OX + 16; k.x += k.vx*dt; if (k.x < -lim) k.x = W + lim; if (k.x > W + lim) k.x = -lim; });
+    S.spin = (S.spin || 0) + dt*(divers.some(d=>d.moving) ? 7 : 0.4);
+    creatures.forEach(k=>{ const lim = (k.earth || k.y - ZERO <= 40) ? OX + 16 : 14; k.x += k.vx*dt; if (k.x < -lim) k.x = W + lim; if (k.x > W + lim) k.x = -lim; });
     if (shake>0) shake -= dt;
     if (flash>0) flash -= dt;
     render(t);
@@ -1732,7 +2015,7 @@ function fitView(){
   }
   OX = (VW - W)/2;
   if (S && worldCanvas && OX > MARGIN && !rebuildTimer){
-    rebuildTimer = setTimeout(()=>{ rebuildTimer = 0; if (S){ MARGIN = Math.ceil(OX) + 8; worldCanvas = buildWorld(S.world, S.seed, S.depthMax, K, MARGIN); } }, 250);
+    rebuildTimer = setTimeout(()=>{ rebuildTimer = 0; if (S){ MARGIN = Math.ceil(OX) + 8; worldCanvas = buildWorld(S.world, S.seed, S.depthMax, K, MARGIN); recarve(); } }, 250);
   }
 }
 function render(t){
@@ -1761,12 +2044,16 @@ function render(t){
   const cyU = cam.y, cyF = Math.round(cyU*K), offF = Math.round(OX*K);
   g.drawImage(worldCanvas, Math.round((MARGIN - OX)*K), cyF, FW, FH, 0, 0, FW, FH);
   creatures.forEach(k=>drawCreature(g, k, cyF/K, t));
-  const BX = (BOAT_X + OX)*K, BY = SURF*K + waveF(BX, t) - cyF;
-  if (SURF*K - cyF > -80){ drawWavesHD(g, w.sky[1], w.water[0], SURF*K - cyF, t, FW); drawBoatHD(g, BX, BY, t, twin); }
+  const earth = w.kind === "earth";
+  const BX = (BOAT_X + OX)*K, BY = earth ? SURF*K - cyF : SURF*K + waveF(BX, t) - cyF;
+  if (SURF*K - cyF > -100){
+    if (earth){ drawHeadframe(g, BX + EARTH_TIP_R.dx, BY, t, S.spin || 0, true); if (twin) drawHeadframe(g, BX + EARTH_TIP_L.dx, BY, t, -(S.spin || 0), false); }
+    else { drawWavesHD(g, w.sky[1], w.water[0], SURF*K - cyF, t, FW); drawBoatHD(g, BX, BY, t, twin); }
+  }
   g.fillStyle = "rgba(255,255,255,.3)";
   for (let m=50*Math.floor((cyU - ZERO)/50); m < cyU - ZERO + H + 50; m+=50){ if (m < 0) continue; const y = Math.round((ZERO + m)*K - cyF); g.fillRect(FW - 5, y, 5, 1); if (m % 100 === 0) g.fillRect(FW - 10, y, 10, 1); }
   divers.forEach(dv=>{
-    const tip = dv.anchor > 0 ? ROPE_TIP_R : ROPE_TIP_L;
+    const tip = earth ? (dv.anchor > 0 ? EARTH_TIP_R : EARTH_TIP_L) : (dv.anchor > 0 ? ROPE_TIP_R : ROPE_TIP_L);
     const rx = BX + tip.dx, top = BY + tip.dy, dx = (diverX(dv, t) + OX)*K + sx, bot = (diverY(dv) - cyU)*K - 22;
     g.fillStyle = "#f2e6c4";
     for (let y=Math.max(0, Math.round(top)); y<=Math.min(FH, Math.round(bot)); y++){ const f = (y - top)/Math.max(1, bot - top); g.fillRect(Math.round(rx + (dx - rx)*f), y, 1, 1); }
@@ -1779,7 +2066,11 @@ function render(t){
     } else { g.fillStyle = p.c; g.fillRect(X, Y, 2, 2); }
   });
   drawRoomMarkers(g, cyU, FW, FH);
-  divers.forEach(dv=>drawDiverHD(g, (diverX(dv, t) + OX)*K + sx, (diverY(dv) - cyU)*K, (dv.moving && Math.floor(t*8) % 2 === 0) || (!dv.moving && Math.floor(t*1.5) % 2 === 0), dv.suit));
+  divers.forEach(dv=>{
+    const X = (diverX(dv, t) + OX)*K + sx, Y = (diverY(dv) - cyU)*K;
+    if (earth) drawMinerHD(g, X, Y, dv.moving ? Math.sin(t*14)*0.5 + 0.5 : 0.15 + Math.sin(t*2)*0.05, dv.suit, w.tool, dv.moving, t);
+    else drawDiverHD(g, X, Y, (dv.moving && Math.floor(t*8) % 2 === 0) || (!dv.moving && Math.floor(t*1.5) % 2 === 0), dv.suit);
+  });
   const fdv = divers.find(d=>d.moving) || activeDiver();
   const alpha = Math.max(0, Math.min(0.7, (fdv.d - 150)/600));
   if (alpha > 0){
@@ -1826,9 +2117,13 @@ const ICON_DEFS = {
   leave:["..DDDDD.....","..D...D.....","..D...D..D..","..D...D.DD..","..D..DDDDDD.","..D...D.DD..","..D...D..D..","..DDDDD....."],
   menu:["............",".DDDDDDDDDD.","............","............",".DDDDDDDDDD.","............","............",".DDDDDDDDDD."],
   lock:["...SSSSS....","..S.....S...","..S.....S...","..S.....S...",".YYYYYYYYY..",".YYYYKYYYY..",".YYYKKKYYY..",".YYYYKYYYY..",".YYYYKYYYY..",".yyyyyyyyy.."],
+  shovel:["........NN..",".......NNN..","......NN....",".....NN.....","....NN......","..SSSS......",".SSSSSS.....",".SSSSSS.....","..SSSS......","...SS......."],
+  pick:["..SSSSSSSS..",".SS..NN..SS.","S....NN....S",".....NN.....",".....NN.....",".....NN.....",".....NN.....",".....NN.....",".....NN....."],
+  drill:["...SSSSSS...","...ssssss...","...SSSSSS...","....SSSS....","....ssss....","....SSSS....",".....ss.....",".....SS.....","......s....."],
+  crystal:["....P.......","...PP...C...","...PWP.CC...","..PPPPCWC...","..PPPPCCCC..",".PPWPPCCCC..",".PPPPPPCCCC.","PPPPPPPCCCC.","ssssssssssss"],
   trophy:[".YYYYYYYYYY.","YYYYYYYYYYYY","Y.YYYYYYYY.Y","Y.YYYYYYYY.Y",".YYYYYYYYYY.","..YYYYYYYY..","....YYYY....",".....YY.....",".....YY.....","...yyyyyy...","...yyyyyy..."],
 };
-const SEA_ICON = {wild:"fish", atlas:"globe", kitchen:"cupcake", lab:"flask", arts:"palette", mixed:"dice"};
+const SEA_ICON = {wild:"shovel", atlas:"fish", kitchen:"cupcake", lab:"drill", arts:"pick", mixed:"crystal"};
 const MODE_ICON = {classic:"helmet", blitz:"bolt", daily:"calendar", survival:"tank", duel:"duel"};
 const iconCache = {};
 function iconURL(name){
@@ -2004,10 +2299,11 @@ function renderLobby(){
     const pc = cv.getContext("2d");
     pc.drawImage(wc, 51, 10, 26, 40, 0, 0, 26, 12);
     pc.drawImage(wc, 51, 50, 26, wc.height - 50, 0, 12, 26, 44);
-    px(pc,9,10,"#f4f4f4",9,1); px(pc,10,11,"#e85a4f",7,1); px(pc,13,7,"#6b4a2b",1,3); px(pc,14,7,"#ff3d5a",2,1);
+    if (w.kind === "earth"){ px(pc,10,4,"#6b4a2b",1,8); px(pc,16,4,"#6b4a2b",1,8); px(pc,10,4,"#6b4a2b",7,1); px(pc,12,2,"#cfd6e0",3,3); px(pc,13,7,"#1a1020",1,8); }
+    else { px(pc,9,10,"#f4f4f4",9,1); px(pc,10,11,"#e85a4f",7,1); px(pc,13,7,"#6b4a2b",1,3); px(pc,14,7,"#ff3d5a",2,1); }
     const info = document.createElement("div");
     const h3 = document.createElement("h3"); h3.innerHTML = iconHTML(SEA_ICON[id]); h3.appendChild(document.createTextNode(w.name));
-    const p1 = document.createElement("p"); p1.className = "biome"; p1.textContent = id === "mixed" ? `${w.sea} · every topic` : `${w.sea} · ${TOPICS[id].length} topics`;
+    const p1 = document.createElement("p"); p1.className = "biome"; p1.textContent = `${w.sea} · ${w.verb} · ${id === "mixed" ? "every topic" : TOPICS[id].length + " topics"}`;
     const p2 = document.createElement("p"); p2.className = "topics"; p2.textContent = w.blurb;
     info.append(h3, p1, p2);
     const bd = best[bestKey(NET.cfg.mode, id)];
@@ -2018,7 +2314,7 @@ function renderLobby(){
     ms.appendChild(b);
   });
   const rec = dailyLog[todayKey()];
-  $("mapNote").textContent = daily ? `Daily Dive uses today's topics from every sea${rec ? ` · you dove ${rec.total}m today, so this one is practice` : ""}.` : "";
+  $("mapNote").textContent = daily ? `Daily Dive uses today's topics from every map${rec ? ` · you dove ${rec.total}m today, so this one is practice` : ""}.` : "";
   $("mapNote").hidden = !daily;
   const h = hostPeer();
   $("startRoomBtn").hidden = !isHost;

@@ -20,7 +20,12 @@ Wrong answers, passes and running out of time sink 0m. After each answer the gam
 answers you could have given. The full list of your answers, with the deepest possible answer for each
 topic, appears on the results screen at the end.
 
-Small typos, plurals, "the", "Mount", "River", "Sea" and similar words are forgiven.
+**Auto-correction:** typos are fixed when you lock in (swapped letters, doubled letters, sound-alike spellings such as
+"elefant" or "Einstien", and up to three slips in long words). The reveal says when an answer was auto-corrected.
+Plurals, "the", "Mount", "River", "Sea" and similar words are forgiven too.
+
+**Three tries:** a wrong answer isn't final. Each topic gives you three tries while the timer runs; only a pass, running out
+of time or a third miss scores 0. The reveal lists the answers you missed.
 
 ## Modes
 
@@ -48,16 +53,21 @@ Every dive starts in a room. The main menu only asks for your diver name, with *
 Joining by code uses the claude.ai artifact room service, so it needs the claude.ai link and a signed-in viewer.
 Opened as a local file, **Create room** makes a solo room and **Join room** is off.
 
-## Seas
+## Maps
 
-| Sea | Theme | Topics |
-|---|---|---|
-| Wild Kingdom | Coral Reef | mammals, birds, fish, insects, sharks and whales, pets, dog and cat breeds, reptiles, dinosaurs, sea creatures, Australian animals |
-| World Atlas | Open Ocean | countries by continent, capitals, US cities, landmarks, rivers, islands, languages, mountains, seas |
-| Kitchen Cosmos | Soda Sea | fruit, vegetables, cheese, pasta, herbs and spices, desserts, bread, nuts, world dishes, sauces, candy, drinks |
-| Science Lab | Polar Sea | elements, moons, constellations, bones, organs, units, scientists, rocks, branches of science, space, weather, shapes |
-| Arts & Play | Volcanic Sea | instruments, sports, music genres, dances, colours, mythical creatures, gods, board games, painters, jobs, superheroes, composers |
-| Random Sea | Glow Lagoon | topics from every sea |
+Each map has its own theme, scenery and way of going down:
+
+| Map | Theme | You go down by | Topics |
+|---|---|---|---|
+| Wild Kingdom | Fossil Dig | digging with a shovel through bone-filled dirt | mammals, birds, fish, insects, sharks and whales, pets, dog and cat breeds, reptiles, dinosaurs, sea creatures, Australian animals |
+| World Atlas | Open Ocean | diving from a boat | countries by continent, capitals, US cities, landmarks, rivers, islands, languages, mountains, seas |
+| Kitchen Cosmos | Candy Mine | mining with a pickaxe through frosting, cake and chocolate | fruit, vegetables, cheese, pasta, herbs and spices, desserts, bread, nuts, world dishes, sauces, candy, drinks |
+| Science Lab | Glacier Drill | drilling down through snow and ice | elements, moons, constellations, bones, organs, units, scientists, rocks, branches of science, space, weather, shapes |
+| Arts & Play | Volcano Mine | mining through ash, obsidian and lava | instruments, sports, music genres, dances, colours, mythical creatures, gods, board games, painters, jobs, superheroes, composers |
+| Random Mix | Crystal Caves | caving through glowing rock | topics from every map |
+
+Underground maps have a mine headframe and winch at the surface, a tunnel carved as you descend, cave pockets, fossils,
+gems, ore veins, moles, worms, beetles, glowing bugs and lava blobs.
 
 60 topics and roughly 11,000 accepted answers. The art is in a 32-bit-era 2D style: double-resolution pixels, smooth colour gradients, light rays, shaded canyon walls and detailed sprites. Each sea has its own colours, six depth zones, fish, turtles,
 jellyfish, sharks, whales, anglerfish, a shipwreck in the midnight zone and treasure on the seabed.
