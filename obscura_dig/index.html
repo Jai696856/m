@@ -81,9 +81,10 @@ button,input{font:inherit; color:inherit}
 
 /* ---------- game ---------- */
 .wavestrip{height:24px; background-color:var(--sea); background-repeat:repeat-x; background-size:128px 24px; image-rendering:pixelated}
-.game{display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr); grid-template-areas:"shaft topic" "shaft console"; grid-template-rows:auto 1fr; gap:16px; align-items:start}
+.game{display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr); gap:16px; align-items:start}
+.side{display:flex; flex-direction:column; gap:16px; min-width:0}
 .px{background:var(--panel); border:3px solid var(--edge); box-shadow:0 5px 0 rgba(0,0,0,.3)}
-.shaft{grid-area:shaft; position:relative; overflow:hidden; border-color:#061a30}
+.shaft{position:relative; overflow:hidden; border-color:#061a30}
 .shaft canvas{display:block; width:100%; aspect-ratio:2/3; image-rendering:pixelated}
 .hud{position:absolute; left:0; right:0; top:0; display:flex; justify-content:space-between; align-items:flex-start; padding:8px; pointer-events:none; gap:6px}
 .hud .depth{font-family:var(--pixel); font-size:13px; color:#fff; text-shadow:2px 2px 0 #0b2a45; font-variant-numeric:tabular-nums; display:flex; flex-direction:column; gap:6px}
@@ -93,7 +94,7 @@ button,input{font:inherit; color:inherit}
   text-shadow:2px 2px 0 #0b2a45, -2px -2px 0 #0b2a45; pointer-events:none; white-space:nowrap; opacity:0}
 .pop.show{animation:pop 1.4s steps(8) forwards}
 @keyframes pop{0%{opacity:0; transform:translate(-50%,-30%) scale(.6)}15%{opacity:1; transform:translate(-50%,-50%) scale(1.15)}80%{opacity:1}100%{opacity:0; transform:translate(-50%,-90%)}}
-.topic{grid-area:topic; padding:16px; display:flex; flex-direction:column; gap:12px; min-width:0}
+.topic{padding:16px; display:flex; flex-direction:column; gap:12px; min-width:0}
 .topic-top{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap}
 .turn{align-self:flex-start; font-family:var(--pixel); font-size:10px; padding:6px 8px 5px; color:#0b2a45}
 .pips{display:flex; gap:4px; flex-wrap:wrap; align-items:center}
@@ -106,7 +107,7 @@ button,input{font:inherit; color:inherit}
 .timer{height:14px; background:rgba(0,0,0,.35); border:3px solid #061a30; position:relative; overflow:hidden}
 .timer i{position:absolute; inset:0; display:block; transform-origin:left; background:repeating-linear-gradient(90deg, var(--accent) 0 6px, color-mix(in srgb, var(--accent) 70%, #000) 6px 8px)}
 .timer.low i{background:repeating-linear-gradient(90deg, var(--bad) 0 6px, #a32020 6px 8px)}
-.console{grid-area:console; padding:16px; display:flex; flex-direction:column; gap:14px; min-width:0}
+.console{padding:16px; display:flex; flex-direction:column; gap:14px; min-width:0}
 .ask{display:flex; gap:8px; flex-wrap:wrap; align-items:stretch}
 .ask input{flex:1 1 200px; min-width:0; background:#041628; border:3px solid #3a7ea8; padding:8px 12px; font-size:28px; color:#fff; caret-color:var(--accent)}
 .ask input:focus{border-color:var(--accent); outline:none}
@@ -150,11 +151,26 @@ footer{background:var(--abyss); color:#6f93b0; font-size:18px; text-align:center
 @media (max-width:760px){ .modes{grid-template-columns:repeat(2, minmax(0,1fr))} }
 @media (max-width:680px){
   body{font-size:20px}
-  .hero{height:clamp(460px, 74vh, 600px)}
+  .hero{height:100vh; height:100svh}
   .hero-text{top:58px}
   .hero .snd{top:10px}
-  .game{grid-template-columns:minmax(0,38%) minmax(0,1fr); grid-template-areas:"shaft topic" "console console"; gap:12px}
+  /* the ocean fills the whole phone; the topic and answer box float over it */
+  body:not(.on-menu) .topbar{position:fixed; top:0; left:0; right:0; z-index:3; background:transparent; padding-top:env(safe-area-inset-top, 0px)}
+  body:not(.on-menu) .logo{display:none}
+  body:not(.on-menu) .topbar .wrap{justify-content:flex-end; padding-block:8px}
+  body:not(.on-menu) .wavestrip, body:not(.on-menu) footer{display:none}
+  body:not(.on-menu) .water{background:none; padding:0; min-height:0}
+  .game{display:block}
+  .shaft{position:fixed; inset:0; z-index:0; border:0; box-shadow:none}
+  .shaft canvas{width:100%; height:100%; aspect-ratio:auto}
+  .hud{top:calc(env(safe-area-inset-top, 0px) + 50px)}
+  .side{position:fixed; left:0; right:0; bottom:0; z-index:2; gap:8px; max-height:62vh; overflow-y:auto;
+    padding:0 max(10px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px))}
+  .side .px{background:rgba(5,28,52,.78); box-shadow:none}
   .topic{padding:10px; gap:8px}
+  .console{padding:10px; gap:10px}
+  .ask input{font-size:24px; padding:6px 10px}
+  .reveal{padding:10px; gap:8px}
   .question{font-size:27px}
   .hud .depth{font-size:9px}
   .hud .layer{display:none}
@@ -209,6 +225,7 @@ footer{background:var(--abyss); color:#6f93b0; font-size:18px; text-align:center
         <div class="hud"><span class="depth" id="hudDepth">0m</span><span class="layer" id="hudLayer">SURFACE</span></div>
         <div class="pop" id="pop"></div>
       </div>
+      <div class="side">
       <section class="topic px">
         <div class="topic-top">
           <span class="label" id="topicNum">TOPIC 01 / 10</span>
@@ -228,6 +245,7 @@ footer{background:var(--abyss); color:#6f93b0; font-size:18px; text-align:center
         <div class="reveal" id="reveal" hidden></div>
         <div class="report" id="report" hidden></div>
       </section>
+      </div>
     </div>
   </div>
 </main>
@@ -688,7 +706,8 @@ const FLAVOR = [
   "Legendary find. All the way to the abyss!"];
 const LAYER_START = [0,60,180,350,550,780];
 const TOPICS_PER_RUN = 10;
-const W = 128, H = 192, WW = 128, SURF = 40, ZERO = SURF + 12;
+const W = 128, WW = 128, SURF = 40, ZERO = SURF + 12;
+let H = 192;
 const BOAT_X = 60;
 const RANKS = [[0,"Paddler"],[60,"Reef Diver"],[180,"Twilight Diver"],[350,"Midnight Diver"],[550,"Abyss Explorer"],[780,"Trench Diver"],[950,"Trench Legend"]];
 const PLAYERS = [{name:"Player 1", col:"#ff7a3d"},{name:"Player 2", col:"#5fe07a"}];
@@ -1067,7 +1086,7 @@ function sizeScene(){
   if (!w || !h || (w===sceneW && h===sceneH)) return;
   sceneW = scene.width = w; sceneH = scene.height = h;
   const bg = document.createElement("canvas"); bg.width=w; bg.height=h; const c = bg.getContext("2d");
-  const img = c.createImageData(w,h), d = img.data, hz = Math.round(h*0.66);
+  const img = c.createImageData(w,h), d = img.data, hz = Math.round(h*(window.innerWidth < 600 ? 0.46 : 0.66));
   const st=hexRgb(SC.skyTop), sl=hexRgb(SC.skyLow), wt=hexRgb(SC.seaTop), wb=hexRgb(SC.seaBot);
   for (let y=0;y<h;y++) for (let x=0;x<w;x++){
     let col;
@@ -1358,7 +1377,7 @@ function frame(now){
       }
     });
     const focus = divers.find(d=>d.moving) || activeDiver();
-    const target = Math.max(0, Math.min(worldCanvas.height-H, diverY(focus) - H*0.52));
+    const target = Math.max(0, Math.min(worldCanvas.height-H, diverY(focus) - H*(H>192 ? 0.3 : 0.52)));
     cam.y += (target-cam.y)*Math.min(1, dt*5);
     particles.forEach(p=>{ p.x+=p.vx*dt + (p.bubble?Math.sin(t*6+p.y)*0.1:0); p.y+=p.vy*dt; if (p.spark){ p.vx*=0.96; p.vy*=0.96; } p.life-=dt; });
     particles = particles.filter(p=>p.life>0 && (!p.bubble || p.y>SURF+1));
@@ -1373,7 +1392,13 @@ function frame(now){
   }
   requestAnimationFrame(frame);
 }
+function fitView(){
+  const phone = window.matchMedia("(max-width:680px)").matches;
+  const nh = phone ? Math.max(192, Math.min(400, Math.round(W*window.innerHeight/Math.max(1,window.innerWidth)))) : 192;
+  if (nh !== H){ H = nh; view.height = H; light.height = H; }
+}
 function render(t){
+  fitView();
   const w = S.world;
   g.fillStyle = w.water[5]; g.fillRect(0,0,W,H);
   const twin = divers.length>1;
