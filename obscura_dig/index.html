@@ -3,116 +3,111 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Obscura Dig</title>
+<title>Obscura Deep</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <style>
-/* Layout: arcade cabinet. Dig shaft on the left, quiz console on the right; on phones the shaft sits beside the topic and the console runs full width below. */
+/* Layout: a single sea-level scene. Pale sky and a boat on top, the page itself is the ocean and gets darker as you scroll down. Game: dive view left, quiz console right; on phones the view sits beside the topic. */
 :root{
-  --void:#0d0b14; --panel:#191526; --panel2:#221c33; --edge:#3a3150; --edge2:#564a74;
-  --ink:#f2ead8; --dim:#9c93b0; --gold:#ffcc3a; --good:#5ee07a; --bad:#ff5a5a;
-  --t1:#c9b48a; --t2:#e08a3a; --t3:#9fb3c8; --t4:#6f8bff; --t5:#ff4fd8;
-  --accent:#ffcc3a;
+  --sky:#a9dcf5; --sky2:#e8f7fd; --sea:#1f86bb; --deep:#0f4a78; --abyss:#08203b;
+  --navy:#0f2c48; --ink:#f2faff; --dim:#a6cce3;
+  --panel:rgba(5,28,52,.8); --edge:#4fb3dc;
+  --cyan:#5fe0f0; --pink:#ff6b9a; --gold:#ffd447; --bad:#ff6060; --btnink:#0b2a45;
+  --accent:#5fe0f0;
   --pixel:"Press Start 2P", ui-monospace, "Courier New", monospace;
   --term:"VT323", ui-monospace, "Courier New", monospace;
-  color-scheme: dark;
+  color-scheme: light;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{min-height:100%}
-body{
-  margin:0; background:var(--void); color:var(--ink);
-  font-family:var(--term); font-size:22px; line-height:1.15;
-  padding-left:max(16px, env(safe-area-inset-left, 0px));
-  padding-right:max(16px, env(safe-area-inset-right, 0px));
-  padding-block:16px 32px;
-  background-image:
-    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
-  background-size:8px 8px;
-}
-button,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
-.wrap{max-width:1040px; margin:0 auto; display:flex; flex-direction:column; gap:16px}
+body{margin:0; background:var(--abyss); color:var(--ink); font-family:var(--term); font-size:22px; line-height:1.15}
+button,input{font:inherit; color:inherit}
+:focus-visible{outline:3px solid var(--gold); outline-offset:3px}
+.gut{padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.wrap{max-width:1040px; margin:0 auto}
 
-/* ---------- header ---------- */
-header{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
-.logo{font-family:var(--pixel); font-size:18px; letter-spacing:1px; color:var(--accent);
-  text-shadow:3px 3px 0 #000; display:flex; align-items:center; gap:10px; margin:0}
-.logo canvas{width:24px; height:24px; image-rendering:pixelated}
+/* ---------- top bar (sky) ---------- */
+.topbar{background:var(--sky); color:var(--navy)}
+.topbar .wrap{display:flex; align-items:center; justify-content:space-between; gap:12px; padding-block:10px}
+.logo{font-family:var(--pixel); font-size:16px; margin:0; color:var(--navy); text-shadow:2px 2px 0 #fff; letter-spacing:1px}
+body.on-menu .logo{visibility:hidden}
 .hbtns{display:flex; gap:8px}
 
-/* ---------- pixel UI ---------- */
-.px{background:var(--panel); border:3px solid var(--edge);
-  box-shadow:inset 3px 3px 0 rgba(255,255,255,.05), 5px 5px 0 #000}
-.btn{font-family:var(--pixel); font-size:11px; letter-spacing:.5px; text-transform:uppercase;
-  background:var(--panel2); border:3px solid var(--edge2); padding:10px 12px; cursor:pointer;
-  box-shadow:inset -3px -3px 0 rgba(0,0,0,.35), inset 3px 3px 0 rgba(255,255,255,.08), 3px 3px 0 #000;
-  transition:transform .05s}
-.btn:hover{border-color:var(--accent)}
-.btn:active{transform:translate(2px,2px); box-shadow:inset -3px -3px 0 rgba(0,0,0,.35), 1px 1px 0 #000}
-.btn.primary{background:var(--accent); color:#120e1a; border-color:#000}
-.btn.primary:hover{filter:brightness(1.1)}
-.btn:disabled{opacity:.45; cursor:not-allowed}
+/* ---------- buttons & chips ---------- */
+.btn{font-family:var(--pixel); font-size:10px; letter-spacing:.5px; text-transform:uppercase; cursor:pointer;
+  background:var(--cyan); color:var(--btnink); border:3px solid var(--btnink); padding:9px 12px;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.18), 0 4px 0 var(--btnink); transition:transform .05s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(3px); box-shadow:inset 0 -3px 0 rgba(0,0,0,.18), 0 1px 0 var(--btnink)}
+.btn.primary{background:var(--pink)}
+.btn:disabled{opacity:.5; cursor:not-allowed}
 .label{font-family:var(--pixel); font-size:9px; letter-spacing:1px; text-transform:uppercase; color:var(--dim)}
-.chip{font-family:var(--pixel); font-size:8px; padding:4px 6px 3px; color:#120e1a; display:inline-block; white-space:nowrap; letter-spacing:.5px}
+.chip{font-family:var(--pixel); font-size:8px; padding:4px 6px 3px; color:#0b2a45; display:inline-block; white-space:nowrap; letter-spacing:.5px}
 
-/* ---------- menu ---------- */
-.hero{padding:22px 20px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:20px; align-items:center}
-.hero h1{font-family:var(--pixel); font-size:clamp(20px, 5vw, 38px); line-height:1.25; margin:0 0 12px;
-  color:var(--gold); text-shadow:4px 4px 0 #6b2a00, 8px 8px 0 #000; text-wrap:balance}
-.hero p{margin:0; font-size:24px; max-width:34em; color:var(--ink)}
-.hero p + p{margin-top:8px; color:var(--dim)}
-.hero canvas{width:96px; height:144px; image-rendering:pixelated; border:3px solid #000}
-.legend{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
-.legend .chip{font-size:9px; padding:6px 8px 5px}
-.sec-title{font-family:var(--pixel); font-size:12px; color:var(--dim); margin:4px 0 0; letter-spacing:1px}
-.worlds{display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap:16px}
-.world{display:grid; grid-template-columns:56px minmax(0,1fr); gap:14px; text-align:left; cursor:pointer;
-  padding:12px; background:var(--panel); border:3px solid var(--edge); box-shadow:5px 5px 0 #000; transition:transform .08s}
-.world:hover,.world:focus-visible{transform:translate(-2px,-2px); box-shadow:7px 7px 0 #000; border-color:var(--wc)}
-.world canvas{width:56px; height:120px; image-rendering:pixelated; border:3px solid #000; display:block}
+/* ---------- menu hero ---------- */
+.hero{position:relative; height:clamp(440px, 66vh, 600px); background:var(--sky); overflow:hidden}
+.hero canvas{position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; display:block}
+.hero-text{position:absolute; left:0; right:0; top:3%; text-align:center; color:var(--navy); display:flex; flex-direction:column; align-items:center; gap:10px}
+.hero h1{font-family:var(--pixel); font-size:clamp(28px, 7.4vw, 66px); margin:0; line-height:1.1; letter-spacing:2px;
+  color:#163a5c; text-shadow:0 4px 0 #6fb9de, 0 8px 0 rgba(15,44,72,.25)}
+.hero .tag{font-family:var(--pixel); font-size:clamp(8px,1.6vw,11px); letter-spacing:3px; margin:0; color:#2c5c80}
+.hero .rules{margin:0; max-width:36em; font-size:clamp(19px,2.4vw,23px); line-height:1.1; color:var(--navy)}
+.hero .snd{position:absolute; top:12px; right:max(16px, env(safe-area-inset-right, 0px))}
+
+/* ---------- water sections ---------- */
+.water{background:linear-gradient(180deg, var(--sea) 0, var(--deep) 700px, var(--abyss) 1500px); padding-block:20px 48px; min-height:60vh}
+.menu-stack{display:flex; flex-direction:column; gap:18px; align-items:stretch}
+.legend{display:flex; flex-wrap:wrap; gap:8px; justify-content:center}
+.legend .chip{font-size:9px; padding:6px 8px 5px; box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.sec-title{font-family:var(--pixel); font-size:12px; color:#dff6ff; margin:6px 0 0; letter-spacing:2px; text-align:center; text-shadow:2px 2px 0 rgba(0,0,0,.3)}
+.worlds{display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap:14px}
+.world{display:grid; grid-template-columns:52px minmax(0,1fr); gap:14px; text-align:left; cursor:pointer; padding:12px;
+  background:rgba(4,26,50,.55); border:3px solid rgba(95,224,240,.45); box-shadow:0 5px 0 rgba(0,0,0,.25); transition:transform .08s}
+.world:hover,.world:focus-visible{transform:translateY(-3px); border-color:var(--wc)}
+.world canvas{width:52px; height:112px; image-rendering:pixelated; border:3px solid #061a30; display:block}
 .world h3{font-family:var(--pixel); font-size:12px; margin:2px 0 6px; color:var(--wc); line-height:1.4}
 .world .biome{font-size:19px; color:var(--dim); margin:0 0 6px}
-.world .topics{font-size:19px; margin:0 0 8px; color:var(--ink)}
+.world .topics{font-size:19px; margin:0 0 8px}
 .world .best{font-family:var(--pixel); font-size:9px; color:var(--gold)}
+.bigbtn{align-self:center; width:min(100%, 560px); font-size:13px; padding:16px 14px}
+.bigbtn small{display:block; font-family:var(--term); font-size:19px; text-transform:none; letter-spacing:0; margin-top:6px}
 
 /* ---------- game ---------- */
-.game{display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr);
-  grid-template-areas:"shaft topic" "shaft console"; gap:16px; align-items:start}
-.shaft{grid-area:shaft; position:relative; padding:0; overflow:hidden; border-color:#000}
-.shaft canvas{display:block; width:100%; aspect-ratio:2/3; max-width:100%; image-rendering:pixelated}
-.hud{position:absolute; left:0; right:0; top:0; display:flex; justify-content:space-between; align-items:flex-start;
-  padding:8px; pointer-events:none; gap:6px}
-.hud .depth{font-family:var(--pixel); font-size:13px; color:#fff; text-shadow:2px 2px 0 #000; font-variant-numeric:tabular-nums}
-.hud .layer{font-family:var(--pixel); font-size:8px; color:#fff; background:rgba(0,0,0,.55); padding:4px 5px 3px; text-align:right}
-.pop{position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); font-family:var(--pixel); font-size:14px;
-  color:#fff; text-shadow:2px 2px 0 #000, -2px -2px 0 #000; pointer-events:none; white-space:nowrap; opacity:0}
+.wavestrip{height:24px; background-color:var(--sea); background-repeat:repeat-x; background-size:128px 24px; image-rendering:pixelated}
+.game{display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr); grid-template-areas:"shaft topic" "shaft console"; gap:16px; align-items:start}
+.px{background:var(--panel); border:3px solid var(--edge); box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.shaft{grid-area:shaft; position:relative; overflow:hidden; border-color:#061a30}
+.shaft canvas{display:block; width:100%; aspect-ratio:2/3; image-rendering:pixelated}
+.hud{position:absolute; left:0; right:0; top:0; display:flex; justify-content:space-between; align-items:flex-start; padding:8px; pointer-events:none; gap:6px}
+.hud .depth{font-family:var(--pixel); font-size:13px; color:#fff; text-shadow:2px 2px 0 #0b2a45; font-variant-numeric:tabular-nums}
+.hud .layer{font-family:var(--pixel); font-size:8px; color:#fff; background:rgba(6,26,48,.6); padding:4px 5px 3px; text-align:right}
+.pop{position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); font-family:var(--pixel); font-size:14px; color:#fff;
+  text-shadow:2px 2px 0 #0b2a45, -2px -2px 0 #0b2a45; pointer-events:none; white-space:nowrap; opacity:0}
 .pop.show{animation:pop 1.4s steps(8) forwards}
 @keyframes pop{0%{opacity:0; transform:translate(-50%,-30%) scale(.6)}15%{opacity:1; transform:translate(-50%,-50%) scale(1.15)}80%{opacity:1}100%{opacity:0; transform:translate(-50%,-90%)}}
-
 .topic{grid-area:topic; padding:16px; display:flex; flex-direction:column; gap:12px; min-width:0}
 .topic-top{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap}
 .pips{display:flex; gap:4px; flex-wrap:wrap}
-.pip{width:14px; height:14px; background:var(--void); border:2px solid var(--edge2)}
+.pip{width:14px; height:14px; background:rgba(0,0,0,.3); border:2px solid #3a7ea8}
 .pip.now{border-color:var(--accent); animation:blink 1s steps(2) infinite}
-@keyframes blink{50%{border-color:var(--edge2)}}
+@keyframes blink{50%{border-color:#3a7ea8}}
 .question{font-size:clamp(30px, 4.4vw, 44px); line-height:1; margin:0; text-wrap:balance; color:#fff}
-.timer{height:14px; background:var(--void); border:3px solid #000; position:relative; overflow:hidden}
-.timer i{position:absolute; inset:0; background:repeating-linear-gradient(90deg, var(--accent) 0 6px, color-mix(in srgb, var(--accent) 75%, #000) 6px 8px); transform-origin:left; display:block}
+.timer{height:14px; background:rgba(0,0,0,.35); border:3px solid #061a30; position:relative; overflow:hidden}
+.timer i{position:absolute; inset:0; display:block; transform-origin:left;
+  background:repeating-linear-gradient(90deg, var(--accent) 0 6px, color-mix(in srgb, var(--accent) 70%, #000) 6px 8px)}
 .timer.low i{background:repeating-linear-gradient(90deg, var(--bad) 0 6px, #a32020 6px 8px)}
-
 .console{grid-area:console; padding:16px; display:flex; flex-direction:column; gap:14px; min-width:0}
-.ask{display:flex; gap:8px; flex-wrap:wrap}
-.ask input{flex:1 1 200px; min-width:0; background:#0a0810; border:3px solid var(--edge2); padding:8px 12px; font-size:28px;
-  box-shadow:inset 3px 3px 0 #000; caret-color:var(--accent)}
+.ask{display:flex; gap:8px; flex-wrap:wrap; align-items:stretch}
+.ask input{flex:1 1 200px; min-width:0; background:#041628; border:3px solid #3a7ea8; padding:8px 12px; font-size:28px; color:#fff; caret-color:var(--accent)}
 .ask input:focus{border-color:var(--accent); outline:none}
 .ask input.shake{animation:shake .3s steps(6)}
 @keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
-.ask .btn.primary{font-size:13px; padding:12px 18px}
-.reveal{background:#0a0810; border:3px solid var(--edge); padding:14px; display:flex; flex-direction:column; gap:10px}
+.ask .btn{font-size:12px; padding:10px 16px}
+.reveal{background:rgba(2,16,32,.6); border:3px solid #2d6c94; padding:14px; display:flex; flex-direction:column; gap:10px}
+.reveal p{margin:0}
 .reveal .head{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
 .reveal .gain{font-family:var(--pixel); font-size:16px; font-variant-numeric:tabular-nums}
 .reveal .ans{font-size:30px; color:#fff; line-height:1}
@@ -122,104 +117,102 @@ header{display:flex; align-items:center; justify-content:space-between; gap:12px
 .deeper li{display:flex; align-items:center; gap:6px}
 .reveal-actions{display:flex; justify-content:flex-end}
 .log{display:flex; flex-direction:column; gap:2px}
-.log-row{display:grid; grid-template-columns:28px minmax(0,1fr) auto 56px; gap:8px; align-items:center;
-  padding:4px 6px; background:rgba(255,255,255,.03); font-size:20px}
+.log-row{display:grid; grid-template-columns:28px minmax(0,1fr) auto 56px; gap:8px; align-items:center; padding:4px 6px; background:rgba(255,255,255,.05); font-size:20px}
 .log-row .n{font-family:var(--pixel); font-size:9px; color:var(--dim)}
 .log-row .q{color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .log-row .q b{color:var(--ink); font-weight:normal}
 .log-row .m{font-family:var(--pixel); font-size:10px; text-align:right; font-variant-numeric:tabular-nums}
-
 .report{display:flex; flex-direction:column; gap:12px}
-.report .big{font-family:var(--pixel); font-size:clamp(28px,6vw,44px); color:var(--gold); text-shadow:4px 4px 0 #000; font-variant-numeric:tabular-nums}
-.report .rank{font-family:var(--pixel); font-size:14px; color:var(--accent); line-height:1.5}
 .report p{margin:0}
+.report .big{font-family:var(--pixel); font-size:clamp(28px,6vw,44px); color:var(--gold); text-shadow:0 4px 0 #0b2a45; font-variant-numeric:tabular-nums}
+.report .rank{font-family:var(--pixel); font-size:14px; color:var(--accent); line-height:1.5}
 .report .row{display:flex; gap:10px; flex-wrap:wrap}
 .stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(120px,1fr)); gap:8px}
-.stat{background:#0a0810; border:3px solid var(--edge); padding:8px 10px}
+.stat{background:rgba(2,16,32,.6); border:3px solid #2d6c94; padding:8px 10px}
 .stat b{display:block; font-family:var(--pixel); font-size:14px; font-weight:normal; margin-top:6px; font-variant-numeric:tabular-nums}
-
-.toast{position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%);
-  font-family:var(--pixel); font-size:10px; background:#000; border:3px solid var(--accent); padding:10px 12px; opacity:0; transition:opacity .2s; pointer-events:none}
-.toast.show{opacity:1}
-footer{color:var(--dim); font-size:18px; text-align:center}
+footer{background:var(--abyss); color:#6f93b0; font-size:18px; text-align:center; padding-block:0 24px}
 
 @media (max-width:680px){
   body{font-size:20px}
-  .hero{grid-template-columns:1fr}
-  .hero canvas{display:none}
+  .hero{height:clamp(460px, 74vh, 600px)}
+  .hero-text{top:58px}
+  .hero .snd{top:10px}
   .game{grid-template-columns:minmax(0,38%) minmax(0,1fr); grid-template-areas:"shaft topic" "console console"; gap:12px}
   .topic{padding:10px; gap:8px}
-  .question{font-size:28px}
+  .question{font-size:27px}
   .hud .depth{font-size:9px}
   .hud .layer{display:none}
   .pip{width:10px; height:10px}
   .log-row{grid-template-columns:22px minmax(0,1fr) auto 44px; font-size:18px}
 }
-@media (prefers-reduced-motion:reduce){
-  *{animation:none!important; transition:none!important}
-}
+@media (prefers-reduced-motion:reduce){ *{animation:none!important; transition:none!important} }
 </style>
 </head>
-<body>
-<div class="wrap">
-  <header>
-    <h2 class="logo"><canvas id="logoIcon" width="12" height="12" aria-hidden="true"></canvas>OBSCURA DIG</h2>
+<body class="on-menu">
+<header class="topbar gut" id="topbar" hidden>
+  <div class="wrap">
+    <h2 class="logo">OBSCURA DEEP</h2>
     <div class="hbtns">
-      <button class="btn" id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
-      <button class="btn" id="menuBtn" type="button" hidden>Worlds</button>
+      <button class="btn" id="soundBtn2" type="button">Sound: on</button>
+      <button class="btn" id="menuBtn" type="button">Seas</button>
     </div>
-  </header>
+  </div>
+</header>
 
-  <!-- ============ MENU ============ -->
-  <main id="menu">
-    <div class="wrap">
-      <section class="hero px">
-        <div>
-          <h1>The rarer the answer, the deeper you dig.</h1>
-          <p>Each expedition has 10 topics. Type any answer that fits. Answers everyone knows barely scratch the soil. Answers almost nobody thinks of blast your miner straight through the rock.</p>
-          <p>30 seconds per topic. Small typos are forgiven.</p>
-          <div class="legend" id="legend"></div>
-        </div>
-        <canvas id="heroCanvas" width="32" height="48" aria-hidden="true"></canvas>
-      </section>
-      <h2 class="sec-title">CHOOSE A WORLD</h2>
+<!-- ============ MENU ============ -->
+<main id="menu">
+  <section class="hero">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <button class="btn snd" id="soundBtn" type="button">Sound: on</button>
+    <div class="hero-text gut">
+      <h1>OBSCURA<br>DEEP</h1>
+      <p class="tag">A GUESSING GAME FOR DEEP THINKERS</p>
+      <p class="rules">10 topics per dive. Type any answer that fits. Answers everyone knows keep you splashing at the surface. Answers almost nobody thinks of drop your diver into the abyss.</p>
+    </div>
+  </section>
+  <div class="water gut">
+    <div class="wrap menu-stack">
+      <div class="legend" id="legend"></div>
+      <h2 class="sec-title">CHOOSE YOUR SEA</h2>
       <div class="worlds" id="worlds"></div>
+      <button class="btn primary bigbtn" id="randomBtn" type="button">Random dive<small>10 topics from every sea</small></button>
     </div>
-  </main>
+  </div>
+</main>
 
-  <!-- ============ GAME ============ -->
-  <main id="game" class="game" hidden>
-    <div class="shaft px">
-      <canvas id="view" width="128" height="192" aria-label="Your miner digging down through the layers"></canvas>
-      <div class="hud"><span class="depth" id="hudDepth">0m</span><span class="layer" id="hudLayer">SURFACE</span></div>
-      <div class="pop" id="pop"></div>
-    </div>
-
-    <section class="topic px">
-      <div class="topic-top">
-        <span class="label" id="topicNum">TOPIC 01 / 10</span>
-        <div class="pips" id="pips"></div>
+<!-- ============ GAME ============ -->
+<main id="game" hidden>
+  <div class="wavestrip" id="wavestrip"></div>
+  <div class="water gut">
+    <div class="wrap game">
+      <div class="shaft px">
+        <canvas id="view" width="128" height="192" aria-label="Your diver descending through the ocean zones"></canvas>
+        <div class="hud"><span class="depth" id="hudDepth">0m</span><span class="layer" id="hudLayer">SURFACE</span></div>
+        <div class="pop" id="pop"></div>
       </div>
-      <p class="question" id="question">Name a mammal</p>
-      <div class="timer" id="timer"><i id="timerFill"></i></div>
-    </section>
-
-    <section class="console px" id="console">
-      <form class="ask" id="askForm" autocomplete="off">
-        <label for="answer" class="label" style="flex-basis:100%">Your answer</label>
-        <input id="answer" name="answer" type="text" maxlength="60" placeholder="type and press Enter" spellcheck="false" autocapitalize="off">
-        <button class="btn primary" id="digBtn" type="submit">Dig</button>
-        <button class="btn" id="skipBtn" type="button">Pass</button>
-      </form>
-      <div class="reveal" id="reveal" hidden></div>
-      <div class="report" id="report" hidden></div>
-      <div class="log" id="log"></div>
-    </section>
-  </main>
-
-  <footer>Obscura Dig · an original pixel trivia dig</footer>
-</div>
-<div class="toast" id="toast" role="status"></div>
+      <section class="topic px">
+        <div class="topic-top">
+          <span class="label" id="topicNum">TOPIC 01 / 10</span>
+          <div class="pips" id="pips"></div>
+        </div>
+        <p class="question" id="question">Name a mammal</p>
+        <div class="timer" id="timer"><i id="timerFill"></i></div>
+      </section>
+      <section class="console px">
+        <form class="ask" id="askForm" autocomplete="off">
+          <label for="answer" class="label" style="flex-basis:100%">Your answer</label>
+          <input id="answer" name="answer" type="text" maxlength="60" placeholder="type and press Enter" spellcheck="false" autocapitalize="off">
+          <button class="btn primary" id="digBtn" type="submit">Dive</button>
+          <button class="btn" id="skipBtn" type="button">Pass</button>
+        </form>
+        <div class="reveal" id="reveal" hidden></div>
+        <div class="report" id="report" hidden></div>
+        <div class="log" id="log"></div>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="gut">Obscura Deep · an original pixel guessing game</footer>
 
 <script>
 "use strict";
@@ -547,91 +540,57 @@ T("Name a job or occupation",{},
 "knocker-upper,lamplighter,pinsetter,switchboard operator,ice cutter,rat catcher,leech collector,mudlark,tosher,resurrectionist,dowser,sin-eater,whipping boy,gong farmer,groom of the stool,town crier,scrivener,tallyman,sawyer,collier,ostler|hostler,drover,tinker,peddler|pedlar,costermonger,crofter,swineherd,gooseherd,reeve,beadle,verger,sexton,almoner,chamberlain,chick sexer,odour judge|odor tester|smell tester,water slide tester,golf ball diver,professional mourner|mourner,snake milker,ice sculptor,oneirologist,cryptographer,vexillologist,campanologist|bell ringer,fogger,hayward,lengthsman,linkboy,lector,limner,peruker|wigmaker,pargeter,plumassier,saltpetre man,scrimshander,shrimper,tanner? ,toll keeper,turnkey,wainwright,warrener,wet nurse,whitesmith,yeoman,cooper? ,colporteur,hurdler,lorimer,mercer,nailer,netmaker,ploughwright,rope maker|roper,sagger maker,spinster,thresher,webster"),
 ],
 };
-TOPICS.mixed = null; // built at play time from every other world
+
+TOPICS.mixed = null; // built at play time from every other sea
 
 /* =====================================================================
-   WORLDS (visual themes)
+   SEAS (visual themes). water = colour at the top of each of the six zones.
    ===================================================================== */
 const WORLDS = [
- {id:"wild", name:"Wild Kingdom", biome:"Jungle Roots", accent:"#6ee07a",
-  blurb:"Mammals, birds, dog breeds, dinosaurs",
-  sky:["#5fb7d6","#a7def0"], surface:["#2e8b3a","#46b04a","#1f6e2c"], decor:"jungle",
-  layers:[
-   {name:"Topsoil",       c:["#6b4a2b","#5e4026","#7b5734"], orn:"#e3cc9a", shape:"bone"},
-   {name:"Root Clay",     c:["#93603a","#a46d43","#7f5232"], orn:"#f0dcae", shape:"bone"},
-   {name:"Mossy Stone",   c:["#58664f","#67765c","#495641"], orn:"#a8e67f", shape:"gem"},
-   {name:"Bedrock",       c:["#3b3e46","#474b54","#30333a"], orn:"#c6ced8", shape:"gem"},
-   {name:"Emerald Vault", c:["#163a30","#1d4a3d","#112c25"], orn:"#3dffa2", shape:"gem", veins:true},
-   {name:"Magma Heart",   c:["#6e1a0e","#9c2e17","#c84a1c"], orn:"#ffd23f", shape:"gem", veins:true}]},
- {id:"atlas", name:"World Atlas", biome:"Dune Sea", accent:"#ffb347",
-  blurb:"Countries, capitals, rivers, islands",
-  sky:["#f0a25a","#ffd9a0"], surface:["#e8c27a","#f2d08c","#d9b066"], decor:"dunes",
-  layers:[
-   {name:"Loose Sand",    c:["#e0b469","#d4a65b","#ecc27c"], orn:"#fff1c8", shape:"bone"},
-   {name:"Sandstone",     c:["#c47a45","#b56c3c","#d58a52"], orn:"#ffe0a8", shape:"bone"},
-   {name:"Red Rock",      c:["#8f3f2c","#a24a33","#7d3626"], orn:"#ffcc8a", shape:"gem"},
-   {name:"Deep Slate",    c:["#3d3440","#4a3f4e","#322a35"], orn:"#d7c3e0", shape:"gem"},
-   {name:"Turquoise Vein",c:["#1c3d44","#244c55","#163238"], orn:"#4fe3d0", shape:"gem", veins:true},
-   {name:"Molten Core",   c:["#7a1c12","#a8321c","#d4541f"], orn:"#ffe066", shape:"gem", veins:true}]},
- {id:"kitchen", name:"Kitchen Cosmos", biome:"Sugar Strata", accent:"#ff8fc4",
-  blurb:"Fruits, cheeses, pasta, world dishes",
-  sky:["#ff9ec7","#ffd1e6"], surface:["#fff2f8","#ffd6ea","#ffffff"], decor:"candy",
-  layers:[
-   {name:"Frosting",      c:["#f7a8c8","#ef95bb","#fbb9d4"], orn:"#5fd3ff", shape:"sprinkle"},
-   {name:"Sponge Cake",   c:["#e9c27d","#dcb06a","#f2cf8f"], orn:"#ff5a7a", shape:"sprinkle"},
-   {name:"Chocolate",     c:["#5a3221","#6a3d29","#4b291b"], orn:"#ffe9c7", shape:"gem"},
-   {name:"Licorice",      c:["#24161f","#2e1c28","#1b1118"], orn:"#ff4f8a", shape:"gem"},
-   {name:"Rock Candy",    c:["#3a2a5c","#47336e","#2e214b"], orn:"#9ef0ff", shape:"gem", veins:true},
-   {name:"Caramel Core",  c:["#a8551a","#c8701f","#e08a25"], orn:"#fff1a8", shape:"gem", veins:true}]},
- {id:"lab", name:"Science Lab", biome:"Frost Shelf", accent:"#7fd8ff",
-  blurb:"Elements, moons, bones, scientists",
-  sky:["#9db8d9","#d6e6f5"], surface:["#f4f8ff","#dce8f7","#ffffff"], decor:"frost",
-  layers:[
-   {name:"Snowpack",      c:["#d9e6f2","#c8d8e8","#e6eef8"], orn:"#7fb2e5", shape:"bone"},
-   {name:"Blue Ice",      c:["#7fb3d9","#6aa1cc","#90c2e3"], orn:"#ffffff", shape:"gem"},
-   {name:"Permafrost",    c:["#4d5f6e","#5a6d7d","#41515e"], orn:"#a7d8ff", shape:"bone"},
-   {name:"Basalt",        c:["#2a2f3a","#333947","#22262f"], orn:"#8f9bb3", shape:"gem"},
-   {name:"Cryo Crystal",  c:["#16244a","#1c2d5c","#111c3a"], orn:"#6ff0ff", shape:"gem", veins:true},
-   {name:"Plasma Core",   c:["#3a1260","#521a85","#6d24b0"], orn:"#ff7ff0", shape:"gem", veins:true}]},
- {id:"arts", name:"Arts & Play", biome:"Ember Peak", accent:"#ff7a45",
-  blurb:"Instruments, sports, gods, monsters",
-  sky:["#3b2a55","#8a4f7d"], surface:["#4a4048","#5a4f58","#3a3238"], decor:"volcano",
-  layers:[
-   {name:"Ash Field",     c:["#6b6168","#5d545a","#7a7077"], orn:"#d9ccd4", shape:"bone"},
-   {name:"Basalt",        c:["#3d3438","#483d42","#33292e"], orn:"#ff8a3d", shape:"gem"},
-   {name:"Obsidian",      c:["#1d1622","#251c2b","#15101a"], orn:"#b98cff", shape:"gem"},
-   {name:"Ruby Seam",     c:["#3a1018","#4a1520","#2e0c13"], orn:"#ff3d5a", shape:"gem", veins:true},
-   {name:"Ember Vault",   c:["#5a1a0a","#6e220d","#481407"], orn:"#ffb13d", shape:"gem", veins:true},
-   {name:"Lava Core",     c:["#c2410c","#e85d12","#ff8a1f"], orn:"#fff07a", shape:"gem", veins:true}]},
- {id:"mixed", name:"Mixed Mayhem", biome:"Prism Caves", accent:"#c58cff",
-  blurb:"10 random topics from every world",
-  sky:["#140c2c","#33245e"], surface:["#5a3fa0","#6e52b8","#4a3388"], decor:"prism",
-  layers:[
-   {name:"Dusk Soil",     c:["#4b3a6a","#57457a","#3f305b"], orn:"#ffd36e", shape:"bone"},
-   {name:"Opal Clay",     c:["#5f6fa0","#6b7cb0","#52618e"], orn:"#ffffff", shape:"gem"},
-   {name:"Prism Stone",   c:["#2f5d6e","#386c80","#284f5e"], orn:"#ff6ec7", shape:"gem"},
-   {name:"Void Rock",     c:["#1e1a33","#262140","#171428"], orn:"#7affc4", shape:"gem"},
-   {name:"Rainbow Geode", c:["#2a1440","#341a50","#211033"], orn:"#ffe95c", shape:"gem", veins:true},
-   {name:"Starfire Core", c:["#b0329a","#d0567a","#5ea9d8"], orn:"#ffffff", shape:"gem", veins:true}]},
+ {id:"wild", name:"Wild Kingdom", sea:"Coral Reef", accent:"#6ee07a", blurb:"Mammals, birds, dog breeds, dinosaurs",
+  sky:["#a9dcf5","#e8f7fd"], water:["#4fd0d8","#2aa6c4","#17709a","#0e4568","#0a2a46","#061a2e"],
+  rock:["#c98f6a","#a8705a","#7a4f43"], glow:"#7affc4", life:["#ffb13d","#ff6b9a","#ffe14f","#6ee07a"], plant:"#3aa060",
+  zones:["Coral Shallows","Kelp Forest","Twilight Zone","Midnight Zone","Abyssal Plain","Hadal Trench"]},
+ {id:"atlas", name:"World Atlas", sea:"Open Ocean", accent:"#ffb347", blurb:"Countries, capitals, rivers, islands",
+  sky:["#f6c38a","#fde8c8"], water:["#5cc8e8","#2f97c8","#1a64a0","#11406f","#0b2649","#06152b"],
+  rock:["#b9a088","#8c7766","#5e4f45"], glow:"#ffe066", life:["#ffd447","#ff8a3d","#e6eef5","#5fe0f0"], plant:"#4f9a5a",
+  zones:["Sunlit Swells","Blue Water","Twilight Zone","Midnight Zone","The Abyss","Ocean Trench"]},
+ {id:"kitchen", name:"Kitchen Cosmos", sea:"Soda Sea", accent:"#ff8fc4", blurb:"Fruits, cheeses, pasta, world dishes",
+  sky:["#ffb3d4","#ffe6f1"], water:["#ff9ec7","#e070b0","#a84d9a","#6e3480","#40205a","#22103a"],
+  rock:["#e9c27d","#c99a5a","#8a5a33"], glow:"#9ef0ff", life:["#5fd3ff","#ffe14f","#ffffff","#7cf08a"], plant:"#7cf08a",
+  zones:["Fizzy Top","Berry Syrup","Grape Depths","Jelly Dark","Licorice Abyss","Caramel Trench"]},
+ {id:"lab", name:"Science Lab", sea:"Polar Sea", accent:"#7fd8ff", blurb:"Elements, moons, bones, scientists",
+  sky:["#b9cde6","#eef5fc"], water:["#a6e1f2","#6cb8dc","#3a7fb0","#1f4f80","#122e55","#0a1a36"],
+  rock:["#eaf3fb","#b8cde0","#7e98b2"], glow:"#6ff0ff", life:["#e6eef5","#ffb13d","#9fe8ff","#ff8fa8"], plant:"#9fe8ff",
+  zones:["Ice Floes","Cold Shelf","Twilight Zone","Midnight Zone","Cryo Abyss","Plasma Trench"]},
+ {id:"arts", name:"Arts & Play", sea:"Volcanic Sea", accent:"#ff7a45", blurb:"Instruments, sports, gods, painters",
+  sky:["#f19a7a","#ffd9b8"], water:["#5ab8d0","#2f80a8","#1d4d78","#1d2a4d","#2a1630","#3a0e14"],
+  rock:["#5a4f58","#4a4048","#2a2228"], glow:"#ff8a3d", life:["#ffd447","#ff6b9a","#5fe0f0","#ffffff"], plant:"#6a8a3a",
+  zones:["Warm Shallows","Ash Drift","Twilight Zone","Obsidian Deep","Ember Vents","Lava Trench"]},
+ {id:"mixed", name:"Random Dive", sea:"Glow Lagoon", accent:"#ff6b9a", blurb:"10 random topics from every sea",
+  sky:["#a9c4f5","#e6ecff"], water:["#7fd0f0","#4a90d8","#3a5ab0","#2a2c78","#1a164a","#0e0a2a"],
+  rock:["#6e52b8","#5a3fa0","#3a2870"], glow:"#ff6ec7", life:["#ffe95c","#ff6ec7","#7affc4","#ffffff"], plant:"#7affc4",
+  zones:["Prism Shallows","Opal Blue","Twilight Zone","Glow Zone","Starlight Abyss","Void Trench"]},
 ];
 
 /* =====================================================================
    CONSTANTS
    ===================================================================== */
 const DEPTH = [0,10,25,45,70,100];
-const TIER_NAME = ["MISS","SURFACE","SHALLOW","DEEP","ABYSS","CORE"];
-const TIER_COL  = ["#ff5a5a","#c9b48a","#e08a3a","#9fb3c8","#6f8bff","#ff4fd8"];
+const TIER_NAME = ["MISS","SPLASH","SHALLOWS","TWILIGHT","MIDNIGHT","ABYSS"];
+const TIER_COL  = ["#ff6060","#e8d39a","#59d8c6","#4aa8ff","#a98bff","#ff6b9a"];
 const FLAVOR = [
-  "Not in the dig records. Your pick bounced off the rock.",
-  "Everyone says that one. You barely scratched the soil.",
-  "A solid answer. A few good shovelfuls down.",
-  "Now you're breaking stone. Few people think of that.",
-  "Hardly anyone knows that one. Down into the abyss!",
-  "Legendary find. Straight through to the core!"];
+  "Not in the logbook. Your diver bobbed back up.",
+  "Everyone says that one. Just a splash at the surface.",
+  "A solid answer. Down into the shallows.",
+  "Few people think of that. Sinking into the twilight.",
+  "Hardly anyone knows that one. Into the midnight dark!",
+  "Legendary find. All the way to the abyss!"];
 const LAYER_START = [0,60,180,350,550,780];
 const TOPICS_PER_RUN = 10, TIME_LIMIT = 30;
-const W = 128, H = 192, WW = 128, SURF = 36, WH = SURF + 1120;
-const RANKS = [[0,"Pebble Kicker"],[100,"Topsoil Tourist"],[220,"Clay Scratcher"],[380,"Stone Breaker"],[560,"Deep Delver"],[760,"Crystal Seeker"],[900,"Core Diver"]];
+const W = 128, H = 192, WW = 128, SURF = 40, ZERO = SURF + 12, WH = ZERO + 1120;
+const BOAT_X = 60, ROPE_X = BOAT_X + 9;
+const RANKS = [[0,"Paddler"],[100,"Snorkeler"],[220,"Reef Diver"],[380,"Twilight Diver"],[560,"Midnight Diver"],[760,"Abyss Explorer"],[900,"Trench Legend"]];
 
 /* =====================================================================
    ANSWER MATCHING
@@ -706,10 +665,13 @@ function lookup(topic, raw){
   return best;
 }
 
+
 /* =====================================================================
-   PIXEL WORLD
+   PIXEL OCEAN
    ===================================================================== */
 function hexRgb(h){ const n=parseInt(h.slice(1),16); return [n>>16&255, n>>8&255, n&255]; }
+function rgb(c){ return `rgb(${c[0]|0},${c[1]|0},${c[2]|0})`; }
+function mix(a,b,f){ return [a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f, a[2]+(b[2]-a[2])*f]; }
 function hash(x,y,s){ let n=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,1442695041); n=Math.imul(n^(n>>>13),1274126177); n^=n>>>16; return (n>>>0)/4294967296; }
 function vnoise(x,y,s){
   const xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi;
@@ -718,159 +680,143 @@ function vnoise(x,y,s){
   return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;
 }
 const BAYER=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
-function layerBounds(seed){
-  const B = [];
-  for (let x=0;x<WW;x++){ B.push(LAYER_START.map((s,i)=> i ? s + Math.round((vnoise(x*0.07, i*13, seed)-0.5)*14) : -1e9)); }
-  return B;
-}
-function layerAt(m, b){ let L=0; for (let i=1;i<b.length;i++) if (m>=b[i]) L=i; return L; }
-function groundY(x, seed){ return SURF + Math.round((vnoise(x*0.09, 3, seed)-0.5)*4); }
+function zoneOf(m){ let L=0; for (let i=0;i<LAYER_START.length;i++) if (m>=LAYER_START[i]) L=i; return L; }
+function px(ctx,x,y,c,w=1,h=1){ ctx.fillStyle=c; ctx.fillRect(Math.round(x),Math.round(y),w,h); }
 
 function buildWorld(w, seed){
   const cv = document.createElement("canvas"); cv.width=WW; cv.height=WH;
   const ctx = cv.getContext("2d");
   const img = ctx.createImageData(WW,WH), d = img.data;
-  const sky=w.sky.map(hexRgb), surf=w.surface.map(hexRgb);
-  const lay=w.layers.map(L=>L.c.map(hexRgb)), orn=w.layers.map(L=>hexRgb(L.orn));
-  const B = layerBounds(seed), GY = Array.from({length:WW},(_,x)=>groundY(x,seed));
+  const sky=w.sky.map(hexRgb), wat=w.water.map(hexRgb), rock=w.rock.map(hexRgb), glow=hexRgb(w.glow);
+  const bottom = mix(wat[5],[0,0,0],0.45);
+  const wallL=[], wallR=[];
   for (let y=0;y<WH;y++){
+    const m=y-ZERO;
+    if (m<25){ wallL.push(0); wallR.push(0); continue; }
+    const base = 1 + Math.min(1,m/1000)*15;
+    wallL.push(Math.max(0, Math.round(base + (vnoise(y*0.035,1,seed)-0.5)*12)));
+    wallR.push(Math.max(0, Math.round(base + (vnoise(y*0.035,9,seed)-0.5)*12)));
+  }
+  for (let y=0;y<WH;y++){
+    const m=y-ZERO, L=zoneOf(Math.max(0,m));
+    const s=LAYER_START[L], e=LAYER_START[L+1]||1120, tt=Math.max(0,(m-s)/(e-s));
+    const c0 = y<ZERO ? wat[0] : wat[L], c1 = L<5 ? wat[L+1] : bottom;
     for (let x=0;x<WW;x++){
-      let c, p=(y*WW+x)*4;
-      const gy = GY[x];
-      if (y < gy){
-        const t = y/SURF; let band = Math.floor(t*3 + BAYER[y&3][x&3]/16);
-        band = Math.max(0, Math.min(3, band)); const f = band/3;
-        c = [sky[0][0]+(sky[1][0]-sky[0][0])*f, sky[0][1]+(sky[1][1]-sky[0][1])*f, sky[0][2]+(sky[1][2]-sky[0][2])*f];
-      } else if (y < gy+4){
-        c = surf[(hash(x>>1,y,seed)*3)|0];
-        if (y===gy+3) c = surf[2];
+      const p=(y*WW+x)*4; let c;
+      if (y < SURF){
+        let band = Math.floor((y/SURF)*4 + BAYER[y&3][x&3]/16 - 0.5); band=Math.max(0,Math.min(3,band));
+        c = mix(sky[0], sky[1], band/3);
       } else {
-        const m = y - SURF, L = layerAt(m, B[x]), pal = lay[L];
-        const n = vnoise(x*0.22, y*0.22, seed+L)*0.7 + hash(x>>1, y>>1, seed)*0.3;
-        c = pal[n<0.42?0:n<0.66?1:2];
-        // pebbles
-        const bx=x>>2, by=y>>2;
-        if (hash(bx,by,seed+99) > 0.972){ const lx=x&3, ly=y&3; if (!((lx===0||lx===3)&&(ly===0||ly===3))) c=[c[0]*0.72,c[1]*0.72,c[2]*0.72]; }
-        // glowing veins
-        if (w.layers[L].veins){ const v=vnoise(x*0.18, y*0.12, seed+L*5); if (v>0.78 && v<0.83) c = orn[L]; }
-        // layer seam line
-        const above = layerAt(m-1, B[x]);
-        if (above !== L) c = [c[0]*0.55,c[1]*0.55,c[2]*0.55];
+        let band = Math.floor(Math.max(0,tt)*4 + BAYER[y&3][x&3]/16 - 0.5); band=Math.max(0,Math.min(3,band));
+        c = y<ZERO ? wat[0] : mix(c0, c1, band/4);
+        if (m < 220){ const r=((x*2 + y) % 46 + 46) % 46; if (r<5) c = mix(c,[255,255,255], 0.13*(1-Math.max(0,m)/220)); }
+        if (hash(x,y,seed+3)>0.997 && m>0) c = mix(c,[255,255,255],0.35); // plankton specks
+        const wl=wallL[y], wr=wallR[y];
+        if (x < wl || x >= WW-wr){
+          const n = vnoise(x*0.3,y*0.3,seed+7)*0.7 + hash(x>>1,y>>1,seed)*0.3;
+          c = rock[n<0.4?0:n<0.68?1:2];
+          c = mix(c, wat[Math.min(5,L)], 0.25 + Math.min(0.6, Math.max(0,m)/1400));
+          if (x===wl-1 || x===WW-wr) c = mix(c,[0,0,0],0.3);
+          if (L>=3 && hash(x,y,seed+11)>0.985) c = glow;
+        }
       }
       d[p]=c[0]; d[p+1]=c[1]; d[p+2]=c[2]; d[p+3]=255;
     }
   }
   ctx.putImageData(img,0,0);
-  // ornaments: fossils, gems, sprinkles
   let rs = seed*7+1; const rnd = ()=>{ rs = (Math.imul(rs,1103515245)+12345)>>>0; return rs/4294967296; };
-  w.layers.forEach((L,i)=>{
-    const top = LAYER_START[i]+12, bot = (LAYER_START[i+1]||1080)-10;
-    for (let k=0;k<9;k++){
-      const x = 6 + (rnd()*(WW-12))|0, y = SURF + top + (rnd()*(bot-top))|0;
-      drawOrnament(ctx, L.shape, x, y, L.orn, rnd);
+  // plants and coral on the canyon walls in the bright zones
+  const plantDark = rgb(mix(hexRgb(w.plant),[0,0,0],0.3));
+  for (let k=0;k<34;k++){
+    const y = ZERO + 30 + (rnd()*300)|0, left = rnd()<0.5;
+    const x = left ? wallL[y] : WW-wallR[y]-1;
+    if (rnd()<0.55){
+      const len = 5+(rnd()*12)|0;
+      for (let i=0;i<len;i++) px(ctx, x + (left?1:-1)*Math.round(Math.sin(i*0.6+k)*1+1), y-i, i%3?w.plant:plantDark);
+    } else {
+      const c = w.life[(rnd()*w.life.length)|0];
+      for (let i=0;i<5;i++) px(ctx, x+(left?1:-1)*((rnd()*3)|0), y-((rnd()*4)|0), c);
     }
-  });
-  drawDecor(ctx, w, seed, rnd);
+  }
+  // glowing specks in the deep
+  for (let k=0;k<60;k++){ const y = ZERO + 360 + (rnd()*740)|0, x = 10+(rnd()*108)|0; px(ctx,x,y,w.glow); }
+  // seabed at the very bottom
+  for (let x=0;x<WW;x++){ const h = 6 + Math.round(vnoise(x*0.1,4,seed)*6); px(ctx,x,WH-h,rgb(mix(hexRgb(w.rock[2]),[0,0,0],0.5)),1,h); }
   return cv;
 }
-function px(ctx,x,y,c,w=1,h=1){ ctx.fillStyle=c; ctx.fillRect(x|0,y|0,w,h); }
-function drawOrnament(ctx, shape, x, y, col, rnd){
-  if (shape==="bone"){
-    const horiz = rnd()<0.5;
-    if (horiz){ px(ctx,x,y,col,6,1); px(ctx,x-1,y-1,col); px(ctx,x-1,y+1,col); px(ctx,x+6,y-1,col); px(ctx,x+6,y+1,col); }
-    else { px(ctx,x,y,col,1,6); px(ctx,x-1,y-1,col); px(ctx,x+1,y-1,col); px(ctx,x-1,y+6,col); px(ctx,x+1,y+6,col); }
-  } else if (shape==="sprinkle"){
-    const cols=["#5fd3ff","#ff5a7a","#ffe14f","#7cf08a","#ffffff"];
-    for (let i=0;i<3;i++){ const c=cols[(rnd()*cols.length)|0]; const dx=(rnd()*10-5)|0, dy=(rnd()*10-5)|0; if (rnd()<0.5) px(ctx,x+dx,y+dy,c,3,1); else px(ctx,x+dx,y+dy,c,1,3); }
-  } else {
-    px(ctx,x,y-1,col); px(ctx,x-1,y,col,3,1); px(ctx,x,y+1,col);
-    px(ctx,x,y,"#ffffff");
-    if (rnd()<0.5){ px(ctx,x+3,y+2,col); }
+
+function spawnCreatures(w){
+  const out=[];
+  for (let i=0;i<46;i++){
+    const m = 8 + Math.random()*1060, L = zoneOf(m);
+    const jelly = L>=2 && L<=4 && Math.random()<0.35;
+    const c = L<=1 ? w.life[(Math.random()*w.life.length)|0] : jelly ? "#d7b8ff" : L<=3 ? "#9fb8d0" : w.glow;
+    out.push({jelly, deep:L>=4 && !jelly, x:Math.random()*W, y:ZERO+m, vx:(Math.random()<.5?-1:1)*(jelly?1.5:5+Math.random()*10), c, ph:Math.random()*6});
   }
+  return out;
 }
-function drawDecor(ctx, w, seed, rnd){
-  const G = x=>groundY(x,seed);
-  if (w.decor!=="prism" && w.decor!=="volcano"){
-    for (let i=0;i<3;i++){ const cx=(rnd()*110)|0, cy=4+(rnd()*12)|0; px(ctx,cx,cy,"#ffffff",10,2); px(ctx,cx+2,cy-2,"#ffffff",5,2); px(ctx,cx+1,cy+2,"rgba(255,255,255,.6)",8,1); }
+function drawCreature(g, k, cy, t){
+  const x = Math.round(k.x), y = Math.round(k.y - cy + (k.jelly ? Math.sin(t*1.5+k.ph)*2 : 0));
+  if (y < -6 || y > H+6) return;
+  if (k.jelly){
+    px(g,x-1,y,k.c,4,1); px(g,x-2,y+1,k.c,6,2);
+    const f = Math.floor(t*4+k.ph)%2;
+    for (let i=0;i<3;i++) px(g,x-1+i*2+(i===1?0:f), y+3, k.c,1,2+((i+f)%2));
+    return;
   }
-  if (w.decor==="jungle"){
-    [12,34,92,114].forEach((x,i)=>{
-      const g=G(x), h=10+((i*7)%6);
-      px(ctx,x,g-h,"#5a3a1e",2,h);
-      for (let k=0;k<12;k++){ const a=k/12*Math.PI*2; px(ctx,x+Math.round(Math.cos(a)*5),g-h+Math.round(Math.sin(a)*3),k%2?"#2e8b3a":"#46b04a",2,2); }
-      px(ctx,x-3,g-h-2,"#3aa043",8,3);
-    });
-    px(ctx,70,G(70)-3,"#e84a6a",2,2); px(ctx,76,G(76)-2,"#ffd23f",2,2);
-  } else if (w.decor==="dunes"){
-    // distant pyramid
-    for (let r=0;r<12;r++) px(ctx,96-r,G(96)-12+r,r%3===0?"#c9954f":"#d8a85e",r*2+1,1);
-    [20,50].forEach(x=>{ const g=G(x); px(ctx,x,g-10,"#3f8f4a",3,10); px(ctx,x-3,g-7,"#3f8f4a",2,4); px(ctx,x-3,g-7,"#3f8f4a",3,1); px(ctx,x+4,g-8,"#3f8f4a",2,5); px(ctx,x+3,g-4,"#3f8f4a",2,1); px(ctx,x+1,g-10,"#5fb06a",1,9); });
-    px(ctx,110,6,"#fff4c2",6,6); px(ctx,109,7,"#fff4c2",8,4);
-  } else if (w.decor==="candy"){
-    [16,44,100].forEach((x,i)=>{
-      const g=G(x); px(ctx,x,g-12,"#ffffff",1,12);
-      const cols=["#ff5a7a","#5fd3ff","#ffe14f"];
-      for (let k=0;k<16;k++){ const a=k/16*Math.PI*2; px(ctx,x+Math.round(Math.cos(a)*3),g-15+Math.round(Math.sin(a)*3),k%2?cols[i]:"#ffffff",1,1); }
-      px(ctx,x-1,g-16,cols[i],3,3);
-    });
-    const cx=74, g=G(cx); for (let k=0;k<11;k++) px(ctx,cx,g-11+k,k%2?"#ff3d5a":"#ffffff");
-    px(ctx,cx+1,g-12,"#ff3d5a"); px(ctx,cx+2,g-11,"#ffffff"); px(ctx,cx+3,g-10,"#ff3d5a");
-  } else if (w.decor==="frost"){
-    [14,30,96,116].forEach((x,i)=>{
-      const g=G(x), h=12+(i%2)*3;
-      for (let r=0;r<h;r++){ const half=Math.floor(r/2.2); px(ctx,x-half,g-h+r,r%4===0?"#ffffff":"#2f5f4f",half*2+1,1); }
-      px(ctx,x,g-2,"#5a3a1e",1,2);
-    });
-    // igloo
-    for (let r=0;r<6;r++) px(ctx,60-Math.round(Math.sqrt(36-r*r)),G(60)-r-1,"#ffffff",Math.round(Math.sqrt(36-r*r))*2,1);
-    px(ctx,58,G(60)-3,"#4d6a88",3,3);
-  } else if (w.decor==="volcano"){
-    for (let r=0;r<22;r++){ const half=4+r; px(ctx,90-half,SURF-22+r,r%5===0?"#2c2228":"#3a2f36",half*2,1); }
-    px(ctx,86,SURF-23,"#ff8a1f",8,2); px(ctx,88,SURF-21,"#ff5a1f",2,10); px(ctx,91,SURF-19,"#ff8a1f",1,8);
-    for (let k=0;k<10;k++) px(ctx,84+((rnd()*14)|0),2+((rnd()*10)|0),"rgba(200,190,200,.5)",3,2);
-    for (let k=0;k<14;k++) px(ctx,(rnd()*128)|0,(rnd()*20)|0,"#ffd8a0");
-  } else if (w.decor==="prism"){
-    for (let k=0;k<40;k++) px(ctx,(rnd()*128)|0,(rnd()*(SURF-6))|0, rnd()<0.2?"#ffe95c":"#ffffff");
-    [[18,"#ff6ec7"],[40,"#7affc4"],[88,"#ffe95c"],[110,"#6fb8ff"]].forEach(([x,c],i)=>{
-      const g=G(x), h=6+(i%3)*3;
-      for (let r=0;r<h;r++){ const half=Math.floor(r/3); px(ctx,x-half,g-h+r,c,half*2+1,1); }
-      px(ctx,x,g-h+1,"#ffffff",1,2);
-    });
-    px(ctx,104,6,"#f4f0ff",5,5); px(ctx,106,6,"#33245e",3,4);
-  }
+  const dir = k.vx>0 ? 1 : -1;
+  const body = k.deep ? "#1c2238" : k.c;
+  px(g,x-2,y,body,5,2); px(g,x-1,y-1,body,3,1);
+  px(g, dir>0 ? x-4 : x+3, y-1, body, 2, 1); px(g, dir>0 ? x-4 : x+3, y+1, body, 2, 1); px(g, dir>0 ? x-3 : x+3, y, body);
+  px(g, dir>0 ? x+1 : x-1, y, "#0b1a2a");
+  if (k.deep){ px(g, x+dir*4, y-2, k.c); px(g, x+dir*3, y-2, "#3a4060"); }
 }
 
-/* =====================================================================
-   SPRITES
-   ===================================================================== */
-const MINER = [
-  "..YYY..",
-  ".YYYYYL",
-  ".YYYYY.",
-  "..SSS..",
-  "..SDS..",
-  ".BBBBB.",
-  "SBBBBBS",
-  ".BBBBB.",
-  "..PPP..",
-  "..P.P..",
-  ".KK.KK."];
-const MCOL = {Y:"#ffcc3a",L:"#fffbe0",S:"#f1c08e",D:"#1a1020",B:"#3f6fd8",P:"#2b3550",K:"#4a2e1a"};
-function drawMiner(g, x, y, swing, flip){
+/* ---------- sprites ---------- */
+const DIVER = [
+  "..HHH..",
+  ".HGGGH.",
+  ".HGWGH.",
+  "..HHH..",
+  ".OOOOO.",
+  "OOOOOOO",
+  "O.OOO.O",
+  "..OOO..",
+  "..O.O..",
+  "..O.O..",
+  ".FF.FF."];
+const DCOL = {H:"#e0a030",G:"#7fdcff",W:"#ffffff",O:"#ff7a3d",F:"#ffd447"};
+function drawDiver(g, x, y, kick){
   const ox = Math.round(x)-3, oy = Math.round(y)-11;
-  for (let r=0;r<MINER.length;r++) for (let c=0;c<7;c++){
-    const ch = MINER[r][c]; if (ch===".") continue;
-    g.fillStyle = MCOL[ch]; g.fillRect(ox+c, oy+r, 1, 1);
+  for (let r=0;r<DIVER.length;r++) for (let c=0;c<7;c++){
+    let ch = DIVER[r][c]; if (ch===".") continue;
+    if (r===10 && kick) { g.fillStyle=DCOL.F; g.fillRect(ox+c+(c<3?-1:1), oy+r, 1, 1); continue; }
+    g.fillStyle = DCOL[ch]; g.fillRect(ox+c, oy+r, 1, 1);
   }
-  // pickaxe from right hand
-  const hx = ox+6, hy = oy+6;
-  const a = -1.1 + swing*1.9; // radians, raised to struck
-  const len = 6;
-  g.fillStyle = "#8a5a2b";
-  for (let i=1;i<=len;i++) g.fillRect(Math.round(hx+Math.cos(a)*i), Math.round(hy+Math.sin(a)*i), 1, 1);
-  const ex = hx+Math.cos(a)*len, ey = hy+Math.sin(a)*len, pa = a+Math.PI/2;
-  g.fillStyle = "#cfd6e0";
-  for (let i=-3;i<=3;i++) g.fillRect(Math.round(ex+Math.cos(pa)*i), Math.round(ey+Math.sin(pa)*i), 1, 1);
+}
+function drawBoat(g, bx, by, t){
+  px(g,bx-10,by-3,"#f4f4f4",21,1);
+  px(g,bx-10,by-2,"#e85a4f",21,1);
+  px(g,bx-9,by-1,"#e85a4f",19,1);
+  px(g,bx-8,by,"#1f2d48",17,1);
+  px(g,bx-7,by+1,"#1f2d48",15,1);
+  px(g,bx-7,by-9,"#1f2d48",7,1);
+  px(g,bx-7,by-8,"#f4f4f4",7,5);
+  px(g,bx-5,by-7,"#5fd0f0",2,2); px(g,bx-2,by-7,"#5fd0f0",2,2);
+  px(g,bx+3,by-16,"#6b4a2b",1,13);
+  const f = Math.floor(t*5)%2;
+  px(g,bx+4,by-16,"#ff3d5a",4,1); px(g,bx+4,by-15,"#ff3d5a",5,1); px(g,bx+4,by-14,"#ff3d5a",3+f,1);
+  px(g,bx+3,by-9,"#cfd6e0",7,1); px(g,bx+9,by-9,"#cfd6e0",1,2);
+}
+function waveAt(x,t){ return Math.round(Math.sin(x*0.22+t*2.2)*1.2 + Math.sin(x*0.07-t*1.3)*0.8); }
+function drawWaves(g, w, surfY, t, width){
+  const skyC = w.sky[1], top = w.water[0];
+  for (let x=0;x<width;x++){
+    const wv = waveAt(x,t), yy = surfY + wv;
+    if (wv < 0){ px(g,x,yy,top,1,-wv); }
+    else if (wv > 0){ px(g,x,surfY,skyC,1,wv); }
+    px(g,x,yy, wv<=-1 ? "#ffffff" : "rgba(255,255,255,.55)");
+  }
 }
 
 /* =====================================================================
@@ -888,8 +834,8 @@ function beep(freq, dur, type="square", vol=0.06, when=0, slide=0){
   o.connect(gn).connect(a.destination); o.start(t); o.stop(t+dur+0.02);
 }
 const sfx = {
-  dig(){ beep(110+Math.random()*40, 0.06, "square", 0.04, 0, -60); },
-  miss(){ beep(160,0.18,"sawtooth",0.06,0,-100); beep(90,0.25,"sawtooth",0.05,0.12,-40); },
+  bloop(){ beep(260+Math.random()*160, 0.09, "sine", 0.06, 0, 300); },
+  miss(){ beep(300,0.15,"square",0.05,0,-180); beep(160,0.25,"square",0.04,0.12,-60); },
   tier(t){ const base=[0,330,392,440,523,659][t]; for (let i=0;i<t;i++) beep(base*Math.pow(1.26,i), 0.12, "square", 0.05, i*0.08); if (t>=4) beep(base*2.5,0.4,"triangle",0.05,t*0.08); },
   tick(){ beep(880,0.03,"square",0.025); },
   end(){ [523,659,784,1046].forEach((f,i)=>beep(f,0.18,"triangle",0.06,i*0.12)); }
@@ -900,60 +846,98 @@ const sfx = {
    ===================================================================== */
 const $ = id=>document.getElementById(id);
 const view = $("view"), g = view.getContext("2d");
-g.imageSmoothingEnabled = false;
 const light = document.createElement("canvas"); light.width=W; light.height=H; const lg = light.getContext("2d");
-
-let S = null;               // current run
-let worldCanvas = null;
-const miner = {x:64, y:SURF+1, tx:64, ty:SURF+1, digging:false, swing:0, t:0};
+let S = null, worldCanvas = null, creatures = [];
+const diver = {x:ROPE_X, y:ZERO, tx:ROPE_X, ty:ZERO, moving:false, t:0, tier:0};
 const cam = {y:0};
 let particles = [], shake = 0, flash = 0, overview = false;
-
 let best = {};
 try { best = JSON.parse(localStorage.getItem("obscura-best")||"{}") || {}; } catch(e){ best = {}; }
 function saveBest(){ try { localStorage.setItem("obscura-best", JSON.stringify(best)); } catch(e){} }
-
 function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function layerName(m){ let L=0; for (let i=0;i<LAYER_START.length;i++) if (m>=LAYER_START[i]) L=i; return S.world.layers[L].name; }
+function zoneName(m){ return S.world.zones[zoneOf(Math.max(0,m))]; }
 
 /* =====================================================================
    MENU
    ===================================================================== */
 function renderLegend(){
   const el = $("legend"); el.innerHTML="";
-  for (let t=1;t<=5;t++){
-    const c = document.createElement("span"); c.className="chip"; c.style.background=TIER_COL[t];
-    c.textContent = `${TIER_NAME[t]} +${DEPTH[t]}m`; el.appendChild(c);
-  }
+  for (let t=1;t<=5;t++){ const c=document.createElement("span"); c.className="chip"; c.style.background=TIER_COL[t]; c.textContent=`${TIER_NAME[t]} +${DEPTH[t]}m`; el.appendChild(c); }
 }
 const previews = {};
 function renderWorlds(){
   const el = $("worlds"); el.innerHTML = "";
-  WORLDS.forEach(w=>{
+  WORLDS.filter(w=>w.id!=="mixed").forEach(w=>{
     const b = document.createElement("button");
     b.className="world"; b.type="button"; b.style.setProperty("--wc", w.accent);
-    const cv = document.createElement("canvas"); cv.width=28; cv.height=60;
+    const cv = document.createElement("canvas"); cv.width=26; cv.height=56;
     const wc = previews[w.id] || (previews[w.id] = buildWorld(w, 7));
-    const pc = cv.getContext("2d"); pc.imageSmoothingEnabled=false;
-    pc.drawImage(wc, 50, 0, 28, SURF+40, 0, 0, 28, 14);
-    pc.drawImage(wc, 50, SURF+40, 28, 1040, 0, 14, 28, 46);
+    const pc = cv.getContext("2d");
+    pc.drawImage(wc, 51, 10, 26, 40, 0, 0, 26, 12);
+    pc.drawImage(wc, 51, 50, 26, WH-50, 0, 12, 26, 44);
+    drawBoatMini(pc, 13, 11);
     const info = document.createElement("div");
     const bd = best[w.id];
-    info.innerHTML = `<h3>${w.name}</h3><p class="biome">${w.biome}</p><p class="topics">${w.blurb}</p><span class="best">${bd!=null ? "BEST "+bd+"m" : "NOT YET DUG"}</span>`;
+    info.innerHTML = `<h3>${w.name}</h3><p class="biome">${w.sea}</p><p class="topics">${w.blurb}</p><span class="best">${bd!=null ? "BEST "+bd+"m" : "NOT YET DIVED"}</span>`;
     b.append(cv, info);
     b.addEventListener("click", ()=>startRun(w.id));
     el.appendChild(b);
   });
+  const bm = best.mixed;
+  $("randomBtn").innerHTML = `Random dive<small>10 topics from every sea${bm!=null ? " · best "+bm+"m" : ""}</small>`;
 }
-function drawHero(){
-  const c = $("heroCanvas").getContext("2d"); c.imageSmoothingEnabled=false;
-  const wc = previews.wild || (previews.wild = buildWorld(WORLDS[0],7));
-  c.drawImage(wc, 48, 10, 32, 48, 0, 0, 32, 48);
-  c.fillStyle="#0e0a14"; c.fillRect(13,26,7,22);
-  drawMiner(c, 16, 46, 0.2);
-  const li = $("logoIcon").getContext("2d");
-  li.fillStyle="#c8843e"; li.fillRect(5,3,2,9);
-  li.fillStyle="#cfd6e0"; li.fillRect(2,1,8,2); li.fillRect(0,2,2,3); li.fillRect(10,2,2,3);
+function drawBoatMini(c, x, y){ px(c,x-4,y-1,"#f4f4f4",9,1); px(c,x-3,y,"#e85a4f",7,1); px(c,x,y-4,"#6b4a2b",1,3); px(c,x+1,y-4,"#ff3d5a",2,1); }
+
+/* ---------- animated menu scene ---------- */
+const scene = $("scene"), sg = scene.getContext("2d");
+let sceneBg = null, sceneFish = [], sceneW = 0, sceneH = 0;
+const SC = { skyTop:"#a9dcf5", skyLow:"#e8f7fd", seaTop:"#62c8ea", seaBot:"#1f86bb" };
+function sizeScene(){
+  const ps = window.innerWidth < 600 ? 3 : 4;
+  const w = Math.ceil(scene.clientWidth/ps), h = Math.ceil(scene.clientHeight/ps);
+  if (w===sceneW && h===sceneH) return;
+  sceneW = scene.width = w; sceneH = scene.height = h;
+  const bg = document.createElement("canvas"); bg.width=w; bg.height=h; const c = bg.getContext("2d");
+  const img = c.createImageData(w,h), d = img.data, hz = Math.round(h*0.66);
+  const st=hexRgb(SC.skyTop), sl=hexRgb(SC.skyLow), wt=hexRgb(SC.seaTop), wb=hexRgb(SC.seaBot);
+  for (let y=0;y<h;y++) for (let x=0;x<w;x++){
+    let col;
+    if (y<hz){ let b=Math.floor((y/hz)*5 + BAYER[y&3][x&3]/16 - 0.5); b=Math.max(0,Math.min(4,b)); col=mix(st,sl,b/4); }
+    else { const tt=(y-hz)/(h-hz); let b=Math.floor(tt*5 + BAYER[y&3][x&3]/16 - 0.5); b=Math.max(0,Math.min(4,b)); col=mix(wt,wb,b/4);
+      const r=((x*2+y)%40+40)%40; if (r<4 && tt<0.8) col=mix(col,[255,255,255],0.12*(1-tt)); }
+    const p=(y*w+x)*4; d[p]=col[0]; d[p+1]=col[1]; d[p+2]=col[2]; d[p+3]=255;
+  }
+  c.putImageData(img,0,0);
+  // sun
+  const sx = w-Math.max(22, Math.round(w*0.12)), sy = Math.max(14, Math.round(h*0.1));
+  for (let yy=-7;yy<=7;yy++) for (let xx=-7;xx<=7;xx++){ const r=Math.sqrt(xx*xx+yy*yy); if (r<=7) px(c,sx+xx,sy+yy, r>5.6?"#ffe27a":"#fff3b0"); }
+  for (let i=0;i<8;i++){ const a=i/8*Math.PI*2; px(c, sx+Math.round(Math.cos(a)*10), sy+Math.round(Math.sin(a)*10), "#ffe27a", 2, 2); }
+  sceneBg = bg; sceneBg.hz = hz;
+  sceneFish = Array.from({length:Math.max(4, Math.round(w/35))}, (_,i)=>({x:Math.random()*w, y:hz+8+Math.random()*(h-hz-14), vx:(Math.random()<.5?-1:1)*(4+Math.random()*8), c:["#ffd447","#ff6b9a","#ffffff","#ff8a3d"][i%4], ph:Math.random()*6}));
+}
+function drawScene(t){
+  if (!sceneBg) return;
+  const w=sceneW, h=sceneH, hz=sceneBg.hz;
+  sg.drawImage(sceneBg,0,0);
+  // clouds
+  [[0.12,0.34,1],[0.55,0.22,0.7],[0.82,0.4,1.2]].forEach(([fx,fy,sp],i)=>{
+    const x = ((fx*w + t*sp*2.2) % (w+40)) - 20, y = Math.round(fy*hz);
+    px(sg,x,y,"#ffffff",16,3); px(sg,x+3,y-2,"#ffffff",8,2); px(sg,x+2,y+3,"rgba(255,255,255,.55)",13,1);
+  });
+  // waves
+  for (let x=0;x<w;x++){
+    const wv = waveAt(x,t);
+    if (wv<0) px(sg,x,hz+wv,SC.seaTop,1,-wv); else if (wv>0) px(sg,x,hz,SC.skyLow,1,wv);
+    px(sg,x,hz+wv, wv<=-1 ? "#ffffff" : "rgba(255,255,255,.5)");
+  }
+  // fish
+  sceneFish.forEach(f=>{ f.x += f.vx/60; if (f.x<-8) f.x=w+8; if (f.x>w+8) f.x=-8; drawCreature(sg,{x:f.x,y:f.y+Math.sin(t+f.ph),vx:f.vx,c:f.c},0,t); });
+  // boat
+  const bx = Math.round(w/2), by = hz + waveAt(bx,t);
+  drawBoat(sg, bx, by, t);
+  // dangling line
+  for (let y=by-8; y<by+10; y++) px(sg, bx+9, y, "#f2e6c4");
+  px(sg,bx+8,by+10,"#cfd6e0",3,2);
 }
 
 /* =====================================================================
@@ -966,31 +950,38 @@ function startRun(worldId){
     const all = []; Object.keys(TOPICS).forEach(k=>{ if (TOPICS[k]) TOPICS[k].forEach(t=>all.push(t)); });
     topics = shuffle(all).slice(0, TOPICS_PER_RUN);
   } else topics = shuffle(TOPICS[worldId].slice()).slice(0, TOPICS_PER_RUN);
-  S = {world, topics, i:0, total:0, results:[], phase:"ask", timeLeft:TIME_LIMIT, timerLast:0, lastTick:0};
+  S = {world, topics, i:0, total:0, results:[], phase:"ask", timeLeft:TIME_LIMIT, lastTick:0};
   document.documentElement.style.setProperty("--accent", world.accent);
   worldCanvas = buildWorld(world, (Math.random()*1e6)|0);
-  const wctx = worldCanvas.getContext("2d");
-  miner.x=miner.tx=64; miner.y=miner.ty=SURF+1; miner.digging=false;
+  creatures = spawnCreatures(world);
+  makeWaveStrip(world);
+  diver.x=diver.tx=ROPE_X; diver.y=diver.ty=ZERO; diver.moving=false;
   cam.y = 0; particles=[]; overview=false;
-  $("menu").hidden = true; $("game").hidden = false; $("menuBtn").hidden = false;
+  document.body.classList.remove("on-menu");
+  $("menu").hidden = true; $("game").hidden = false; $("topbar").hidden = false;
   $("log").innerHTML = ""; $("report").hidden = true; $("reveal").hidden = true; $("askForm").hidden = false;
   renderPips(); showTopic();
   window.scrollTo({top:0});
+}
+function makeWaveStrip(w){
+  const c = document.createElement("canvas"); c.width=32; c.height=6; const x = c.getContext("2d");
+  px(x,0,0,getComputedStyle(document.documentElement).getPropertyValue("--sky").trim()||"#a9dcf5",32,6);
+  for (let i=0;i<32;i++){ const wv=Math.round(Math.sin(i/32*Math.PI*2)*1.5); px(x,i,3+wv,"#1f86bb",1,6); px(x,i,3+wv,"#ffffff"); }
+  $("wavestrip").style.backgroundImage = `url(${c.toDataURL()})`;
 }
 function renderPips(){
   const el = $("pips"); el.innerHTML="";
   for (let i=0;i<TOPICS_PER_RUN;i++){
     const p = document.createElement("span"); p.className="pip";
     const r = S.results[i];
-    if (r) { p.style.background = TIER_COL[r.tier]; p.style.borderColor = "#000"; }
+    if (r){ p.style.background = TIER_COL[r.tier]; p.style.borderColor = "#061a30"; }
     else if (i===S.i && S.phase!=="done") p.classList.add("now");
     el.appendChild(p);
   }
 }
 function showTopic(){
-  const t = S.topics[S.i];
-  buildIndex(t);
-  S.phase="ask"; S.timeLeft=TIME_LIMIT; S.timerLast=performance.now(); S.lastTick=TIME_LIMIT;
+  const t = S.topics[S.i]; buildIndex(t);
+  S.phase="ask"; S.timeLeft=TIME_LIMIT; S.lastTick=TIME_LIMIT;
   $("topicNum").textContent = `TOPIC ${String(S.i+1).padStart(2,"0")} / ${TOPICS_PER_RUN}`;
   $("question").textContent = t.q;
   $("reveal").hidden = true; $("askForm").hidden = false;
@@ -999,35 +990,24 @@ function showTopic(){
   renderPips(); updateTimer();
 }
 function updateTimer(){
-  const f = Math.max(0, S.timeLeft/TIME_LIMIT);
-  $("timerFill").style.transform = `scaleX(${f})`;
+  $("timerFill").style.transform = `scaleX(${Math.max(0, S.timeLeft/TIME_LIMIT)})`;
   $("timer").classList.toggle("low", S.timeLeft<=8);
 }
 function submit(raw, reason){
   if (S.phase!=="ask") return;
   const t = S.topics[S.i];
-  let hit = null;
-  if (raw && raw.trim()) hit = lookup(t, raw);
-  const tier = hit ? hit.tier : 0;
-  const dm = DEPTH[tier];
-  S.phase = "reveal";
-  S.total += dm;
+  const hit = raw && raw.trim() ? lookup(t, raw) : null;
+  const tier = hit ? hit.tier : 0, dm = DEPTH[tier];
+  S.phase = "reveal"; S.total += dm;
   const res = {q:t.q, input: raw ? raw.trim() : "", display: hit ? hit.display : null, tier, dm, reason};
   S.results.push(res);
-  startDig(dm, tier);
-  $("answer").disabled = true; $("digBtn").disabled=true; $("skipBtn").disabled=true;
-  $("askForm").hidden = true;
-  renderReveal(res, t);
-  addLog(res, S.i);
-  renderPips();
+  startDive(dm, tier);
+  $("answer").disabled = true; $("digBtn").disabled=true; $("skipBtn").disabled=true; $("askForm").hidden = true;
+  renderReveal(res, t); addLog(res, S.i); renderPips();
 }
 function sampleDeeper(t, tier){
   const out = [];
-  for (let k=Math.max(tier+1,2); k<=5 && out.length<3; k++){
-    const list = t.byTier[k]; if (!list.length) continue;
-    out.push({tier:k, text:list[(Math.random()*list.length)|0]});
-  }
-  if (out.length>3) out.length=3;
+  for (let k=Math.max(tier+1,2); k<=5 && out.length<3; k++){ const list = t.byTier[k]; if (list.length) out.push({tier:k, text:list[(Math.random()*list.length)|0]}); }
   return out;
 }
 function titleCase(s){ return s.replace(/\b([a-z])/g, m=>m.toUpperCase()); }
@@ -1036,30 +1016,27 @@ function renderReveal(res, t){
   const head = document.createElement("div"); head.className="head";
   const chip = document.createElement("span"); chip.className="chip"; chip.style.background=TIER_COL[res.tier];
   chip.textContent = res.tier ? `${TIER_NAME[res.tier]} · TIER ${res.tier}` : (res.reason==="time" ? "TIME UP" : res.reason==="pass" ? "PASSED" : "NO MATCH");
-  const gain = document.createElement("span"); gain.className="gain"; gain.style.color = res.tier ? TIER_COL[res.tier] : "var(--bad)";
-  gain.textContent = `+${res.dm}m`;
+  const gain = document.createElement("span"); gain.className="gain"; gain.style.color = TIER_COL[res.tier]; gain.textContent = `+${res.dm}m`;
   head.append(chip, gain);
-  const ans = document.createElement("p"); ans.className="ans"; ans.style.margin="0";
+  const ans = document.createElement("p"); ans.className="ans";
   ans.textContent = res.display ? titleCase(res.display) : (res.input ? `“${res.input}”` : "No answer");
-  const fl = document.createElement("p"); fl.className="flavor"; fl.style.margin="0";
-  fl.textContent = res.tier ? FLAVOR[res.tier] : res.reason==="time" ? "The lamp flickered and time ran out." : res.reason==="pass" ? "You put the pick down and moved on." : FLAVOR[0];
+  const fl = document.createElement("p"); fl.className="flavor";
+  fl.textContent = res.tier ? FLAVOR[res.tier] : res.reason==="time" ? "Your air ran out before you answered." : res.reason==="pass" ? "You stayed on the boat for this one." : FLAVOR[0];
   el.append(head, ans, fl);
-  if (res.display && res.input && norm(res.input)!==norm(res.display) && res.tier) {
-    const n = document.createElement("p"); n.className="flavor"; n.style.margin="0"; n.textContent = `(read as ${titleCase(res.display)})`; el.appendChild(n);
-  }
+  if (res.tier && res.input && norm(res.input)!==norm(res.display)){ const n=document.createElement("p"); n.className="flavor"; n.textContent=`(read as ${titleCase(res.display)})`; el.appendChild(n); }
   const deeper = sampleDeeper(t, res.tier);
   const dv = document.createElement("div"); dv.className="deeper";
   const lab = document.createElement("span"); lab.className="label";
-  if (res.tier===5){ lab.textContent = "Nothing deeper exists. Maximum dig."; dv.appendChild(lab); }
+  if (res.tier===5){ lab.textContent = "Nothing deeper exists. Maximum dive."; dv.appendChild(lab); }
   else if (deeper.length){
-    lab.textContent = "Deeper finds you could have struck"; const ul=document.createElement("ul");
+    lab.textContent = "Deeper answers you could have given"; const ul=document.createElement("ul");
     deeper.forEach(d=>{ const li=document.createElement("li"); const c=document.createElement("span"); c.className="chip"; c.style.background=TIER_COL[d.tier]; c.textContent="+"+DEPTH[d.tier]+"m"; li.append(c, document.createTextNode(titleCase(d.text))); ul.appendChild(li); });
     dv.append(lab, ul);
   }
   el.appendChild(dv);
   const act = document.createElement("div"); act.className="reveal-actions";
   const nb = document.createElement("button"); nb.className="btn primary"; nb.type="button"; nb.id="nextBtn";
-  nb.textContent = S.i < TOPICS_PER_RUN-1 ? "Next topic ▸" : "Surface report ▸";
+  nb.textContent = S.i < TOPICS_PER_RUN-1 ? "Next topic ▸" : "Dive report ▸";
   nb.addEventListener("click", next);
   act.appendChild(nb); el.appendChild(act);
   setTimeout(()=>nb.focus({preventScroll:true}), 60);
@@ -1071,26 +1048,19 @@ function addLog(res, i){
   const b = document.createElement("b"); b.textContent = res.display ? titleCase(res.display) : (res.input || "—");
   q.append(b, document.createTextNode("  " + res.q.replace(/^Name (a|an) /i,"").replace(/^Name /i,"")));
   const c = document.createElement("span"); c.className="chip"; c.style.background = TIER_COL[res.tier]; c.textContent = TIER_NAME[res.tier];
-  const m = document.createElement("span"); m.className="m"; m.textContent = `+${res.dm}m`; m.style.color = res.tier?TIER_COL[res.tier]:"var(--bad)";
-  row.append(n,q,c,m);
-  $("log").prepend(row);
+  const m = document.createElement("span"); m.className="m"; m.textContent = `+${res.dm}m`; m.style.color = TIER_COL[res.tier];
+  row.append(n,q,c,m); $("log").prepend(row);
 }
-function next(){
-  if (S.phase!=="reveal") return;
-  if (S.i < TOPICS_PER_RUN-1){ S.i++; showTopic(); }
-  else finish();
-}
+function next(){ if (S.phase!=="reveal") return; if (S.i < TOPICS_PER_RUN-1){ S.i++; showTopic(); } else finish(); }
 function finish(){
   S.phase = "done"; overview = true; sfx.end();
-  const w = S.world;
-  const prev = best[w.id];
-  const isBest = prev==null || S.total > prev;
+  const w = S.world, prev = best[w.id], isBest = prev==null || S.total > prev;
   if (isBest){ best[w.id] = S.total; saveBest(); }
   let rank = RANKS[0][1]; RANKS.forEach(([m,n])=>{ if (S.total>=m) rank=n; });
   const hits = S.results.filter(r=>r.tier>0).length;
   const deepest = S.results.reduce((a,r)=>r.tier>(a?a.tier:0)?r:a, null);
-  $("topicNum").textContent = "EXPEDITION COMPLETE";
-  $("question").textContent = `You reached the ${layerName(S.total)}.`;
+  $("topicNum").textContent = "DIVE COMPLETE";
+  $("question").textContent = S.total>0 ? `You reached the ${zoneName(S.total)}.` : "You never left the boat.";
   $("timerFill").style.transform="scaleX(0)";
   $("reveal").hidden = true; $("askForm").hidden = true;
   const el = $("report"); el.hidden = false; el.innerHTML = "";
@@ -1098,13 +1068,13 @@ function finish(){
   const rk = document.createElement("div"); rk.className="rank"; rk.textContent = `RANK: ${rank.toUpperCase()}`;
   const stats = document.createElement("div"); stats.className="stats";
   const mk = (l,v)=>{ const s=document.createElement("div"); s.className="stat"; const a=document.createElement("span"); a.className="label"; a.textContent=l; const b=document.createElement("b"); b.textContent=v; s.append(a,b); return s; };
-  stats.append(mk("Answers struck", `${hits}/${TOPICS_PER_RUN}`), mk("Best here", `${best[w.id]}m${isBest?" NEW":""}`), mk("Max possible", `${TOPICS_PER_RUN*100}m`));
+  stats.append(mk("Answers found", `${hits}/${TOPICS_PER_RUN}`), mk("Best here", `${best[w.id]}m${isBest?" NEW":""}`), mk("Max possible", `${TOPICS_PER_RUN*100}m`));
   const dp = document.createElement("p");
-  dp.textContent = deepest ? `Deepest find: ${titleCase(deepest.display)} (${TIER_NAME[deepest.tier].toLowerCase()} tier) for “${deepest.q}”.` : "No answers struck this time. The rock wins today.";
+  dp.textContent = deepest ? `Deepest find: ${titleCase(deepest.display)} (${TIER_NAME[deepest.tier].toLowerCase()} tier) for “${deepest.q}”.` : "No answers found this time. The sea keeps its secrets today.";
   const row = document.createElement("div"); row.className="row";
-  const again = document.createElement("button"); again.className="btn primary"; again.type="button"; again.textContent="Dig again";
+  const again = document.createElement("button"); again.className="btn primary"; again.type="button"; again.textContent="Dive again";
   again.addEventListener("click", ()=>startRun(w.id));
-  const other = document.createElement("button"); other.className="btn"; other.type="button"; other.textContent="Choose world";
+  const other = document.createElement("button"); other.className="btn"; other.type="button"; other.textContent="Choose sea";
   other.addEventListener("click", toMenu);
   row.append(again, other);
   el.append(big, rk, stats, dp, row);
@@ -1112,155 +1082,136 @@ function finish(){
   setTimeout(()=>again.focus({preventScroll:true}), 60);
 }
 function toMenu(){
-  S = null; $("game").hidden = true; $("menu").hidden = false; $("menuBtn").hidden = true;
-  document.documentElement.style.setProperty("--accent", "#ffcc3a");
-  renderWorlds();
+  S = null; $("game").hidden = true; $("menu").hidden = false; $("topbar").hidden = true;
+  document.body.classList.add("on-menu");
+  document.documentElement.style.setProperty("--accent", "#5fe0f0");
+  renderWorlds(); sceneW = 0; sizeScene();
 }
 
 /* =====================================================================
-   DIGGING + RENDER LOOP
+   DIVING + RENDER LOOP
    ===================================================================== */
-function carve(ctx, x, y0, y1){
-  for (let y=Math.floor(y0); y<=Math.ceil(y1); y++){
-    const top = Math.max(y-11, SURF+3), h = y+1-top; if (h<=0) continue;
-    ctx.fillStyle = "#120d1a"; ctx.fillRect(Math.round(x)-5, top, 11, h);
-    ctx.fillStyle = "#0a0710"; ctx.fillRect(Math.round(x)-5, top, 1, h); ctx.fillRect(Math.round(x)+5, top, 1, h);
-  }
-}
-function layerColor(m){
-  let L=0; for (let i=0;i<LAYER_START.length;i++) if (m>=LAYER_START[i]) L=i;
-  return S.world.layers[L].c[(Math.random()*3)|0];
-}
-function startDig(dm, tier){
+function startDive(dm, tier){
   if (dm<=0){
     shake = 0.45; sfx.miss();
-    for (let i=0;i<14;i++) particles.push({x:miner.x+(Math.random()*8-4), y:miner.y-2, vx:Math.random()*40-20, vy:-Math.random()*50, life:0.7, c:"#8a8090"});
-    popText(tier===0 ? "CLANK!" : "", "#ff5a5a");
+    for (let i=0;i<10;i++) particles.push({x:diver.x+(Math.random()*6-3), y:diver.y-10, vx:Math.random()*10-5, vy:-10-Math.random()*25, life:1.2, c:"#cfefff", bubble:true});
+    popText("BLUB!", TIER_COL[0]);
     return;
   }
-  miner.ty = miner.y + dm;
-  miner.tx = Math.max(14, Math.min(114, miner.x + (Math.random()*28-14)));
-  miner.digging = true; miner.tier = tier;
+  diver.ty = diver.y + dm; diver.moving = true; diver.tier = tier;
   popText(`+${dm}m ${TIER_NAME[tier]}`, TIER_COL[tier]);
 }
-function popText(txt, col){
-  const p = $("pop"); p.textContent = txt; p.style.color = col; p.classList.remove("show"); void p.offsetWidth; if (txt) p.classList.add("show");
-}
+function popText(txt, col){ const p=$("pop"); p.textContent=txt; p.style.color=col; p.classList.remove("show"); void p.offsetWidth; if (txt) p.classList.add("show"); }
 let lastT = performance.now();
 function frame(now){
-  const dt = Math.min(0.05, (now-lastT)/1000); lastT = now;
+  const dt = Math.min(0.05, (now-lastT)/1000); lastT = now; const t = now/1000;
+  if (!$("menu").hidden){ sizeScene(); drawScene(t); }
   if (S){
-    // timer
     if (S.phase==="ask"){
       S.timeLeft -= dt;
       const sec = Math.ceil(S.timeLeft);
-      if (sec<=5 && sec<S.lastTick && sec>0){ sfx.tick(); }
-      S.lastTick = sec;
-      updateTimer();
+      if (sec<=5 && sec<S.lastTick && sec>0) sfx.tick();
+      S.lastTick = sec; updateTimer();
       if (S.timeLeft<=0){ S.timeLeft=0; submit($("answer").value, "time"); }
     }
-    // dig
-    if (miner.digging){
-      const speed = 34 + (miner.ty-miner.y)*0.4;
-      const dy = Math.min(speed*dt, miner.ty-miner.y);
-      const frac = dy / Math.max(0.001, miner.ty-miner.y);
-      const y0 = miner.y;
-      miner.x += (miner.tx-miner.x)*frac; miner.y += dy;
-      carve(worldCanvas.getContext("2d"), miner.x, y0, miner.y);
-      miner.t += dt;
-      if (Math.floor(miner.t*10) !== Math.floor((miner.t-dt)*10)) sfx.dig();
-      for (let i=0;i<2;i++) particles.push({x:miner.x+(Math.random()*10-5), y:miner.y-1, vx:Math.random()*50-25, vy:-20-Math.random()*40, life:0.5+Math.random()*0.3, c:layerColor(miner.y-SURF)});
-      if (miner.y >= miner.ty-0.01){
-        miner.y = miner.ty; miner.digging=false; sfx.tier(miner.tier);
-        if (miner.tier>=3){
-          flash = miner.tier>=5 ? 0.5 : 0.25;
-          const cols = [TIER_COL[miner.tier], "#ffffff", "#ffe066"];
-          for (let i=0;i<(miner.tier*8);i++){ const a=Math.random()*Math.PI*2, s=20+Math.random()*50; particles.push({x:miner.x, y:miner.y-6, vx:Math.cos(a)*s, vy:Math.sin(a)*s-20, life:0.9+Math.random()*0.5, c:cols[i%3], spark:true}); }
+    if (diver.moving){
+      const speed = 30 + (diver.ty-diver.y)*0.45;
+      diver.y = Math.min(diver.ty, diver.y + speed*dt); diver.t += dt;
+      if (Math.floor(diver.t*6) !== Math.floor((diver.t-dt)*6)) sfx.bloop();
+      if (Math.random()<0.5) particles.push({x:diver.x+(Math.random()*4-2), y:diver.y-11, vx:Math.random()*6-3, vy:-14-Math.random()*16, life:1.4, c:"#cfefff", bubble:true});
+      if (diver.y >= diver.ty){
+        diver.moving=false; sfx.tier(diver.tier);
+        if (diver.tier>=3){
+          flash = diver.tier>=5 ? 0.45 : 0.22;
+          const cols=[TIER_COL[diver.tier],"#ffffff",S.world.glow];
+          for (let i=0;i<diver.tier*8;i++){ const a=Math.random()*Math.PI*2, s=15+Math.random()*40; particles.push({x:diver.x, y:diver.y-6, vx:Math.cos(a)*s, vy:Math.sin(a)*s, life:0.9+Math.random()*0.5, c:cols[i%3], spark:true}); }
         }
       }
     }
-    miner.swing = miner.digging ? (Math.sin(now/1000*18)*0.5+0.5) : 0.15 + Math.sin(now/1000*2)*0.05;
-    // camera
-    const target = Math.max(0, Math.min(WH-H, miner.y - H*0.55));
-    cam.y += (target-cam.y)*Math.min(1, dt*6);
-    // particles
-    particles.forEach(p=>{ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+= (p.spark?40:160)*dt; p.life-=dt; });
-    particles = particles.filter(p=>p.life>0);
+    diver.x = ROPE_X + Math.sin(t*1.3)*1.2;
+    const target = Math.max(0, Math.min(WH-H, diver.y - H*0.52));
+    cam.y += (target-cam.y)*Math.min(1, dt*5);
+    particles.forEach(p=>{ p.x+=p.vx*dt + (p.bubble?Math.sin(t*6+p.y)*0.1:0); p.y+=p.vy*dt; if (p.spark) { p.vx*=0.96; p.vy*=0.96; } p.life-=dt; });
+    particles = particles.filter(p=>p.life>0 && (!p.bubble || p.y>SURF+1));
+    creatures.forEach(k=>{ k.x += k.vx*dt; if (k.x<-8) k.x=W+8; if (k.x>W+8) k.x=-8; });
     if (shake>0) shake -= dt;
     if (flash>0) flash -= dt;
-    render(now);
-    const m = Math.max(0, Math.round(miner.y - SURF - 1));
+    render(t);
+    const m = Math.max(0, Math.round(diver.y - ZERO));
     $("hudDepth").textContent = (overview ? S.total : m) + "m";
-    $("hudLayer").textContent = (m<=0 && !overview) ? "SURFACE" : layerName(overview ? S.total : m).toUpperCase();
+    $("hudLayer").textContent = overview ? zoneName(S.total).toUpperCase() : m<=0 ? "SURFACE" : zoneName(m).toUpperCase();
   }
   requestAnimationFrame(frame);
 }
-function render(now){
-  g.fillStyle = "#0d0b14"; g.fillRect(0,0,W,H);
+function ropeFrom(t){ return {x:BOAT_X+9, y:SURF + waveAt(BOAT_X,t) - 7}; }
+function render(t){
+  g.fillStyle = S.world.water[5]; g.fillRect(0,0,W,H);
+  const w = S.world;
   if (overview){
-    const span = Math.max(H, SURF + S.total + 40);
-    const s = H/span, dw = Math.max(1, Math.round(WW*s));
-    g.drawImage(worldCanvas, 0, 0, WW, span, Math.round((W-dw)/2), 0, dw, H);
-    if (s<1){
-      // side ruler
-      g.fillStyle = "rgba(255,255,255,.35)";
-      for (let m=0; m<=S.total+40; m+=100){ const y=Math.round((SURF+m)*s); g.fillRect(0,y,4,1); g.fillRect(W-4,y,4,1); }
-    }
-    if (Math.floor(now/300)%2===0){ g.fillStyle="#ffcc3a"; g.fillRect(Math.round((W-dw)/2 + miner.x*s)-1, Math.round(miner.y*s)-2, 3, 3); }
+    const span = Math.max(H, ZERO + S.total + 50);
+    const s = H/span, dw = Math.max(1, Math.round(WW*s)), ox = Math.round((W-dw)/2);
+    g.fillStyle = w.water[5]; g.fillRect(0,0,W,H);
+    g.drawImage(worldCanvas, 0, 0, WW, span, ox, 0, dw, H);
+    const r = ropeFrom(t);
+    g.fillStyle = "#f2e6c4"; g.fillRect(Math.round(ox + r.x*s), Math.round(r.y*s), 1, Math.max(1, Math.round((diver.y-11-r.y)*s)));
+    if (Math.floor(t*3)%2===0){ g.fillStyle="#ff7a3d"; g.fillRect(Math.round(ox + diver.x*s)-1, Math.round((diver.y-6)*s)-1, 3, 3); }
+    g.fillStyle = "rgba(255,255,255,.35)";
+    for (let m=0; m<=span; m+=100){ const y=Math.round((ZERO+m)*s); g.fillRect(0,y,3,1); g.fillRect(W-3,y,3,1); }
     return;
   }
   const sx = shake>0 ? Math.round((Math.random()*2-1)*2) : 0;
   const cy = Math.round(cam.y);
-  g.drawImage(worldCanvas, 0, cy, W, H, sx, 0, W, H);
+  g.drawImage(worldCanvas, 0, cy, W, H, 0, 0, W, H);
+  creatures.forEach(k=>drawCreature(g,k,cy,t));
+  if (SURF - cy > -20){ drawWaves(g, w, SURF-cy, t, W); drawBoat(g, BOAT_X, SURF + waveAt(BOAT_X,t) - cy, t); }
   // depth ticks
-  g.fillStyle = "rgba(255,255,255,.28)";
-  for (let m=50*Math.floor((cy-SURF)/50); m < cy-SURF+H+50; m+=50){ if (m<0) continue; const y=SURF+m-cy; g.fillRect(W-3, y, 3, 1); if (m%100===0) g.fillRect(W-6, y, 6, 1); }
-  // particles
-  particles.forEach(p=>{ g.fillStyle=p.c; g.fillRect(Math.round(p.x)+sx, Math.round(p.y-cy), 1, 1); });
-  drawMiner(g, miner.x+sx, miner.y-cy, miner.swing);
-  // darkness with headlamp
-  const m = miner.y - SURF;
-  const alpha = Math.max(0, Math.min(0.8, (m-110)/520));
+  g.fillStyle = "rgba(255,255,255,.3)";
+  for (let m=50*Math.floor((cy-ZERO)/50); m < cy-ZERO+H+50; m+=50){ if (m<0) continue; const y=ZERO+m-cy; g.fillRect(W-3,y,3,1); if (m%100===0) g.fillRect(W-6,y,6,1); }
+  // rope
+  const r = ropeFrom(t), dx = diver.x+sx, top = r.y-cy, bot = diver.y-11-cy;
+  g.fillStyle = "#f2e6c4";
+  for (let y=Math.max(0,Math.round(top)); y<=Math.min(H,Math.round(bot)); y++){ const f=(y-top)/Math.max(1,bot-top); g.fillRect(Math.round(r.x + (dx-r.x)*f), y, 1, 1); }
+  particles.forEach(p=>{ g.fillStyle=p.c; const y=Math.round(p.y-cy); if (p.bubble && p.life>0.6){ g.fillRect(Math.round(p.x),y,2,1); g.fillRect(Math.round(p.x),y+1,2,1); g.fillStyle="#ffffff"; g.fillRect(Math.round(p.x),y,1,1);} else g.fillRect(Math.round(p.x), y, 1, 1); });
+  drawDiver(g, dx, diver.y-cy, diver.moving && Math.floor(t*8)%2===0);
+  // dark water with a headlamp
+  const m = diver.y - ZERO;
+  const alpha = Math.max(0, Math.min(0.7, (m-150)/600));
   if (alpha>0){
     lg.globalCompositeOperation="source-over"; lg.clearRect(0,0,W,H);
-    lg.fillStyle = `rgba(6,4,12,${alpha})`; lg.fillRect(0,0,W,H);
+    lg.fillStyle = `rgba(2,6,16,${alpha})`; lg.fillRect(0,0,W,H);
     lg.globalCompositeOperation="destination-out";
-    const lx = miner.x+3+sx, ly = miner.y-cy-10;
-    const grd = lg.createRadialGradient(lx,ly,2,lx,ly,44);
+    const lx = dx, ly = diver.y-cy-8;
+    const grd = lg.createRadialGradient(lx,ly,2,lx,ly,46);
     grd.addColorStop(0,"rgba(0,0,0,1)"); grd.addColorStop(0.55,"rgba(0,0,0,.8)"); grd.addColorStop(1,"rgba(0,0,0,0)");
     lg.fillStyle=grd; lg.fillRect(0,0,W,H);
     lg.globalCompositeOperation="source-over";
     g.drawImage(light,0,0);
   }
-  if (flash>0){ g.fillStyle = `rgba(255,255,255,${Math.min(0.6,flash)})`; g.fillRect(0,0,W,H); }
+  if (flash>0){ g.fillStyle = `rgba(255,255,255,${Math.min(0.55,flash)})`; g.fillRect(0,0,W,H); }
 }
 
 /* =====================================================================
    INPUT
    ===================================================================== */
 $("askForm").addEventListener("submit", e=>{
-  e.preventDefault();
-  audio();
+  e.preventDefault(); audio();
   const v = $("answer").value;
   if (!v.trim()){ const i=$("answer"); i.classList.remove("shake"); void i.offsetWidth; i.classList.add("shake"); return; }
   submit(v, "answer");
 });
 $("skipBtn").addEventListener("click", ()=>{ audio(); submit("", "pass"); });
 $("menuBtn").addEventListener("click", toMenu);
-$("soundBtn").addEventListener("click", ()=>{
-  soundOn = !soundOn;
-  try { localStorage.setItem("obscura-sound", soundOn?"on":"off"); } catch(e){}
-  $("soundBtn").textContent = "Sound: " + (soundOn?"on":"off");
-  $("soundBtn").setAttribute("aria-pressed", String(soundOn));
-});
-$("soundBtn").textContent = "Sound: " + (soundOn?"on":"off");
+$("randomBtn").addEventListener("click", ()=>startRun("mixed"));
+function syncSound(){ ["soundBtn","soundBtn2"].forEach(id=>{ $(id).textContent = "Sound: " + (soundOn?"on":"off"); $(id).setAttribute("aria-pressed", String(soundOn)); }); }
+["soundBtn","soundBtn2"].forEach(id=>$(id).addEventListener("click", ()=>{
+  soundOn = !soundOn; try { localStorage.setItem("obscura-sound", soundOn?"on":"off"); } catch(e){}
+  syncSound(); if (soundOn) beep(660,0.08,"square",0.05);
+}));
+syncSound();
 document.addEventListener("keydown", e=>{
-  if (e.key==="Enter" && S && S.phase==="reveal" && document.activeElement !== $("answer")){
-    e.preventDefault(); next();
-  }
+  if (e.key==="Enter" && S && S.phase==="reveal" && document.activeElement !== $("answer")){ e.preventDefault(); next(); }
 });
-
-renderLegend(); renderWorlds(); drawHero();
+renderLegend(); renderWorlds(); sizeScene();
 requestAnimationFrame(frame);
 </script>
 </body>
