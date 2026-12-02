@@ -1463,24 +1463,153 @@ function drawWavesHD(g, skyLow, waterTop, surfY, t, width){
 /* =====================================================================
    SOUND
    ===================================================================== */
-let actx = null, soundOn = true;
-try { soundOn = localStorage.getItem("obscura-sound") !== "off"; } catch(e){}
-function audio(){ if (!soundOn) return null; try{ if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); if (actx.state==="suspended") actx.resume(); }catch(e){ return null; } return actx; }
-function beep(freq, dur, type="square", vol=0.06, when=0, slide=0){
+/* All sound is made live with Web Audio: no audio files.
+   SOUND_MODE: "all" (music + effects), "fx" (effects only) or "off". */
+let actx = null, SOUND_MODE = "all";
+try { const v = localStorage.getItem("obscura-sound"); if (v === "off" || v === "fx" || v === "all") SOUND_MODE = v; } catch(e){}
+let soundOn = SOUND_MODE !== "off";
+const AUD = {master:null, fx:null, music:null, musicFilt:null, amb:null, ambFilt:null, noise:null, track:null, step:0, nextT:0, timer:null, ambKind:null, ambSrc:null, ambLfo:null, depth:0, wantTrack:"menu"};
+function audio(){
+  if (!soundOn) return null;
+  try {
+    if (!actx){
+      actx = new (window.AudioContext||window.webkitAudioContext)();
+      AUD.master = actx.createGain(); AUD.master.gain.value = 0.9; AUD.master.connect(actx.destination);
+      AUD.fx = actx.createGain(); AUD.fx.gain.value = 1; AUD.fx.connect(AUD.master);
+      AUD.musicFilt = actx.createBiquadFilter(); AUD.musicFilt.type = "lowpass"; AUD.musicFilt.frequency.value = 9000;
+      AUD.music = actx.createGain(); AUD.music.gain.value = 0; AUD.music.connect(AUD.musicFilt); AUD.musicFilt.connect(AUD.master);
+      AUD.ambFilt = actx.createBiquadFilter(); AUD.ambFilt.type = "lowpass"; AUD.ambFilt.frequency.value = 500;
+      AUD.amb = actx.createGain(); AUD.amb.gain.value = 0; AUD.ambFilt.connect(AUD.amb); AUD.amb.connect(AUD.master);
+      const len = actx.sampleRate*2, buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
+      for (let i=0;i<len;i++) d[i] = Math.random()*2 - 1;
+      AUD.noise = buf;
+      AUD.timer = setInterval(musicTick, 40);
+      applySoundMode();
+    }
+    if (actx.state === "suspended") actx.resume();
+  } catch(e){ return null; }
+  return actx;
+}
+function applySoundMode(){
+  soundOn = SOUND_MODE !== "off";
+  if (!actx) return;
+  const t = actx.currentTime;
+  AUD.master.gain.setTargetAtTime(soundOn ? 0.9 : 0, t, 0.05);
+  AUD.music.gain.setTargetAtTime(SOUND_MODE === "all" ? 0.55 : 0, t, 0.3);
+  if (soundOn && actx.state === "suspended") actx.resume();
+}
+function beep(freq, dur, type="square", vol=0.06, when=0, slide=0, dest){
   const a = audio(); if (!a) return;
   const t = a.currentTime + when, o = a.createOscillator(), gn = a.createGain();
   o.type = type; o.frequency.setValueAtTime(freq, t);
   if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide), t+dur);
   gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.0001, t+dur);
-  o.connect(gn).connect(a.destination); o.start(t); o.stop(t+dur+0.02);
+  o.connect(gn).connect(dest || AUD.fx); o.start(t); o.stop(t+dur+0.02);
+}
+function noiseHit(dur, vol, type, freq, q, when=0, dest, sweepTo){
+  const a = audio(); if (!a) return;
+  const t = a.currentTime + when, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = AUD.noise; s.loop = true; f.type = type; f.frequency.setValueAtTime(freq, t); f.Q.value = q || 1;
+  if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f).connect(g).connect(dest || AUD.fx); s.start(t, Math.random()); s.stop(t + dur + 0.02);
 }
 const sfx = {
   bloop(){ beep(260+Math.random()*160, 0.09, "sine", 0.06, 0, 300); },
+  dig(tool){
+    if (tool === "drill"){ beep(70 + Math.random()*20, 0.07, "sawtooth", 0.035); noiseHit(0.06, 0.05, "bandpass", 2400, 3); return; }
+    if (tool === "shovel"){ noiseHit(0.12, 0.12, "lowpass", 900, 1, 0, null, 250); beep(110, 0.06, "triangle", 0.04); return; }
+    if (tool === "pick"){ beep(1800 + Math.random()*500, 0.07, "square", 0.025); beep(2700 + Math.random()*400, 0.05, "triangle", 0.03); noiseHit(0.05, 0.06, "highpass", 3000, 1); return; }
+    sfx.bloop();
+  },
+  digRate(tool){ return tool === "drill" ? 14 : tool === "pick" ? 5 : tool === "shovel" ? 4 : 6; },
   miss(){ beep(300,0.15,"square",0.05,0,-180); beep(160,0.25,"square",0.04,0.12,-60); },
-  tier(t){ const base=[0,330,392,440,523,659][t]; for (let i=0;i<t;i++) beep(base*Math.pow(1.26,i), 0.12, "square", 0.05, i*0.08); if (t>=4) beep(base*2.5,0.4,"triangle",0.05,t*0.08); },
+  clank(){ beep(900, 0.08, "square", 0.04, 0, -300); noiseHit(0.15, 0.08, "bandpass", 1200, 2); beep(140, 0.25, "triangle", 0.05, 0.05, -40); },
+  retry(){ beep(220, 0.1, "square", 0.05); beep(185, 0.16, "square", 0.05, 0.12); },
+  lock(){ beep(523, 0.05, "square", 0.05); beep(784, 0.09, "square", 0.05, 0.06); noiseHit(0.04, 0.05, "highpass", 4000, 1, 0.06); },
+  sparkle(){ [1568, 2093, 2637, 3136].forEach((f,i)=>beep(f, 0.12, "triangle", 0.03, 0.05 + i*0.05)); },
+  click(){ beep(1200, 0.025, "square", 0.02); },
+  join(){ beep(659, 0.1, "triangle", 0.05); beep(988, 0.16, "triangle", 0.05, 0.1); },
+  tier(t){ const base=[0,330,392,440,523,659][t]; for (let i=0;i<t;i++) beep(base*Math.pow(1.26,i), 0.12, "square", 0.05, i*0.08); if (t>=4) beep(base*2.5,0.4,"triangle",0.05,t*0.08); if (t>=5) noiseHit(0.6, 0.05, "highpass", 6000, 1, t*0.08); },
   tick(){ beep(880,0.03,"square",0.025); },
-  end(){ [523,659,784,1046].forEach((f,i)=>beep(f,0.18,"triangle",0.06,i*0.12)); }
+  count(){ beep(523, 0.12, "square", 0.05); },
+  go(){ beep(784, 0.12, "square", 0.05); beep(1046, 0.25, "square", 0.05, 0.1); },
+  end(){ [523,659,784,1046].forEach((f,i)=>beep(f,0.18,"triangle",0.06,i*0.12)); beep(1318, 0.5, "triangle", 0.05, 0.5); }
 };
+
+/* ---------- music: one chiptune loop per map, plus the menu ---------- */
+const TRACKS = {
+  menu:    {bpm:104, root:57, scale:[0,2,4,7,9],      prog:[0,3,4,3], lead:"square",   seed:3,  hat:true},
+  atlas:   {bpm:92,  root:55, scale:[0,2,4,7,9],      prog:[0,4,3,4], lead:"triangle", seed:7,  hat:false},
+  wild:    {bpm:112, root:52, scale:[0,3,5,7,10],     prog:[0,3,0,4], lead:"square",   seed:11, hat:true},
+  kitchen: {bpm:124, root:60, scale:[0,2,4,7,9],      prog:[0,3,4,0], lead:"square",   seed:17, hat:true},
+  lab:     {bpm:88,  root:50, scale:[0,2,3,7,8],      prog:[0,2,3,4], lead:"triangle", seed:23, hat:false},
+  arts:    {bpm:118, root:45, scale:[0,1,4,5,7,8,10], prog:[0,1,3,1], lead:"sawtooth", seed:29, hat:true},
+  mixed:   {bpm:96,  root:53, scale:[0,2,4,6,7,9,11], prog:[0,4,5,3], lead:"triangle", seed:31, hat:true}
+};
+const mtof = m=>440*Math.pow(2, (m - 69)/12);
+function trackPattern(tr){
+  if (tr.pat) return tr.pat;
+  const rnd = seeded("track-" + tr.seed), pat = [];
+  for (let bar=0; bar<4; bar++){
+    const row = [];
+    for (let s=0; s<16; s++){
+      const on = s % 4 === 0 ? rnd() < 0.85 : s % 2 === 0 ? rnd() < 0.45 : rnd() < 0.18;
+      row.push(on ? Math.floor(rnd()*tr.scale.length*1.6) : -1);
+    }
+    pat.push(row);
+  }
+  return tr.pat = pat;
+}
+function setTrack(name){ AUD.wantTrack = TRACKS[name] ? name : "menu"; }
+function setSoundDepth(m, kind){ AUD.depth = m; AUD.wantAmb = kind; }
+function musicTick(){
+  if (!actx || actx.state !== "running") return;
+  if (AUD.track !== AUD.wantTrack){ AUD.track = AUD.wantTrack; AUD.step = 0; AUD.nextT = actx.currentTime + 0.05; }
+  // muffle the music and change the ambience with depth
+  const m = AUD.depth || 0, under = AUD.wantAmb === "sea";
+  AUD.musicFilt.frequency.setTargetAtTime(Math.max(380, 9000*Math.pow(1 - Math.min(0.9, m/1100), 2.2)*(under && m > 2 ? 0.45 : 1)), actx.currentTime, 0.4);
+  updateAmbience();
+  if (SOUND_MODE !== "all") { AUD.nextT = actx.currentTime + 0.05; return; }
+  const tr = TRACKS[AUD.track], pat = trackPattern(tr), sd = 60/tr.bpm/4;
+  while (AUD.nextT < actx.currentTime + 0.15){
+    const t = AUD.nextT, bar = Math.floor(AUD.step/16) % 4, s = AUD.step % 16, chord = tr.prog[bar];
+    const deg = (i)=>{ const n = tr.scale.length; return tr.root + 12*Math.floor((chord + i)/n) + tr.scale[(chord + i) % n]; };
+    if (s === 0 || s === 8 || (s === 12 && bar % 2)) voice(mtof(deg(0) - 12), sd*(s === 12 ? 3 : 6), "triangle", 0.09, t);
+    if (s === 4 || s === 10) voice(mtof(deg(2) - 12), sd*2, "triangle", 0.05, t);
+    const nIdx = pat[bar][s];
+    if (nIdx >= 0) voice(mtof(deg(nIdx) + 12), sd*(s % 4 === 0 ? 2.2 : 1.4), tr.lead, tr.lead === "sawtooth" ? 0.018 : 0.026, t);
+    if (s % 8 === 4) voice(mtof(deg(0)), sd*3, "square", 0.012, t);
+    if (tr.hat && s % 2 === 1) hat(t, s % 4 === 3 ? 0.018 : 0.01);
+    if (s === 0 || s === 8) kick(t);
+    AUD.step++; AUD.nextT += sd;
+  }
+}
+function voice(freq, dur, type, vol, t){
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(AUD.music); o.start(t); o.stop(t + dur + 0.02);
+}
+function hat(t, vol){ const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain(); s.buffer = AUD.noise; f.type = "highpass"; f.frequency.value = 7000; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04); s.connect(f).connect(g).connect(AUD.music); s.start(t, Math.random()); s.stop(t + 0.05); }
+function kick(t){ const o = actx.createOscillator(), g = actx.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12); g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15); o.connect(g).connect(AUD.music); o.start(t); o.stop(t + 0.17); }
+/* ambience: waves at sea and on the menu, rumble and drips underground */
+function updateAmbience(){
+  const kind = AUD.wantAmb || "menu";
+  if (AUD.ambKind !== kind){
+    AUD.ambKind = kind;
+    if (!AUD.ambSrc){ AUD.ambSrc = actx.createBufferSource(); AUD.ambSrc.buffer = AUD.noise; AUD.ambSrc.loop = true; AUD.ambSrc.connect(AUD.ambFilt); AUD.ambSrc.start();
+      AUD.ambLfo = actx.createOscillator(); const lg = actx.createGain(); lg.gain.value = 0.5; AUD.ambLfo.frequency.value = 0.12; AUD.ambLfo.connect(lg); lg.connect(AUD.amb.gain); AUD.ambLfo.start(); AUD.ambLfoGain = lg; }
+  }
+  const m = AUD.depth || 0, t = actx.currentTime, earth = kind === "earth";
+  const base = earth ? 0.5 : kind === "sea" ? Math.max(0.15, 0.6 - m/700) : 0.35;
+  AUD.ambFilt.frequency.setTargetAtTime(earth ? 140 - Math.min(60, m/20) : kind === "sea" ? Math.max(180, 700 - m) : 650, t, 0.5);
+  AUD.amb.gain.setTargetAtTime(base*0.35, t, 0.5);
+  AUD.ambLfoGain.gain.setTargetAtTime(earth ? 0.02 : base*0.3, t, 0.5);
+  if (earth && m > 30 && Math.random() < 0.012) beep(1400 + Math.random()*900, 0.08, "sine", 0.03, 0, -700);   // a drip
+  if (kind === "sea" && m > 20 && Math.random() < 0.01) beep(500 + Math.random()*400, 0.06, "sine", 0.02, 0, 400); // a bubble
+}
+
 
 /* =====================================================================
    STATE
@@ -1673,6 +1802,7 @@ function startRun(worldId, mode, room){
        i:0, total:0, results:[], phase:"ask", timeLimit: mode==="survival" ? 25 : mode==="blitz" ? 15 : 30, timeLeft:0, lastTick:0,
        air:3, depthMax:depth, practice: mode==="daily" && !!dailyLog[todayKey()], totals:[0,0], room: !!room, rng};
   document.documentElement.style.setProperty("--accent", world.accent);
+  setTrack(world.id);
   S.seed = seed; fitView(); MARGIN = Math.ceil(OX) + 8;
   worldCanvas = buildWorld(world, seed, depth, K, MARGIN);
   creatures = spawnCreatures(world, depth);
@@ -1750,7 +1880,7 @@ function submit(raw, reason){
   const hit = raw && raw.trim() ? lookup(t, raw) : null;
   if (!hit && reason === "answer" && S.tries < MAX_TRIES - 1){
     S.tries++; S.tried.push(raw.trim().slice(0, 40));
-    sfx.miss(); shake = 0.3; popText("TRY AGAIN", TIER_COL[0]);
+    sfx.retry(); shake = 0.3; popText("TRY AGAIN", TIER_COL[0]);
     const inp = $("answer"); inp.value = ""; inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); inp.focus({preventScroll:true});
     renderTries(true);
     return;
@@ -1763,7 +1893,7 @@ function submit(raw, reason){
   if (S.room) setPresence({lock:{i:S.i, a:shown, t:tier}});
   if (S.room && waitingFor(S.i).length){
     S.phase = "locked"; S.lockedAt = Date.now();
-    beep(440, 0.08, "square", 0.05); beep(660, 0.1, "square", 0.05, 0.08);
+    sfx.lock();
     renderLocked(res); renderLiveBoard(); checkLocks();
     return;
   }
@@ -1789,6 +1919,7 @@ function revealPending(){
   S.results.push(res);
   S.roomAns = S.room ? roomAnswersFor(S.i) : [];
   startDive(divers[res.p], res.dm, res.tier);
+  if (res.corrected) sfx.sparkle();
   $("reveal").className = "reveal";
   renderReveal(res, t); renderPips(); netProgress(); if (S.room) renderLiveBoard();
 }
@@ -1944,7 +2075,7 @@ function diverY(dv){ return ZERO + Math.min(dv.d, S.depthMax - 20); }
 function startDive(dv, dm, tier){
   const t = performance.now()/1000;
   if (dm<=0){
-    shake = 0.45; sfx.miss();
+    shake = 0.45; if (S.world.kind === "earth") sfx.clank(); else sfx.miss();
     const earth = S.world.kind === "earth";
     for (let i=0;i<10;i++) particles.push(earth ? {x:diverX(dv,t)+(Math.random()*8-4), y:diverY(dv)-2, vx:Math.random()*30-15, vy:-20-Math.random()*30, life:0.8, c:"#b8a890", debris:true}
                                                 : {x:diverX(dv,t)+(Math.random()*6-3), y:diverY(dv)-10, vx:Math.random()*10-5, vy:-10-Math.random()*25, life:1.2, c:"#cfefff", bubble:true});
@@ -1973,7 +2104,7 @@ function frame(now){
       const speed = 30 + (dv.td-dv.d)*0.45;
       dv.d = Math.min(dv.td, dv.d + speed*dt); dv.t += dt;
       if (S.world.kind === "earth"){ carveTunnel(dv, dv.carved || 0, dv.d); dv.carved = dv.d; }
-      if (Math.floor(dv.t*6) !== Math.floor((dv.t-dt)*6)) sfx.bloop();
+      { const tool = S.world.kind === "earth" ? S.world.tool : "sea", r = sfx.digRate(tool); if (Math.floor(dv.t*r) !== Math.floor((dv.t-dt)*r)) sfx.dig(tool); }
       if (S.world.kind === "earth"){ const L = zoneOf(Math.max(0, dv.d)); for (let q=0;q<2;q++) particles.push({x:diverX(dv,t)+(Math.random()*10-5), y:diverY(dv)+1, vx:Math.random()*40-20, vy:-25-Math.random()*35, life:0.6+Math.random()*0.3, c: Math.random()<0.2 ? S.world.glow : lighten(S.world.water[L], Math.random()*0.3), debris:true}); }
       else if (Math.random()<0.5) particles.push({x:diverX(dv,t)+(Math.random()*4-2), y:diverY(dv)-11, vx:Math.random()*6-3, vy:-14-Math.random()*16, life:1.4, c:"#cfefff", bubble:true});
       if (dv.d >= dv.td){
@@ -1986,6 +2117,7 @@ function frame(now){
       }
     });
     const focus = divers.find(d=>d.moving) || activeDiver();
+    setSoundDepth(overview ? 0 : focus.d, S.world.kind);
     const target = Math.max(0, Math.min(worldCanvas.height/K-H, diverY(focus) - H*0.3));
     cam.y += (target-cam.y)*Math.min(1, dt*5);
     particles.forEach(p=>{ p.x+=p.vx*dt + (p.bubble?Math.sin(t*6+p.y)*0.1:0); p.y+=p.vy*dt; if (p.debris) p.vy += 160*dt; if (p.spark){ p.vx*=0.96; p.vy*=0.96; } p.life-=dt; });
@@ -2211,7 +2343,7 @@ async function joinRoom(code, asHost){
     try { r = await NET.api.join("od-" + code.toLowerCase()); }
     catch(e){ toast(e && e.code === "limit_reached" ? "Too many rooms open. Try again." : "Could not open that room."); return; }
     NET.room = r; NET.code = code; NET.peers = r.peers();
-    NET.unsub = r.onPeers(ch=>{ NET.peers = ch.peers; onRoomPeers(); }, ()=>{ toast("The room connection ended."); leaveRoom(true); showMenuScreen(); });
+    NET.unsub = r.onPeers(ch=>{ NET.peers = ch.peers; if (ch.joined.some(p=>!p.isMe) && Date.now() - NET.joinedAt > 1500) sfx.join(); onRoomPeers(); }, ()=>{ toast("The room connection ended."); leaveRoom(true); showMenuScreen(); });
   }
   NET.host = asHost; NET.gameN = 0; NET.seenN = 0; NET.st = "lobby"; NET.joinedAt = Date.now();
   setPresence({nick: myNick, col: myCol, host: asHost, cfg: asHost ? NET.cfg : null, game: asHost ? {n:0, seed:0} : null, gn:0, st:"lobby", depth:0, idx:0, air:3, lock:null});
@@ -2239,6 +2371,7 @@ function onRoomPeers(){
   if (S && S.room){ renderLiveBoard(); checkLocks(); if (S.phase === "done") renderRoomBoard(); }
 }
 function showLobby(){
+  setTrack("menu"); setSoundDepth(0, "menu");
   NET.st = "lobby"; setPresence({st:"lobby", lock:null});
   S = null;
   $("menu").hidden = true; $("game").hidden = true; $("topbar").hidden = true; $("lobby").hidden = false;
@@ -2247,6 +2380,7 @@ function showLobby(){
   renderLobby(); window.scrollTo({top:0});
 }
 function showMenuScreen(){
+  setTrack("menu"); setSoundDepth(0, "menu");
   S = null; $("game").hidden = true; $("lobby").hidden = true; $("menu").hidden = false; $("topbar").hidden = true;
   document.body.classList.add("on-menu");
   document.documentElement.style.setProperty("--accent", "#5fe0f0");
@@ -2335,11 +2469,11 @@ function beginRoomGame(seed){
   NET.st = "countdown";
   $("lobby").hidden = true;
   const cd = $("countdown"); cd.hidden = false;
-  let n = 3; cd.textContent = n; beep(523, 0.12, "square", 0.05);
+  let n = 3; cd.textContent = n; sfx.count();
   const tick = setInterval(()=>{
     n--;
-    if (n > 0){ cd.textContent = n; beep(523, 0.12, "square", 0.05); return; }
-    clearInterval(tick); cd.hidden = true; beep(784, 0.2, "square", 0.05);
+    if (n > 0){ cd.textContent = n; sfx.count(); return; }
+    clearInterval(tick); cd.hidden = true; sfx.go();
     if (NET.st !== "countdown") return;
     NET.st = "play";
     setPresence({gn: NET.seenN, lock: null, st: "play", depth: 0, idx: 0, air: 3});
@@ -2425,12 +2559,16 @@ $("askForm").addEventListener("submit", e=>{
 });
 $("skipBtn").addEventListener("click", ()=>{ audio(); submit("", "pass"); });
 $("menuBtn").addEventListener("click", toMenu);
-function syncSound(){ ["soundBtn","soundBtn2"].forEach(id=>{ $(id).innerHTML = iconHTML(soundOn ? "sound" : "mute") + "Sound: " + (soundOn?"on":"off"); $(id).setAttribute("aria-pressed", String(soundOn)); }); }
+const SOUND_LABEL = {all:"Sound: all", fx:"Sound: effects", off:"Sound: off"};
+function syncSound(){ ["soundBtn","soundBtn2"].forEach(id=>{ $(id).innerHTML = iconHTML(SOUND_MODE === "off" ? "mute" : "sound") + SOUND_LABEL[SOUND_MODE]; $(id).setAttribute("aria-label", SOUND_LABEL[SOUND_MODE] + ". Press to change."); $(id).title = "All sound, effects only, or off"; }); }
 ["soundBtn","soundBtn2"].forEach(id=>$(id).addEventListener("click", ()=>{
-  soundOn = !soundOn; try { localStorage.setItem("obscura-sound", soundOn?"on":"off"); } catch(e){}
-  syncSound(); if (soundOn) beep(660,0.08,"square",0.05);
+  SOUND_MODE = SOUND_MODE === "all" ? "fx" : SOUND_MODE === "fx" ? "off" : "all";
+  try { localStorage.setItem("obscura-sound", SOUND_MODE); } catch(e){}
+  applySoundMode(); syncSound(); if (soundOn){ audio(); beep(660,0.08,"square",0.05); }
 }));
 syncSound();
+document.addEventListener("click", e=>{ const b = e.target.closest && e.target.closest(".btn, .mode, .world, .opt"); if (b && !b.disabled){ audio(); if (b.id !== "soundBtn" && b.id !== "soundBtn2") sfx.click(); } }, true);
+document.addEventListener("keydown", ()=>{ audio(); }, {once:true});
 document.addEventListener("keydown", e=>{
   if (e.key==="Enter" && S && S.phase==="reveal" && document.activeElement !== $("answer")){ e.preventDefault(); next(); }
 });

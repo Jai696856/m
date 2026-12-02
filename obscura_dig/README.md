@@ -72,6 +72,15 @@ gems, ore veins, moles, worms, beetles, glowing bugs and lava blobs.
 60 topics and roughly 11,000 accepted answers. The art is in a 32-bit-era 2D style: double-resolution pixels, smooth colour gradients, light rays, shaded canyon walls and detailed sprites. Each sea has its own colours, six depth zones, fish, turtles,
 jellyfish, sharks, whales, anglerfish, a shipwreck in the midnight zone and treasure on the seabed.
 
+## Sound
+
+Everything is made live in the browser with the Web Audio API, so there are no sound files.
+
+- **Music**: a short looping chiptune for the menu and one for each map. It gets muffled and quieter the deeper you go.
+- **Background sound**: waves and bubbles in the ocean, rumbles and dripping water underground.
+- **Effects**: digging sounds that match the map's tool (shovel, pickaxe, drill or sonar), lock-in, try again, auto-corrected answers, a clank for a miss, countdown, players joining, button taps and a tier fanfare on arrival.
+- The **Sound** button cycles between *all*, *effects only* and *off*, and remembers your choice.
+
 ## Adding topics
 
 Topics live in the `TOPICS` object in the script. Each one is
