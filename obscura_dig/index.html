@@ -9,12 +9,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
 <style>
-/* Layout: a single sea-level scene. Pale sky and a boat on top, the page itself is the ocean and gets darker as you scroll down. Game: dive view left, quiz console right; on phones the view sits beside the topic. */
+/* Layout: one sea-level scene. Pale sky and a boat on top; the page itself is the ocean and darkens as you scroll. Game: dive view left, topic and answer box right; the full answer list only appears on the end screen. */
 :root{
   --sky:#a9dcf5; --sky2:#e8f7fd; --sea:#1f86bb; --deep:#0f4a78; --abyss:#08203b;
   --navy:#0f2c48; --ink:#f2faff; --dim:#a6cce3;
   --panel:rgba(5,28,52,.8); --edge:#4fb3dc;
   --cyan:#5fe0f0; --pink:#ff6b9a; --gold:#ffd447; --bad:#ff6060; --btnink:#0b2a45;
+  --p1:#ff7a3d; --p2:#5fe07a;
   --accent:#5fe0f0;
   --pixel:"Press Start 2P", ui-monospace, "Courier New", monospace;
   --term:"VT323", ui-monospace, "Courier New", monospace;
@@ -29,14 +30,11 @@ button,input{font:inherit; color:inherit}
 .gut{padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px))}
 .wrap{max-width:1040px; margin:0 auto}
 
-/* ---------- top bar (sky) ---------- */
 .topbar{background:var(--sky); color:var(--navy)}
-.topbar .wrap{display:flex; align-items:center; justify-content:space-between; gap:12px; padding-block:10px}
+.topbar .wrap{display:flex; align-items:center; justify-content:space-between; gap:12px; padding-block:10px; flex-wrap:wrap}
 .logo{font-family:var(--pixel); font-size:16px; margin:0; color:var(--navy); text-shadow:2px 2px 0 #fff; letter-spacing:1px}
-body.on-menu .logo{visibility:hidden}
 .hbtns{display:flex; gap:8px}
 
-/* ---------- buttons & chips ---------- */
 .btn{font-family:var(--pixel); font-size:10px; letter-spacing:.5px; text-transform:uppercase; cursor:pointer;
   background:var(--cyan); color:var(--btnink); border:3px solid var(--btnink); padding:9px 12px;
   box-shadow:inset 0 -3px 0 rgba(0,0,0,.18), 0 4px 0 var(--btnink); transition:transform .05s}
@@ -51,8 +49,7 @@ body.on-menu .logo{visibility:hidden}
 .hero{position:relative; height:clamp(440px, 66vh, 600px); background:var(--sky); overflow:hidden}
 .hero canvas{position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated; display:block}
 .hero-text{position:absolute; left:0; right:0; top:3%; text-align:center; color:var(--navy); display:flex; flex-direction:column; align-items:center; gap:10px}
-.hero h1{font-family:var(--pixel); font-size:clamp(28px, 7.4vw, 66px); margin:0; line-height:1.1; letter-spacing:2px;
-  color:#163a5c; text-shadow:0 4px 0 #6fb9de, 0 8px 0 rgba(15,44,72,.25)}
+.hero h1{font-family:var(--pixel); font-size:clamp(28px, 7.4vw, 66px); margin:0; line-height:1.1; letter-spacing:2px; color:#163a5c; text-shadow:0 4px 0 #6fb9de, 0 8px 0 rgba(15,44,72,.25)}
 .hero .tag{font-family:var(--pixel); font-size:clamp(8px,1.6vw,11px); letter-spacing:3px; margin:0; color:#2c5c80}
 .hero .rules{margin:0; max-width:36em; font-size:clamp(19px,2.4vw,23px); line-height:1.1; color:var(--navy)}
 .hero .snd{position:absolute; top:12px; right:max(16px, env(safe-area-inset-right, 0px))}
@@ -63,6 +60,13 @@ body.on-menu .logo{visibility:hidden}
 .legend{display:flex; flex-wrap:wrap; gap:8px; justify-content:center}
 .legend .chip{font-size:9px; padding:6px 8px 5px; box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .sec-title{font-family:var(--pixel); font-size:12px; color:#dff6ff; margin:6px 0 0; letter-spacing:2px; text-align:center; text-shadow:2px 2px 0 rgba(0,0,0,.3)}
+.modes{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px}
+.mode{cursor:pointer; text-align:left; padding:10px 12px; background:rgba(4,26,50,.55); border:3px solid rgba(95,224,240,.35); display:flex; flex-direction:column; gap:6px; min-width:0}
+.mode b{font-family:var(--pixel); font-size:11px; font-weight:normal; color:#fff}
+.mode span{font-size:18px; color:var(--dim)}
+.mode[aria-pressed="true"]{background:var(--cyan); border-color:var(--btnink); box-shadow:0 4px 0 var(--btnink)}
+.mode[aria-pressed="true"] b,.mode[aria-pressed="true"] span{color:var(--btnink)}
+.daily-note{text-align:center; margin:0; color:#dff6ff}
 .worlds{display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap:14px}
 .world{display:grid; grid-template-columns:52px minmax(0,1fr); gap:14px; text-align:left; cursor:pointer; padding:12px;
   background:rgba(4,26,50,.55); border:3px solid rgba(95,224,240,.45); box-shadow:0 5px 0 rgba(0,0,0,.25); transition:transform .08s}
@@ -77,12 +81,13 @@ body.on-menu .logo{visibility:hidden}
 
 /* ---------- game ---------- */
 .wavestrip{height:24px; background-color:var(--sea); background-repeat:repeat-x; background-size:128px 24px; image-rendering:pixelated}
-.game{display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr); grid-template-areas:"shaft topic" "shaft console"; gap:16px; align-items:start}
+.game{display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr); grid-template-areas:"shaft topic" "shaft console"; grid-template-rows:auto 1fr; gap:16px; align-items:start}
 .px{background:var(--panel); border:3px solid var(--edge); box-shadow:0 5px 0 rgba(0,0,0,.3)}
 .shaft{grid-area:shaft; position:relative; overflow:hidden; border-color:#061a30}
 .shaft canvas{display:block; width:100%; aspect-ratio:2/3; image-rendering:pixelated}
 .hud{position:absolute; left:0; right:0; top:0; display:flex; justify-content:space-between; align-items:flex-start; padding:8px; pointer-events:none; gap:6px}
-.hud .depth{font-family:var(--pixel); font-size:13px; color:#fff; text-shadow:2px 2px 0 #0b2a45; font-variant-numeric:tabular-nums}
+.hud .depth{font-family:var(--pixel); font-size:13px; color:#fff; text-shadow:2px 2px 0 #0b2a45; font-variant-numeric:tabular-nums; display:flex; flex-direction:column; gap:6px}
+.hud .depth small{font-size:9px}
 .hud .layer{font-family:var(--pixel); font-size:8px; color:#fff; background:rgba(6,26,48,.6); padding:4px 5px 3px; text-align:right}
 .pop{position:absolute; left:50%; top:44%; transform:translate(-50%,-50%); font-family:var(--pixel); font-size:14px; color:#fff;
   text-shadow:2px 2px 0 #0b2a45, -2px -2px 0 #0b2a45; pointer-events:none; white-space:nowrap; opacity:0}
@@ -90,14 +95,16 @@ body.on-menu .logo{visibility:hidden}
 @keyframes pop{0%{opacity:0; transform:translate(-50%,-30%) scale(.6)}15%{opacity:1; transform:translate(-50%,-50%) scale(1.15)}80%{opacity:1}100%{opacity:0; transform:translate(-50%,-90%)}}
 .topic{grid-area:topic; padding:16px; display:flex; flex-direction:column; gap:12px; min-width:0}
 .topic-top{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap}
-.pips{display:flex; gap:4px; flex-wrap:wrap}
+.turn{align-self:flex-start; font-family:var(--pixel); font-size:10px; padding:6px 8px 5px; color:#0b2a45}
+.pips{display:flex; gap:4px; flex-wrap:wrap; align-items:center}
 .pip{width:14px; height:14px; background:rgba(0,0,0,.3); border:2px solid #3a7ea8}
 .pip.now{border-color:var(--accent); animation:blink 1s steps(2) infinite}
+.pip.tank{width:12px; height:18px; border-color:#061a30; background:var(--cyan)}
+.pip.tank.empty{background:rgba(0,0,0,.35); border-color:#3a7ea8}
 @keyframes blink{50%{border-color:#3a7ea8}}
 .question{font-size:clamp(30px, 4.4vw, 44px); line-height:1; margin:0; text-wrap:balance; color:#fff}
 .timer{height:14px; background:rgba(0,0,0,.35); border:3px solid #061a30; position:relative; overflow:hidden}
-.timer i{position:absolute; inset:0; display:block; transform-origin:left;
-  background:repeating-linear-gradient(90deg, var(--accent) 0 6px, color-mix(in srgb, var(--accent) 70%, #000) 6px 8px)}
+.timer i{position:absolute; inset:0; display:block; transform-origin:left; background:repeating-linear-gradient(90deg, var(--accent) 0 6px, color-mix(in srgb, var(--accent) 70%, #000) 6px 8px)}
 .timer.low i{background:repeating-linear-gradient(90deg, var(--bad) 0 6px, #a32020 6px 8px)}
 .console{grid-area:console; padding:16px; display:flex; flex-direction:column; gap:14px; min-width:0}
 .ask{display:flex; gap:8px; flex-wrap:wrap; align-items:stretch}
@@ -116,22 +123,31 @@ body.on-menu .logo{visibility:hidden}
 .deeper ul{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px 14px}
 .deeper li{display:flex; align-items:center; gap:6px}
 .reveal-actions{display:flex; justify-content:flex-end}
-.log{display:flex; flex-direction:column; gap:2px}
-.log-row{display:grid; grid-template-columns:28px minmax(0,1fr) auto 56px; gap:8px; align-items:center; padding:4px 6px; background:rgba(255,255,255,.05); font-size:20px}
-.log-row .n{font-family:var(--pixel); font-size:9px; color:var(--dim)}
-.log-row .q{color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.log-row .q b{color:var(--ink); font-weight:normal}
-.log-row .m{font-family:var(--pixel); font-size:10px; text-align:right; font-variant-numeric:tabular-nums}
 .report{display:flex; flex-direction:column; gap:12px}
 .report p{margin:0}
 .report .big{font-family:var(--pixel); font-size:clamp(28px,6vw,44px); color:var(--gold); text-shadow:0 4px 0 #0b2a45; font-variant-numeric:tabular-nums}
 .report .rank{font-family:var(--pixel); font-size:14px; color:var(--accent); line-height:1.5}
 .report .row{display:flex; gap:10px; flex-wrap:wrap}
+.duel-scores{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.duel-scores div{background:rgba(2,16,32,.6); border:3px solid #2d6c94; padding:10px; text-align:center}
+.duel-scores b{display:block; font-family:var(--pixel); font-size:clamp(18px,4vw,28px); font-weight:normal; margin-top:8px}
 .stats{display:grid; grid-template-columns:repeat(auto-fit, minmax(120px,1fr)); gap:8px}
 .stat{background:rgba(2,16,32,.6); border:3px solid #2d6c94; padding:8px 10px}
 .stat b{display:block; font-family:var(--pixel); font-size:14px; font-weight:normal; margin-top:6px; font-variant-numeric:tabular-nums}
+.results{display:flex; flex-direction:column; gap:3px}
+.res{display:grid; grid-template-columns:28px minmax(0,1fr) auto 56px; gap:4px 8px; align-items:center; padding:6px; background:rgba(255,255,255,.05)}
+.res .n{font-family:var(--pixel); font-size:9px; color:var(--dim)}
+.res .q{min-width:0; font-size:20px}
+.res .q b{font-weight:normal; color:#fff}
+.res .q span{color:var(--dim)}
+.res .m{font-family:var(--pixel); font-size:10px; text-align:right; font-variant-numeric:tabular-nums}
+.res .best{grid-column:2 / -1; font-size:17px; color:var(--dim)}
+.toast{position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); font-family:var(--pixel); font-size:10px; background:var(--navy); border:3px solid var(--cyan); padding:10px 12px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:5}
+.toast.show{opacity:1}
+.sharebox{width:100%; min-height:90px; background:#041628; color:#fff; border:3px solid #3a7ea8; font-family:var(--term); font-size:20px; padding:8px}
 footer{background:var(--abyss); color:#6f93b0; font-size:18px; text-align:center; padding-block:0 24px}
 
+@media (max-width:760px){ .modes{grid-template-columns:repeat(2, minmax(0,1fr))} }
 @media (max-width:680px){
   body{font-size:20px}
   .hero{height:clamp(460px, 74vh, 600px)}
@@ -143,18 +159,18 @@ footer{background:var(--abyss); color:#6f93b0; font-size:18px; text-align:center
   .hud .depth{font-size:9px}
   .hud .layer{display:none}
   .pip{width:10px; height:10px}
-  .log-row{grid-template-columns:22px minmax(0,1fr) auto 44px; font-size:18px}
+  .res{grid-template-columns:22px minmax(0,1fr) auto 44px; font-size:18px}
 }
 @media (prefers-reduced-motion:reduce){ *{animation:none!important; transition:none!important} }
 </style>
 </head>
-<body class="on-menu">
+<body>
 <header class="topbar gut" id="topbar" hidden>
   <div class="wrap">
     <h2 class="logo">OBSCURA DEEP</h2>
     <div class="hbtns">
       <button class="btn" id="soundBtn2" type="button">Sound: on</button>
-      <button class="btn" id="menuBtn" type="button">Seas</button>
+      <button class="btn" id="menuBtn" type="button">Menu</button>
     </div>
   </div>
 </header>
@@ -167,15 +183,18 @@ footer{background:var(--abyss); color:#6f93b0; font-size:18px; text-align:center
     <div class="hero-text gut">
       <h1>OBSCURA<br>DEEP</h1>
       <p class="tag">A GUESSING GAME FOR DEEP THINKERS</p>
-      <p class="rules">10 topics per dive. Type any answer that fits. Answers everyone knows keep you splashing at the surface. Answers almost nobody thinks of drop your diver into the abyss.</p>
+      <p class="rules">Type any answer that fits the topic. Answers everyone knows keep you splashing at the surface. Answers almost nobody thinks of drop your diver into the abyss.</p>
     </div>
   </section>
   <div class="water gut">
     <div class="wrap menu-stack">
       <div class="legend" id="legend"></div>
-      <h2 class="sec-title">CHOOSE YOUR SEA</h2>
+      <h2 class="sec-title">CHOOSE A MODE</h2>
+      <div class="modes" id="modes"></div>
+      <p class="daily-note" id="modeNote"></p>
+      <h2 class="sec-title" id="seaTitle">CHOOSE YOUR SEA</h2>
       <div class="worlds" id="worlds"></div>
-      <button class="btn primary bigbtn" id="randomBtn" type="button">Random dive<small>10 topics from every sea</small></button>
+      <button class="btn primary bigbtn" id="randomBtn" type="button">Random dive</button>
     </div>
   </div>
 </main>
@@ -195,6 +214,7 @@ footer{background:var(--abyss); color:#6f93b0; font-size:18px; text-align:center
           <span class="label" id="topicNum">TOPIC 01 / 10</span>
           <div class="pips" id="pips"></div>
         </div>
+        <span class="turn" id="turn" hidden></span>
         <p class="question" id="question">Name a mammal</p>
         <div class="timer" id="timer"><i id="timerFill"></i></div>
       </section>
@@ -207,15 +227,16 @@ footer{background:var(--abyss); color:#6f93b0; font-size:18px; text-align:center
         </form>
         <div class="reveal" id="reveal" hidden></div>
         <div class="report" id="report" hidden></div>
-        <div class="log" id="log"></div>
       </section>
     </div>
   </div>
 </main>
 <footer class="gut">Obscura Deep · an original pixel guessing game</footer>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 "use strict";
+document.body.classList.add("on-menu");
 /* =====================================================================
    TOPIC DATA
    Each topic lists accepted answers in five tiers, from the answers
@@ -541,37 +562,115 @@ T("Name a job or occupation",{},
 ],
 };
 
+/* ---------- extra topics added in the rework ---------- */
+TOPICS.wild.push(
+T("Name a shark, whale or dolphin",{},
+"great white shark|great white,blue whale,orca|killer whale,hammerhead|hammerhead shark,bottlenose dolphin|bottlenose|dolphin,humpback whale|humpback",
+"tiger shark,bull shark,whale shark,sperm whale,beluga,narwhal,mako,gray whale|grey whale,basking shark,nurse shark,porpoise,minke whale|minke",
+"lemon shark,blacktip shark|blacktip,thresher shark|thresher,goblin shark,megamouth,greenland shark,bowhead,right whale,fin whale,sei whale,pilot whale,spinner dolphin,river dolphin,pink river dolphin|amazon river dolphin|boto,dusky dolphin,risso's dolphin,harbor porpoise,vaquita,angel shark,sixgill shark,cookiecutter shark,frilled shark,zebra shark,leopard shark,horn shark",
+"bryde's whale,omura's whale,pygmy right whale,pygmy sperm whale,dwarf sperm whale,cuvier's beaked whale,baird's beaked whale,northern bottlenose whale,false killer whale,melon-headed whale,pygmy killer whale,irrawaddy dolphin,hector's dolphin,maui dolphin,commerson's dolphin,hourglass dolphin,dall's porpoise,finless porpoise,ganges river dolphin|susu,baiji,tucuxi,franciscana,oceanic whitetip,silky shark,blue shark,porbeagle,salmon shark,sand tiger shark|sand tiger,bramble shark,lantern shark,sleeper shark,epaulette shark,bamboo shark,port jackson shark,bonnethead",
+"spade-toothed whale,deraniyagala's beaked whale,perrin's beaked whale,true's beaked whale,gervais' beaked whale,hubbs' beaked whale,stejneger's beaked whale,ginkgo-toothed beaked whale,shepherd's beaked whale,arnoux's beaked whale,longman's beaked whale,rice's whale,australian snubfin dolphin,guiana dolphin,clymene dolphin,fraser's dolphin,burrunan dolphin,chilean dolphin,heaviside's dolphin,burmeister's porpoise,pocket shark,ninja lanternshark,viper dogfish,pyjama shark,crocodile shark,speartooth shark,northern river shark,ganges shark,pondicherry shark,daggernose shark,taillight shark,prickly shark,false catshark,swellshark,draughtsboard shark"),
+T("Name a pet or farm animal",{},
+"dog,cat,horse,cow,pig,sheep,chicken,goat,rabbit,hamster,goldfish|fish",
+"duck,turkey,donkey,guinea pig,parrot,budgie|budgerigar|parakeet,mouse,rat,gerbil,turtle,goose,ferret,llama,alpaca,pony,lizard,snake",
+"chinchilla,hedgehog,bearded dragon,gecko,axolotl,tarantula,hermit crab,canary,cockatiel,lovebird,mule,ox,bull,water buffalo,yak,camel,quail,pigeon,peacock,emu,ostrich,rooster,hen,lamb,sugar glider,degu,cockatoo,iguana,corn snake,ball python,tortoise,koi,betta",
+"guinea fowl,pheasant,bantam,silkie,zebu,reindeer,bison,hinny,angora rabbit,angora goat,cashmere goat,merino,highland cow,holstein,jersey cow,hereford,angus,berkshire,tamworth,kunekune,pot-bellied pig,leghorn,rhode island red,orpington,wyandotte,pekin duck,indian runner duck|runner duck,muscovy duck,toulouse goose,african grey,macaw,conure,zebra finch,java sparrow,tegu,leopard gecko,crested gecko,chameleon,stick insect,praying mantis,millipede,snail,honeybee|bees,silkworm",
+"vicuna,guanaco,bactrian camel,dromedary,dzo,gayal|mithun,mangalica,ossabaw hog,guinea hog,meishan pig,red wattle pig,gloucestershire old spot,jacob sheep,soay sheep,valais blacknose,karakul,navajo-churro,nigerian dwarf goat,nubian goat,boer goat,lamancha goat,saanen,toggenburg,ayam cemani,onagadori,polish chicken,sebright,serama,faverolles,marans,araucana,cayuga duck,khaki campbell,sebastopol goose,fennec fox,serval,coatimundi,african pygmy hedgehog,spiny mouse,miniature horse,zebu..,beefalo,zorse,zonkey"));
+
+TOPICS.atlas.push(
+T("Name a famous landmark",{},
+"eiffel tower,statue of liberty,great wall of china|great wall,pyramids of giza|pyramids|great pyramid,big ben,colosseum,taj mahal",
+"golden gate bridge,leaning tower of pisa|tower of pisa,stonehenge,machu picchu,mount rushmore,sydney opera house,christ the redeemer,empire state building,buckingham palace,tower bridge,london eye,grand canyon,niagara falls,petra,burj khalifa,great sphinx|sphinx,times square,white house",
+"acropolis|parthenon,sagrada familia,neuschwanstein,kremlin,red square,st basil's cathedral,angkor wat,chichen itza,alhambra,notre dame,arc de triomphe,louvre,versailles,brandenburg gate,forbidden city,hollywood sign,space needle,cn tower,gateway arch,golden temple,petronas towers,marina bay sands,burj al arab,sistine chapel,trevi fountain,pantheon,st peter's basilica,westminster abbey,edinburgh castle,tower of london,uluru|ayers rock,great barrier reef,victoria falls,iguazu falls,hagia sophia,blue mosque,moai|easter island heads,terracotta army,potala palace,borobudur,table mountain",
+"sacre coeur,mont saint-michel,pont du gard,cologne cathedral,charles bridge,prague castle,schonbrunn,hallstatt,meteora,delphi,knossos,ephesus,cappadocia,pamukkale,gobekli tepe,persepolis,abu simbel,karnak,valley of the kings,lalibela,great zimbabwe,djenne mosque|great mosque of djenne,hassan ii mosque,sheikh zayed mosque,red fort,qutub minar,hawa mahal,ajanta caves,ellora caves,sigiriya,bagan,ha long bay,wat arun,kinkaku-ji|golden pavilion,fushimi inari,himeji castle,tokyo tower,gyeongbokgung,temple of heaven,summer palace,leshan giant buddha,tikal,teotihuacan,palenque,tulum,nazca lines,salar de uyuni,perito moreno glacier,sugarloaf mountain,alcatraz,lincoln memorial,washington monument,brooklyn bridge,hoover dam,old faithful,devils tower,monument valley,chateau frontenac,sydney harbour bridge,twelve apostles,milford sound",
+"tiger's nest|paro taktsang,swayambhunath,boudhanath,kailasa temple,konark sun temple,khajuraho,hampi,rani ki vav,chand baori,mehrangarh,meenakshi temple,brihadeeswarar,sanchi stupa,mahabodhi temple,registan,kalyan minaret,nasir al-mulk mosque|pink mosque,naqsh-e jahan square,hegra|mada'in salih,baalbek,krak des chevaliers,palmyra,jerash,wadi rum,masada,dome of the rock,st catherine's monastery,philae,dendera,kom ombo,aksum obelisk,fasil ghebbi,kilwa kisiwani,robben island,ait benhaddou,chefchaouen,volubilis,leptis magna,el djem,timgad,goree island,elmina castle,tsingy de bemaraha,avenue of the baobabs,laas geel,skellig michael,newgrange,giant's causeway,callanish stones,skara brae,ring of brodgar,hadrian's wall,carnac stones,lascaux,altamira,sainte-chapelle,kronborg,borgund stave church,suomenlinna,kizhi pogost,malbork castle,wieliczka salt mine,sedlec ossuary,cesky krumlov,plitvice lakes,stari most|mostar bridge,peles castle,bran castle,melk abbey,trulli of alberobello|alberobello,sassi di matera,valley of the temples,segovia aqueduct,mezquita|mosque-cathedral of cordoba,belem tower,pena palace,zhangjiajie,mogao caves,hanging temple,yungang grottoes"),
+T("Name a city in the USA",{},
+"new york|new york city|nyc,los angeles|la,chicago,miami,las vegas,san francisco,washington dc|washington",
+"boston,seattle,houston,dallas,atlanta,philadelphia,denver,phoenix,orlando,new orleans,san diego,detroit,austin,nashville,honolulu,portland",
+"baltimore,pittsburgh,cleveland,cincinnati,st louis|saint louis,kansas city,minneapolis,milwaukee,indianapolis,columbus,charlotte,memphis,louisville,salt lake city,sacramento,san antonio,san jose,oakland,tampa,jacksonville,buffalo,albuquerque,tucson,anchorage,oklahoma city,omaha,raleigh,richmond,savannah,charleston,providence,hartford,newark,el paso,fort worth,birmingham,reno,boise,spokane,tulsa,wichita,des moines,madison,ann arbor,rochester,syracuse,albany",
+"juneau,fairbanks,sitka,montpelier,burlington,concord,manchester,augusta,bangor,dover,wilmington,annapolis,trenton,atlantic city,scranton,allentown,erie,akron,toledo,dayton,grand rapids,lansing,flint,kalamazoo,fort wayne,south bend,peoria,springfield,rockford,green bay,duluth,fargo,bismarck,sioux falls,rapid city,pierre,billings,missoula,bozeman,helena,cheyenne,casper,laramie,provo,ogden,flagstaff,sedona,yuma,santa fe,las cruces,amarillo,lubbock,corpus christi,galveston,laredo,waco,shreveport,baton rouge,mobile,montgomery,huntsville,tallahassee,gainesville,pensacola,key west,fort lauderdale,chattanooga,knoxville,lexington,asheville,greensboro,durham,norfolk,virginia beach,eugene,salem,tacoma,olympia,fresno,bakersfield,santa barbara,santa cruz,palm springs,long beach,anaheim,pasadena,berkeley,hilo,ithaca,new haven,princeton",
+"truth or consequences,boring,intercourse,hell,whynot,why,nothing,santa claus,punxsutawney,roswell,tombstone,deadwood,sturgis,marfa,jerome,bisbee,bodie,centralia,utqiagvik|barrow,nome,kotzebue,bethel,unalaska|dutch harbor,ketchikan,skagway,wrangell,talkeetna,whittier,adak,kaktovik,lanai city,hana,kaunakakai,lahaina,chimayo,taos,los alamos,abiquiu,moab,kanab,tonopah,winnemucca,elko,wendover,barstow,needles,lone pine,arcata,mendocino,astoria,sandpoint,coeur d'alene,medora,williston,wall,valentine,ogallala,dodge city,lindsborg,tahlequah,eureka springs,natchez,vicksburg,clarksdale,tupelo,selma,apalachicola,cedar key,st augustine,ocracoke,kitty hawk,chincoteague,cape may,montauk,provincetown,bar harbor,lubec,stowe,mystic,galena,nauvoo,frankenmuth,mackinac island,bayfield,grand marais,decorah,pella,dyersville"));
+
+TOPICS.kitchen.push(
+T("Name a candy or chocolate bar",{},
+"chocolate,lollipop,gummy bears|gummies,cotton candy|candy floss,jelly beans,candy cane,marshmallow,m&ms|m&m",
+"skittles,snickers,kit kat,twix,reese's|peanut butter cups,licorice|liquorice,toffee,caramel,fudge,chewing gum|bubble gum|gum,mints,jawbreaker|gobstopper,sour patch kids,starburst,nerds,hershey's,milky way,mars bar,rock candy",
+"nougat,praline,truffle,marzipan,butterscotch,peanut brittle|brittle,taffy|salt water taffy,gumdrops,candy corn,pop rocks,ring pop,smarties,rolos,tootsie roll,twizzlers,swedish fish,sherbet lemon,turkish delight,fruit pastilles,wine gums,jelly babies,maltesers,toblerone,ferrero rocher,kinder surprise|kinder egg,aero,crunchie,dairy milk,baby ruth,butterfinger,3 musketeers,almond joy,mounds,junior mints,milk duds,whoppers,peeps,laffy taffy,airheads,warheads,fun dip,pez,mentos,tic tac,lifesavers,werther's original|werther's,hard candy,sugar mice",
+"halva,torrone,dragees,sugared almonds|jordan almonds,violet creams,coconut ice,scottish tablet|tablet,edinburgh rock,kendal mint cake,humbugs,aniseed balls,pear drops,rhubarb and custard,flying saucers,foam bananas,refreshers,love hearts,parma violets,black jacks,fruit salads,dolly mixtures,liquorice allsorts|allsorts,pontefract cakes,salmiakki|salty licorice,haribo,daim,marabou,kexchoklad,ahlgrens bilar,fazer,tyrkisk peber,ritter sport,milka,mozartkugel,lindor,after eight,quality street,wispa,flake,double decker,boost,curly wurly,freddo,caramac,yorkie,lion bar,picnic,toffee crisp,revels,minstrels,galaxy,bounty,walnut whip,polo,murray mints,jelly tots,hi-chew,pocky,koala's march,white rabbit,haw flakes,dragon's beard candy,tanghulu,kompeito,umaibo,botan rice candy,chupa chups,sugus,maoam,creme egg,moon pie,goo goo cluster,valomilk,abba-zaba,bit-o-honey,charleston chew,mary jane,necco wafers,sugar daddy,dots,good & plenty,mike and ike,hot tamales,lemonheads,red hots,atomic fireball,jolly rancher,now and later,bazooka,big league chew,candy necklace,candy buttons,wax bottles,sixlets,whatchamacallit,payday,heath,skor,oh henry,100 grand,raisinets,goobers,sweetarts,runts",
+"cajeta,glorias,obleas,de la rosa|mazapan,pulparindo,vero mango,duvalin,pelon pelo rico,alegria,cocadas,palanqueta,jamoncillo,borrachitos,ate,pacoca,pe de moleque,turron,yema,polvoron,pastillas de leche|pastillas,gaz,sohan,poolaki,pismaniye,churchkhela,pastila,zefir,ptichye moloko|bird's milk,korovka,krowki,sezamki,turo rudi,szaloncukor,kozinaki,chikki,gajak,rewari,soan papdi,petha,mishti doi,nankhatai,pastila,lokum,akide sekeri,tutti frutti,brigadeiro,beijinho,quindim,dulce de batata,mazapan de toledo,calissons,berlingots,negus,coussin de lyon,forestines,nonnettes,bergamotes de nancy,mirabelle candy,anis de flavigny,salzburger nockerl,schaumkuss,russisch brot,dominostein,lebkuchen,printen,marzipankartoffeln"),
+T("Name a drink (no alcohol)",{},
+"water,milk,orange juice|juice,soda|pop|soft drink|cola|coke,tea,coffee,lemonade,hot chocolate|hot cocoa",
+"apple juice,smoothie,milkshake,iced tea,sparkling water,root beer,ginger ale,sprite|lemon-lime soda,energy drink,sports drink|gatorade,chocolate milk,coconut water,latte,cappuccino,espresso,green tea,fanta,pepsi,dr pepper,grape juice,cranberry juice,fruit punch|punch",
+"mocha,americano,macchiato,frappuccino|frappe,chai|chai latte,matcha,bubble tea|boba|boba tea,kombucha,horchata,lassi,ginger beer,cream soda,tonic water,club soda,kefir,oat milk,almond milk,soy milk,hibiscus tea|agua de jamaica,chamomile,peppermint tea,earl grey,oolong,black tea,herbal tea,cold brew,flat white,cortado,egg cream,shirley temple,squash|cordial,ribena,slushie|slush|icee,mountain dew,irn bru,tomato juice,carrot juice,pineapple juice,mango juice,prune juice",
+"yerba mate|mate,rooibos,sencha,genmaicha,hojicha,pu-erh,lapsang souchong,darjeeling,assam,masala chai,teh tarik,thai iced tea,vietnamese iced coffee|ca phe sua da,egg coffee,turkish coffee,greek frappe,cafe de olla,cafe con leche,dalgona coffee,yuanyang,milo,ovaltine,horlicks,nesquik,sikhye,misutgaru,ayran,doogh,sharbat,rose milk,jigarthanda,nimbu pani,aam panna,jaljeera,sugarcane juice,tejuino,tepache,atole,champurrado,chicha morada,inca kola,guarana,mauby,sorrel,sea moss,ting,kola champagne,malta,bissap,zobo,kunu,tamarind juice,kvass,mors,kompot,sbiten,birch sap,salep|sahlab,boza,agua fresca,licuado,barley water,sarsaparilla,dandelion and burdock,vimto,tizer,lucozade,yakult,calpis,ramune,pocari sweat,oronamin c",
+"switchel,shrub,sassafras tea,yaupon,guayusa,mamaki,kava,api morado,mote con huesillo,colada morada,cholado,lulada,champus,terere,guarapo,garapina,mabi,saft,julmust,paskmust,kissel,ryazhenka,prostokvasha,tarhun|tarragon soda,borjomi,cola de champana,pony malta,kofola,almdudler,apfelschorle|schorle,spezi,bionade,club-mate|club mate,fassbrause,sinalco,chinotto,cedrata,spuma,crodino,gazosa,oranjada,gazoz,cockta,cedevita,sbiten..,butter tea|po cha,salted lemon soda,suero,emoliente,chicha de quinoa,mazamorra,mocochinchi,tereré,aguapanela|agua de panela,raspado,pinolillo,tiste,horchata de chufa|orxata,granizado,limonana,tan,airan,shalgam|salgam,jallab,tamar hindi,karkade,sobia,qamar al-din,mint lemonade"));
+
+TOPICS.lab.push(
+T("Name a type of weather",{},
+"rain,snow,sunshine|sun|sunny,wind,storm,hail,fog,thunder,lightning,tornado,hurricane,rainbow",
+"clouds|cloud|cloudy,drizzle,sleet,blizzard,frost,mist,heatwave|heat wave,drought,flood,thunderstorm,typhoon,cyclone,monsoon,humidity,ice storm,dew,smog,gale",
+"dust storm|haboob,sandstorm,hailstorm,waterspout,dust devil,aurora|northern lights|aurora borealis,freezing rain,black ice,graupel,whiteout,squall,derecho,nor'easter,polar vortex,el nino,la nina,jet stream,cold front,warm front,heat lightning,sun shower,fogbow,halo,sun dog|sundog,rime,hoarfrost,overcast,breeze,microburst,flash flood,wind chill,firestorm,snow squall,lake effect snow",
+"virga,mammatus,noctilucent clouds,ball lightning,st elmo's fire,sprite,chinook,foehn,sirocco,mistral,bora,harmattan,khamsin,simoom,tramontane,williwaw,katabatic wind,santa ana winds|santa ana,zonda,pampero,haar,pogonip,ice fog,diamond dust,snow roller,thundersnow,gustnado,landspout,supercell,mesocyclone,wall cloud,shelf cloud,roll cloud,anvil cloud,cumulonimbus,cumulus,stratus,cirrus,nimbostratus,altostratus,altocumulus,cirrostratus,cirrocumulus,stratocumulus,lenticular clouds|lenticular,morning glory cloud,green flash,glory,crepuscular rays,light pillar,moonbow,fire rainbow|circumhorizontal arc,temperature inversion|inversion,atmospheric river,bomb cyclone,medicane,heat burst,blood rain|red rain",
+"asperitas,fluctus,pileus,velum,pannus,arcus,incus,tuba,murus,cauda,flumen,fallstreak hole|hole punch cloud|cavum,pyrocumulonimbus|flammagenitus,homogenitus,contrail,nacreous clouds|polar stratospheric clouds,catatumbo lightning,upward lightning,bead lightning,ribbon lightning,sheet lightning,dry lightning,megaflash,brickfielder,buran,purga,sukhovey,gregale,libeccio,etesian|meltemi,karaburan,bise,berg wind,southerly buster,cape doctor,loo,shamal,chubasco,papagayo,tehuantepecer,surazo,friagem,sudestada,sastrugi,penitentes,ice pellets,snow grains,frost flowers,hair ice,needle ice,ice spikes,frazil ice,verglas,silver thaw,parhelic circle,46 degree halo,subsun,heiligenschein,brocken spectre,belt of venus,alpenglow,airglow,gegenschein,zodiacal light,steve"),
+T("Name a shape",{},
+"circle,square,triangle,rectangle,star,heart,oval",
+"diamond,hexagon,pentagon,octagon,cube,sphere,cylinder,cone,pyramid,crescent,rhombus,trapezoid|trapezium,parallelogram,semicircle,arrow,cross,spiral",
+"heptagon,nonagon,decagon,dodecagon,ellipse,prism,cuboid,tetrahedron,octahedron,dodecahedron,icosahedron,torus|donut,hemisphere,kite,polygon,quadrilateral,scalene triangle|scalene,isosceles triangle|isosceles,equilateral triangle|equilateral,right triangle,hexagonal prism,triangular prism,helix,parabola,sector,arc,annulus|ring,pentagram,hexagram,chevron,teardrop,vesica piscis",
+"hendecagon|undecagon,tridecagon,tetradecagon,pentadecagon,icosagon,chiliagon,myriagon,apeirogon,deltoid,rhomboid,frustum,ellipsoid,paraboloid,hyperboloid,spheroid,oblate spheroid,prolate spheroid,antiprism,rhombicuboctahedron,cuboctahedron,icosidodecahedron,truncated icosahedron,stellated octahedron,great dodecahedron,small stellated dodecahedron,mobius strip,klein bottle,tesseract|hypercube,simplex,catenary,cycloid,cardioid,lemniscate,astroid,limacon,rose curve,superellipse,squircle,reuleaux triangle,arbelos,salinon,lune,gnomon,trefoil,quatrefoil,cinquefoil,octagram,heptagram,enneagram,decagram,triskelion,koch snowflake,sierpinski triangle,menger sponge,mandelbrot set,dragon curve,hilbert curve",
+"snub cube,snub dodecahedron,rhombicosidodecahedron,truncated cuboctahedron,truncated icosidodecahedron,truncated tetrahedron,truncated octahedron,truncated cube,truncated dodecahedron,rhombic dodecahedron,rhombic triacontahedron,pentakis dodecahedron,deltoidal icositetrahedron,pentagonal icositetrahedron,disdyakis triacontahedron,triakis tetrahedron,great icosahedron,great stellated dodecahedron,szilassi polyhedron,csaszar polyhedron,johnson solid,pentagonal rotunda,square cupola,triangular cupola,24-cell,120-cell,600-cell,5-cell,16-cell,duoprism,clifford torus,borromean rings,trefoil knot,figure-eight knot,oloid,sphericon,gomboc,steinmetz solid|bicylinder,pseudosphere,dini's surface,enneper surface,catenoid,helicoid,costa's surface,gyroid,boy's surface,roman surface,cross-cap,dupin cyclide,nephroid,deltahedron,zonohedron,trapezohedron,scalenohedron,hosohedron,dihedron"));
+
+TOPICS.arts.push(
+T("Name a superhero or comic book character",{},
+"superman,batman,spider-man|spiderman,wonder woman,iron man,captain america,hulk,thor",
+"black panther,black widow,wolverine,aquaman,the flash|flash,green lantern,catwoman,robin,deadpool,captain marvel,ant-man,doctor strange,hawkeye,groot,rocket raccoon|rocket,storm,cyclops,joker,venom,thanos,loki,harley quinn,supergirl,batgirl,scarlet witch,vision,falcon,star-lord,gamora,cyborg,shazam,garfield,snoopy,charlie brown,tintin,asterix",
+"nightwing,green arrow,martian manhunter,hawkgirl,black canary,raven,starfire,beast boy,jean grey|phoenix,rogue,gambit,magneto,professor x|charles xavier,mystique,beast,iceman,nightcrawler,colossus,jubilee,kitty pryde|shadowcat,cable,daredevil,punisher,luke cage,jessica jones,iron fist,moon knight,she-hulk,ms marvel|kamala khan,silver surfer,ghost rider,blade,war machine,winter soldier|bucky,nick fury,mr fantastic,invisible woman,human torch,the thing,doctor doom,galactus,green goblin,doctor octopus|doc ock,lex luthor,darkseid,bane,riddler,penguin,two-face,poison ivy,scarecrow,mr freeze,deathstroke,sinestro,zatanna,constantine,swamp thing,blue beetle,static,spawn,hellboy,judge dredd,obelix,calvin,hobbes,dennis the menace",
+"squirrel girl,howard the duck,adam warlock,nova,sentry,namor,black bolt,medusa,lockjaw,mantis,nebula,yondu,drax,ronan,kang,ultron,mephisto,dormammu,kingpin,bullseye,elektra,kraven,mysterio,vulture,sandman,rhino,lizard,electro,carnage,morbius,black cat,silk,spider-gwen|ghost-spider,miles morales,spider-woman,x-23,domino,psylocke,emma frost,banshee,havok,polaris,bishop,forge,sunfire,northstar,dazzler,archangel,apocalypse,mister sinister,juggernaut,sabretooth,plastic man,the atom,firestorm,hawkman,red tornado,vixen,black lightning,katana,huntress,the question,rorschach,doctor manhattan,ozymandias,silk spectre,nite owl,v,the spectre,etrigan,jonah hex,captain cold,gorilla grodd,reverse-flash,brainiac,doomsday,general zod,bizarro,black adam,cheetah,ra's al ghul,killer croc,mad hatter,clayface,hush,invincible,omni-man,homelander,usagi yojimbo,scott pilgrim,the tick",
+"arm-fall-off-boy,matter-eater lad,bouncing boy,ultra boy,ambush bug,doctor fate,mister miracle,big barda,orion,kamandi,the creeper,deadman,the ray,kid eternity,hourman,starman,wildcat,mister terrific,obsidian,jade,doctor mid-nite,johnny thunder,the shade,black condor,uncle sam,the human bomb,phantom lady,doll man,the red bee,the whizzer,the black terror,fighting yank,the shield,the comet,captain marvel jr,mary marvel,bulletman,ibis the invincible,spy smasher,doctor occult,slam bradley,zatara,sargon the sorcerer,airboy,black hood,nelvana,captain canuck,nexus,grendel,flaming carrot,concrete,the maxx,madman,savage dragon,shadowhawk,witchblade,cerebus,groo,fone bone,abe sapien,liz sherman,hit-girl,atom eve,allen the alien,battle beast,doctor spectrum,hyperion,nighthawk,whizzer,squadron supreme,machine man,u.s. agent,stingray,the hood,songbird,moonstone,speedball,darkhawk,sleepwalker,rom,micronauts,nth man"),
+T("Name a famous composer",{last:true},
+"mozart,beethoven,bach,chopin,tchaikovsky,vivaldi",
+"handel,haydn,schubert,brahms,wagner,verdi,debussy,strauss|johann strauss,liszt,puccini,john williams,hans zimmer|zimmer,gershwin,rachmaninoff|rachmaninov",
+"mendelssohn,schumann,dvorak,mahler,ravel,stravinsky,prokofiev,shostakovich,grieg,elgar,holst,sibelius,satie,saint-saens,berlioz,rossini,bizet,mussorgsky,rimsky-korsakov,copland,bernstein,philip glass|glass,morricone|ennio morricone,hisaishi|joe hisaishi,howard shore|shore,elfman|danny elfman,purcell,monteverdi,paganini,offenbach,sullivan,sousa,joplin|scott joplin,einaudi,vaughan williams",
+"telemann,scarlatti,corelli,rameau,lully,couperin,gluck,boccherini,clementi,weber,meyerbeer,bellini,donizetti,franck,faure,chabrier,massenet,delibes,gounod,borodin,glinka,smetana,janacek,bartok,kodaly,enescu,nielsen,scriabin,glazunov,respighi,mascagni,leoncavallo,busoni,hindemith,schoenberg,berg,webern,weill,orff,britten,walton,tippett,messiaen,poulenc,milhaud,honegger,ives,barber,cage,reich,riley,john adams|adams,part|arvo part,gorecki,ligeti,penderecki,stockhausen,boulez,xenakis,villa-lobos,ginastera,piazzolla,takemitsu,tan dun,sakamoto,vangelis,goldsmith|jerry goldsmith,herrmann|bernard herrmann,max steiner|steiner,korngold,nino rota|rota,john barry,giacchino,desplat,thomas newman,james horner|horner,djawadi,koji kondo|kondo,uematsu",
+"hildegard of bingen|hildegard,perotin,leonin,machaut,dufay,ockeghem,josquin,palestrina,tallis,byrd,gesualdo,dowland,frescobaldi,schutz,buxtehude,pachelbel,biber,marais,zelenka,tartini,pergolesi,stamitz,salieri,dittersdorf,hummel,spohr,czerny,alkan,gottschalk,berwald,gade,stenhammar,rautavaara,saariaho,sorabji,ysaye,chausson,d'indy,dukas,roussel,koechlin,lili boulanger|boulanger,tailleferre,chaminade,farrenc,clara schumann,fanny mendelssohn|hensel,amy beach,florence price,william grant still,coleridge-taylor,ethel smyth,rebecca clarke,grainger,finzi,howells,bax,bliss,maxwell davies,birtwistle,ades,nono,berio,dallapiccola,scelsi,kurtag,schnittke,gubaidulina,ustvolskaya,silvestrov,kancheli,myaskovsky,kabalevsky,khachaturian,weinberg,feldman,nancarrow,partch,varese,crumb,elliott carter,babbitt,corigliano,higdon,julia wolfe,caroline shaw,golijov,unsuk chin,isang yun,hosokawa,ifukube,mayuzumi"));
+
 TOPICS.mixed = null; // built at play time from every other sea
 
 /* =====================================================================
-   SEAS (visual themes). water = colour at the top of each of the six zones.
+   SEAS (visual themes). water = colour at the top of each of six zones.
    ===================================================================== */
 const WORLDS = [
- {id:"wild", name:"Wild Kingdom", sea:"Coral Reef", accent:"#6ee07a", blurb:"Mammals, birds, dog breeds, dinosaurs",
+ {id:"wild", name:"Wild Kingdom", sea:"Coral Reef", accent:"#6ee07a", blurb:"Mammals, sharks, dog breeds, dinosaurs",
   sky:["#a9dcf5","#e8f7fd"], water:["#4fd0d8","#2aa6c4","#17709a","#0e4568","#0a2a46","#061a2e"],
   rock:["#c98f6a","#a8705a","#7a4f43"], glow:"#7affc4", life:["#ffb13d","#ff6b9a","#ffe14f","#6ee07a"], plant:"#3aa060",
   zones:["Coral Shallows","Kelp Forest","Twilight Zone","Midnight Zone","Abyssal Plain","Hadal Trench"]},
- {id:"atlas", name:"World Atlas", sea:"Open Ocean", accent:"#ffb347", blurb:"Countries, capitals, rivers, islands",
+ {id:"atlas", name:"World Atlas", sea:"Open Ocean", accent:"#ffb347", blurb:"Countries, capitals, landmarks, US cities",
   sky:["#f6c38a","#fde8c8"], water:["#5cc8e8","#2f97c8","#1a64a0","#11406f","#0b2649","#06152b"],
   rock:["#b9a088","#8c7766","#5e4f45"], glow:"#ffe066", life:["#ffd447","#ff8a3d","#e6eef5","#5fe0f0"], plant:"#4f9a5a",
   zones:["Sunlit Swells","Blue Water","Twilight Zone","Midnight Zone","The Abyss","Ocean Trench"]},
- {id:"kitchen", name:"Kitchen Cosmos", sea:"Soda Sea", accent:"#ff8fc4", blurb:"Fruits, cheeses, pasta, world dishes",
+ {id:"kitchen", name:"Kitchen Cosmos", sea:"Soda Sea", accent:"#ff8fc4", blurb:"Fruits, cheeses, candy, drinks, world dishes",
   sky:["#ffb3d4","#ffe6f1"], water:["#ff9ec7","#e070b0","#a84d9a","#6e3480","#40205a","#22103a"],
   rock:["#e9c27d","#c99a5a","#8a5a33"], glow:"#9ef0ff", life:["#5fd3ff","#ffe14f","#ffffff","#7cf08a"], plant:"#7cf08a",
   zones:["Fizzy Top","Berry Syrup","Grape Depths","Jelly Dark","Licorice Abyss","Caramel Trench"]},
- {id:"lab", name:"Science Lab", sea:"Polar Sea", accent:"#7fd8ff", blurb:"Elements, moons, bones, scientists",
+ {id:"lab", name:"Science Lab", sea:"Polar Sea", accent:"#7fd8ff", blurb:"Elements, moons, weather, shapes, scientists",
   sky:["#b9cde6","#eef5fc"], water:["#a6e1f2","#6cb8dc","#3a7fb0","#1f4f80","#122e55","#0a1a36"],
   rock:["#eaf3fb","#b8cde0","#7e98b2"], glow:"#6ff0ff", life:["#e6eef5","#ffb13d","#9fe8ff","#ff8fa8"], plant:"#9fe8ff",
   zones:["Ice Floes","Cold Shelf","Twilight Zone","Midnight Zone","Cryo Abyss","Plasma Trench"]},
- {id:"arts", name:"Arts & Play", sea:"Volcanic Sea", accent:"#ff7a45", blurb:"Instruments, sports, gods, painters",
+ {id:"arts", name:"Arts & Play", sea:"Volcanic Sea", accent:"#ff7a45", blurb:"Instruments, sports, heroes, composers",
   sky:["#f19a7a","#ffd9b8"], water:["#5ab8d0","#2f80a8","#1d4d78","#1d2a4d","#2a1630","#3a0e14"],
   rock:["#5a4f58","#4a4048","#2a2228"], glow:"#ff8a3d", life:["#ffd447","#ff6b9a","#5fe0f0","#ffffff"], plant:"#6a8a3a",
   zones:["Warm Shallows","Ash Drift","Twilight Zone","Obsidian Deep","Ember Vents","Lava Trench"]},
- {id:"mixed", name:"Random Dive", sea:"Glow Lagoon", accent:"#ff6b9a", blurb:"10 random topics from every sea",
+ {id:"mixed", name:"Random Sea", sea:"Glow Lagoon", accent:"#ff6b9a", blurb:"Topics from every sea",
   sky:["#a9c4f5","#e6ecff"], water:["#7fd0f0","#4a90d8","#3a5ab0","#2a2c78","#1a164a","#0e0a2a"],
   rock:["#6e52b8","#5a3fa0","#3a2870"], glow:"#ff6ec7", life:["#ffe95c","#ff6ec7","#7affc4","#ffffff"], plant:"#7affc4",
   zones:["Prism Shallows","Opal Blue","Twilight Zone","Glow Zone","Starlight Abyss","Void Trench"]},
 ];
+
+const MODES = {
+  classic:  {name:"Classic",     desc:"10 topics, 30 seconds each. Dive as deep as you can."},
+  daily:    {name:"Daily Dive",  desc:"The same 10 topics for everyone today. One scored try, then share your result."},
+  survival: {name:"Survival",    desc:"Endless topics, 25 seconds each. You have 3 air tanks; a miss costs one."},
+  duel:     {name:"Duel",        desc:"Two players, one device. Take turns over 10 topics. Deepest diver wins."},
+};
 
 /* =====================================================================
    CONSTANTS
@@ -579,6 +678,7 @@ const WORLDS = [
 const DEPTH = [0,10,25,45,70,100];
 const TIER_NAME = ["MISS","SPLASH","SHALLOWS","TWILIGHT","MIDNIGHT","ABYSS"];
 const TIER_COL  = ["#ff6060","#e8d39a","#59d8c6","#4aa8ff","#a98bff","#ff6b9a"];
+const TIER_EMOJI = ["⬛","🟨","🟩","🟦","🟪","🟥"];
 const FLAVOR = [
   "Not in the logbook. Your diver bobbed back up.",
   "Everyone says that one. Just a splash at the surface.",
@@ -587,10 +687,11 @@ const FLAVOR = [
   "Hardly anyone knows that one. Into the midnight dark!",
   "Legendary find. All the way to the abyss!"];
 const LAYER_START = [0,60,180,350,550,780];
-const TOPICS_PER_RUN = 10, TIME_LIMIT = 30;
-const W = 128, H = 192, WW = 128, SURF = 40, ZERO = SURF + 12, WH = ZERO + 1120;
-const BOAT_X = 60, ROPE_X = BOAT_X + 9;
-const RANKS = [[0,"Paddler"],[100,"Snorkeler"],[220,"Reef Diver"],[380,"Twilight Diver"],[560,"Midnight Diver"],[760,"Abyss Explorer"],[900,"Trench Legend"]];
+const TOPICS_PER_RUN = 10;
+const W = 128, H = 192, WW = 128, SURF = 40, ZERO = SURF + 12;
+const BOAT_X = 60;
+const RANKS = [[0,"Paddler"],[60,"Reef Diver"],[180,"Twilight Diver"],[350,"Midnight Diver"],[550,"Abyss Explorer"],[780,"Trench Diver"],[950,"Trench Legend"]];
+const PLAYERS = [{name:"Player 1", col:"#ff7a3d"},{name:"Player 2", col:"#5fe07a"}];
 
 /* =====================================================================
    ANSWER MATCHING
@@ -682,8 +783,35 @@ function vnoise(x,y,s){
 const BAYER=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
 function zoneOf(m){ let L=0; for (let i=0;i<LAYER_START.length;i++) if (m>=LAYER_START[i]) L=i; return L; }
 function px(ctx,x,y,c,w=1,h=1){ ctx.fillStyle=c; ctx.fillRect(Math.round(x),Math.round(y),w,h); }
+function drawSprite(g, rows, cols, x, y, flip){
+  const w = rows[0].length;
+  for (let r=0;r<rows.length;r++) for (let c=0;c<rows[r].length;c++){
+    const ch = rows[r][c]; if (ch==="." || !cols[ch]) continue;
+    g.fillStyle = cols[ch]; g.fillRect(Math.round(x) + (flip ? w-1-c : c), Math.round(y)+r, 1, 1);
+  }
+}
 
-function buildWorld(w, seed){
+const SHIP = [
+  "..........M...........",
+  "..........M...........",
+  ".........MSS..........",
+  "........M.SSS.........",
+  ".......M..SSSS........",
+  "......M...............",
+  "DDDDDDDDDDDDDDDDDDDD..",
+  ".DWDDDWDDDWDDDWDDDDDD.",
+  "..DDDDDDDDDDDDDDDDDDD.",
+  "...DDDDDDDDDDDDDDDDD.."];
+const CHEST = [
+  ".GGGGGGGG.",
+  "GBBBBBBBBG",
+  "GGGGYYGGGG",
+  "GBBBYYBBBG",
+  "GBBBBBBBBG",
+  "GGGGGGGGGG"];
+
+function buildWorld(w, seed, depth){
+  const WH = ZERO + depth + 20;
   const cv = document.createElement("canvas"); cv.width=WW; cv.height=WH;
   const ctx = cv.getContext("2d");
   const img = ctx.createImageData(WW,WH), d = img.data;
@@ -699,23 +827,23 @@ function buildWorld(w, seed){
   }
   for (let y=0;y<WH;y++){
     const m=y-ZERO, L=zoneOf(Math.max(0,m));
-    const s=LAYER_START[L], e=LAYER_START[L+1]||1120, tt=Math.max(0,(m-s)/(e-s));
-    const c0 = y<ZERO ? wat[0] : wat[L], c1 = L<5 ? wat[L+1] : bottom;
+    const s=LAYER_START[L], e=L<5 ? LAYER_START[L+1] : Math.max(1120, depth), tt=Math.max(0,(m-s)/(e-s));
+    const c0 = wat[L], c1 = L<5 ? wat[L+1] : bottom;
     for (let x=0;x<WW;x++){
       const p=(y*WW+x)*4; let c;
       if (y < SURF){
         let band = Math.floor((y/SURF)*4 + BAYER[y&3][x&3]/16 - 0.5); band=Math.max(0,Math.min(3,band));
         c = mix(sky[0], sky[1], band/3);
       } else {
-        let band = Math.floor(Math.max(0,tt)*4 + BAYER[y&3][x&3]/16 - 0.5); band=Math.max(0,Math.min(3,band));
+        let band = Math.floor(Math.min(1,tt)*4 + BAYER[y&3][x&3]/16 - 0.5); band=Math.max(0,Math.min(3,band));
         c = y<ZERO ? wat[0] : mix(c0, c1, band/4);
         if (m < 220){ const r=((x*2 + y) % 46 + 46) % 46; if (r<5) c = mix(c,[255,255,255], 0.13*(1-Math.max(0,m)/220)); }
-        if (hash(x,y,seed+3)>0.997 && m>0) c = mix(c,[255,255,255],0.35); // plankton specks
+        if (hash(x,y,seed+3)>0.997 && m>0) c = mix(c,[255,255,255],0.35);
         const wl=wallL[y], wr=wallR[y];
         if (x < wl || x >= WW-wr){
           const n = vnoise(x*0.3,y*0.3,seed+7)*0.7 + hash(x>>1,y>>1,seed)*0.3;
           c = rock[n<0.4?0:n<0.68?1:2];
-          c = mix(c, wat[Math.min(5,L)], 0.25 + Math.min(0.6, Math.max(0,m)/1400));
+          c = mix(c, wat[L], 0.25 + Math.min(0.6, Math.max(0,m)/1400));
           if (x===wl-1 || x===WW-wr) c = mix(c,[0,0,0],0.3);
           if (L>=3 && hash(x,y,seed+11)>0.985) c = glow;
         }
@@ -725,76 +853,89 @@ function buildWorld(w, seed){
   }
   ctx.putImageData(img,0,0);
   let rs = seed*7+1; const rnd = ()=>{ rs = (Math.imul(rs,1103515245)+12345)>>>0; return rs/4294967296; };
-  // plants and coral on the canyon walls in the bright zones
   const plantDark = rgb(mix(hexRgb(w.plant),[0,0,0],0.3));
-  for (let k=0;k<34;k++){
-    const y = ZERO + 30 + (rnd()*300)|0, left = rnd()<0.5;
+  for (let k=0;k<40;k++){
+    const y = ZERO + 30 + (rnd()*320)|0, left = rnd()<0.5;
     const x = left ? wallL[y] : WW-wallR[y]-1;
     if (rnd()<0.55){
-      const len = 5+(rnd()*12)|0;
+      const len = 5+(rnd()*14)|0;
       for (let i=0;i<len;i++) px(ctx, x + (left?1:-1)*Math.round(Math.sin(i*0.6+k)*1+1), y-i, i%3?w.plant:plantDark);
     } else {
       const c = w.life[(rnd()*w.life.length)|0];
-      for (let i=0;i<5;i++) px(ctx, x+(left?1:-1)*((rnd()*3)|0), y-((rnd()*4)|0), c);
+      for (let i=0;i<6;i++) px(ctx, x+(left?1:-1)*((rnd()*3)|0), y-((rnd()*4)|0), c);
     }
   }
-  // glowing specks in the deep
-  for (let k=0;k<60;k++){ const y = ZERO + 360 + (rnd()*740)|0, x = 10+(rnd()*108)|0; px(ctx,x,y,w.glow); }
-  // seabed at the very bottom
-  for (let x=0;x<WW;x++){ const h = 6 + Math.round(vnoise(x*0.1,4,seed)*6); px(ctx,x,WH-h,rgb(mix(hexRgb(w.rock[2]),[0,0,0],0.5)),1,h); }
+  for (let k=0;k<Math.round(depth/18);k++){ const y = ZERO + 360 + (rnd()*(depth-360))|0, x = 10+(rnd()*108)|0; px(ctx,x,y,w.glow); }
+  // sunken ship resting against the left wall in the midnight zone
+  const sy = ZERO + 420, sx = Math.max(2, wallL[sy]-3);
+  const shipC = rgb(mix(hexRgb(w.rock[2]),[0,0,0],0.35));
+  drawSprite(ctx, SHIP, {D:shipC, W:w.glow, M:"#5a4a3a", S:"rgba(220,220,200,.35)"}, sx, sy-10, false);
+  // seabed and treasure
+  const bedC = rgb(mix(hexRgb(w.rock[2]),[0,0,0],0.5));
+  for (let x=0;x<WW;x++){ const h = 6 + Math.round(vnoise(x*0.1,4,seed)*6); px(ctx,x,WH-h,bedC,1,h); }
+  drawSprite(ctx, CHEST, {G:"#ffd447", B:"#7a4a24", Y:"#fff3b0"}, 82, WH-16, false);
+  for (let i=0;i<5;i++) px(ctx, 80+((rnd()*14)|0), WH-10-((rnd()*3)|0), "#ffd447");
   return cv;
 }
 
-function spawnCreatures(w){
-  const out=[];
-  for (let i=0;i<46;i++){
-    const m = 8 + Math.random()*1060, L = zoneOf(m);
-    const jelly = L>=2 && L<=4 && Math.random()<0.35;
-    const c = L<=1 ? w.life[(Math.random()*w.life.length)|0] : jelly ? "#d7b8ff" : L<=3 ? "#9fb8d0" : w.glow;
-    out.push({jelly, deep:L>=4 && !jelly, x:Math.random()*W, y:ZERO+m, vx:(Math.random()<.5?-1:1)*(jelly?1.5:5+Math.random()*10), c, ph:Math.random()*6});
+/* ---------- sea creatures ---------- */
+const SPR = {
+  turtle:{rows:["..SSS...",".SPSPS.H","SSSSSSHH",".F...F.."], cols:{S:"#4f9a5a",P:"#2f6a3a",H:"#9fd27a",F:"#7fbf6a"}},
+  shark:{rows:["......D.......",".....DD.......","D..DDDDDDDDD..","DDDDDDDDDDDEDD","D..LLLLLLLLLL.",".....D..D....."], cols:{D:"#5f7488",L:"#c8d4de",E:"#0b1a2a"}},
+  whale:{rows:["........DDDDDDDDD.......","....DDDDDDDDDDDDDDDD....","D.DDDDDDDDDDDDDDDDDDDD..","DDDDDDDDDDDDDDDDDDDDEDDD","D.DDLLLLLLLLLLLLLLLLLDD.","....LLLLLLLLLLLLLLLL....","........DD.............."], cols:{D:"#3a5a7a",L:"#9fb8cc",E:"#0b1a2a"}},
+  angler:{rows:["......G.",".....D..",".DDDDDD.","DDDDDEDT","DDDDDDDT",".DDDDDD."], cols:{D:"#2a2440",E:"#ff6060",T:"#ffffff",G:"#ffe066"}},
+};
+function spawnCreatures(w, depth){
+  const out=[], n = Math.round(46*depth/1100);
+  for (let i=0;i<n;i++){
+    const m = 8 + Math.random()*(depth-30), L = zoneOf(m), r = Math.random();
+    let type = "fish";
+    if (L<=1 && r<0.15) type="turtle";
+    else if (L>=2 && L<=4 && r<0.3) type="jelly";
+    else if (L>=2 && L<=4 && r<0.42) type="shark";
+    else if (L===2 && r<0.5) type="whale";
+    else if (L>=4 && r<0.5) type="angler";
+    const c = L<=1 ? w.life[(Math.random()*w.life.length)|0] : type==="jelly" ? "#d7b8ff" : L<=3 ? "#9fb8d0" : w.glow;
+    const speed = {fish:5+Math.random()*10, turtle:3, jelly:1.5, shark:9, whale:2.5, angler:3}[type];
+    out.push({type, deep:L>=4 && type==="fish", x:Math.random()*W, y:ZERO+m, vx:(Math.random()<.5?-1:1)*speed, c, ph:Math.random()*6, glow:w.glow});
   }
   return out;
 }
 function drawCreature(g, k, cy, t){
-  const x = Math.round(k.x), y = Math.round(k.y - cy + (k.jelly ? Math.sin(t*1.5+k.ph)*2 : 0));
-  if (y < -6 || y > H+6) return;
-  if (k.jelly){
+  const bob = k.type==="jelly" ? Math.sin(t*1.5+k.ph)*2 : k.type==="whale" ? Math.sin(t*0.6+k.ph)*1.5 : 0;
+  const x = Math.round(k.x), y = Math.round(k.y - cy + bob);
+  if (y < -10 || y > H+10) return;
+  const flip = k.vx < 0;
+  if (k.type==="jelly"){
     px(g,x-1,y,k.c,4,1); px(g,x-2,y+1,k.c,6,2);
     const f = Math.floor(t*4+k.ph)%2;
     for (let i=0;i<3;i++) px(g,x-1+i*2+(i===1?0:f), y+3, k.c,1,2+((i+f)%2));
     return;
   }
-  const dir = k.vx>0 ? 1 : -1;
-  const body = k.deep ? "#1c2238" : k.c;
+  if (SPR[k.type]){
+    const s = SPR[k.type], cols = k.type==="angler" ? {...s.cols, G:k.glow} : s.cols;
+    drawSprite(g, s.rows, cols, x - (s.rows[0].length>>1), y - (s.rows.length>>1), flip);
+    return;
+  }
+  const dir = k.vx>0 ? 1 : -1, body = k.deep ? "#1c2238" : k.c;
   px(g,x-2,y,body,5,2); px(g,x-1,y-1,body,3,1);
   px(g, dir>0 ? x-4 : x+3, y-1, body, 2, 1); px(g, dir>0 ? x-4 : x+3, y+1, body, 2, 1); px(g, dir>0 ? x-3 : x+3, y, body);
   px(g, dir>0 ? x+1 : x-1, y, "#0b1a2a");
   if (k.deep){ px(g, x+dir*4, y-2, k.c); px(g, x+dir*3, y-2, "#3a4060"); }
 }
 
-/* ---------- sprites ---------- */
-const DIVER = [
-  "..HHH..",
-  ".HGGGH.",
-  ".HGWGH.",
-  "..HHH..",
-  ".OOOOO.",
-  "OOOOOOO",
-  "O.OOO.O",
-  "..OOO..",
-  "..O.O..",
-  "..O.O..",
-  ".FF.FF."];
-const DCOL = {H:"#e0a030",G:"#7fdcff",W:"#ffffff",O:"#ff7a3d",F:"#ffd447"};
-function drawDiver(g, x, y, kick){
+/* ---------- diver & boat ---------- */
+const DIVER = ["..HHH..",".HGGGH.",".HGWGH.","..HHH..",".OOOOO.","OOOOOOO","O.OOO.O","..OOO..","..O.O..","..O.O..",".FF.FF."];
+function drawDiver(g, x, y, kick, suit){
+  const cols = {H:"#e0a030",G:"#7fdcff",W:"#ffffff",O:suit,F:"#ffd447"};
   const ox = Math.round(x)-3, oy = Math.round(y)-11;
   for (let r=0;r<DIVER.length;r++) for (let c=0;c<7;c++){
-    let ch = DIVER[r][c]; if (ch===".") continue;
-    if (r===10 && kick) { g.fillStyle=DCOL.F; g.fillRect(ox+c+(c<3?-1:1), oy+r, 1, 1); continue; }
-    g.fillStyle = DCOL[ch]; g.fillRect(ox+c, oy+r, 1, 1);
+    const ch = DIVER[r][c]; if (ch===".") continue;
+    g.fillStyle = cols[ch];
+    g.fillRect(ox + c + (r===10 && kick ? (c<3?-1:1) : 0), oy + r, 1, 1);
   }
 }
-function drawBoat(g, bx, by, t){
+function drawBoat(g, bx, by, t, twin){
   px(g,bx-10,by-3,"#f4f4f4",21,1);
   px(g,bx-10,by-2,"#e85a4f",21,1);
   px(g,bx-9,by-1,"#e85a4f",19,1);
@@ -807,14 +948,14 @@ function drawBoat(g, bx, by, t){
   const f = Math.floor(t*5)%2;
   px(g,bx+4,by-16,"#ff3d5a",4,1); px(g,bx+4,by-15,"#ff3d5a",5,1); px(g,bx+4,by-14,"#ff3d5a",3+f,1);
   px(g,bx+3,by-9,"#cfd6e0",7,1); px(g,bx+9,by-9,"#cfd6e0",1,2);
+  if (twin){ px(g,bx-10,by-11,"#cfd6e0",1,8); px(g,bx-10,by-11,"#cfd6e0",3,1); }
 }
 function waveAt(x,t){ return Math.round(Math.sin(x*0.22+t*2.2)*1.2 + Math.sin(x*0.07-t*1.3)*0.8); }
 function drawWaves(g, w, surfY, t, width){
   const skyC = w.sky[1], top = w.water[0];
   for (let x=0;x<width;x++){
     const wv = waveAt(x,t), yy = surfY + wv;
-    if (wv < 0){ px(g,x,yy,top,1,-wv); }
-    else if (wv > 0){ px(g,x,surfY,skyC,1,wv); }
+    if (wv < 0) px(g,x,yy,top,1,-wv); else if (wv > 0) px(g,x,surfY,skyC,1,wv);
     px(g,x,yy, wv<=-1 ? "#ffffff" : "rgba(255,255,255,.55)");
   }
 }
@@ -847,15 +988,24 @@ const sfx = {
 const $ = id=>document.getElementById(id);
 const view = $("view"), g = view.getContext("2d");
 const light = document.createElement("canvas"); light.width=W; light.height=H; const lg = light.getContext("2d");
-let S = null, worldCanvas = null, creatures = [];
-const diver = {x:ROPE_X, y:ZERO, tx:ROPE_X, ty:ZERO, moving:false, t:0, tier:0};
+let S = null, worldCanvas = null, creatures = [], divers = [];
 const cam = {y:0};
 let particles = [], shake = 0, flash = 0, overview = false;
+let MODE = "classic";
+try { const m = localStorage.getItem("obscura-mode"); if (MODES[m]) MODE = m; } catch(e){}
 let best = {};
 try { best = JSON.parse(localStorage.getItem("obscura-best")||"{}") || {}; } catch(e){ best = {}; }
 function saveBest(){ try { localStorage.setItem("obscura-best", JSON.stringify(best)); } catch(e){} }
-function shuffle(a){ for (let i=a.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
+let dailyLog = {};
+try { dailyLog = JSON.parse(localStorage.getItem("obscura-daily")||"{}") || {}; } catch(e){ dailyLog = {}; }
+function saveDaily(){ try { localStorage.setItem("obscura-daily", JSON.stringify(dailyLog)); } catch(e){} }
+function shuffle(a, rnd=Math.random){ for (let i=a.length-1;i>0;i--){ const j=(rnd()*(i+1))|0; [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function zoneName(m){ return S.world.zones[zoneOf(Math.max(0,m))]; }
+function todayKey(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function seeded(str){ let h=1779033703^str.length; for (let i=0;i<str.length;i++){ h=Math.imul(h^str.charCodeAt(i),3432918353); h=h<<13|h>>>19; } let a=h>>>0; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function allTopics(){ const all=[]; Object.keys(TOPICS).forEach(k=>{ if (TOPICS[k]) TOPICS[k].forEach(t=>all.push(t)); }); return all; }
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("show"),1800); }
+function bestKey(mode, id){ return mode==="classic" ? id : mode+":"+id; }
 
 /* =====================================================================
    MENU
@@ -864,38 +1014,57 @@ function renderLegend(){
   const el = $("legend"); el.innerHTML="";
   for (let t=1;t<=5;t++){ const c=document.createElement("span"); c.className="chip"; c.style.background=TIER_COL[t]; c.textContent=`${TIER_NAME[t]} +${DEPTH[t]}m`; el.appendChild(c); }
 }
+function renderModes(){
+  const el = $("modes"); el.innerHTML="";
+  Object.entries(MODES).forEach(([id,m])=>{
+    const b = document.createElement("button"); b.type="button"; b.className="mode"; b.setAttribute("aria-pressed", String(id===MODE));
+    b.innerHTML = `<b>${m.name}</b><span>${m.desc}</span>`;
+    b.addEventListener("click", ()=>{ MODE=id; try{localStorage.setItem("obscura-mode",id);}catch(e){} renderModes(); renderWorlds(); });
+    el.appendChild(b);
+  });
+}
 const previews = {};
 function renderWorlds(){
+  const daily = MODE==="daily";
+  $("worlds").hidden = daily; $("seaTitle").hidden = daily;
+  const note = $("modeNote");
+  if (daily){
+    const rec = dailyLog[todayKey()];
+    note.textContent = rec ? `You dove ${rec.total}m today. You can dive again for practice; only the first try counts.` : `Today's dive: ${todayKey()}. 10 topics from every sea.`;
+    $("randomBtn").innerHTML = rec ? `Practice today's dive<small>your score today: ${rec.total}m</small>` : `Start today's dive<small>one scored try per day</small>`;
+  } else {
+    note.textContent = MODES[MODE].desc;
+    const bm = best[bestKey(MODE,"mixed")];
+    $("randomBtn").innerHTML = `Random sea<small>topics from every sea${bm!=null ? " · best "+bm+"m" : ""}</small>`;
+  }
   const el = $("worlds"); el.innerHTML = "";
+  if (daily) return;
   WORLDS.filter(w=>w.id!=="mixed").forEach(w=>{
     const b = document.createElement("button");
     b.className="world"; b.type="button"; b.style.setProperty("--wc", w.accent);
     const cv = document.createElement("canvas"); cv.width=26; cv.height=56;
-    const wc = previews[w.id] || (previews[w.id] = buildWorld(w, 7));
+    const wc = previews[w.id] || (previews[w.id] = buildWorld(w, 7, 1100));
     const pc = cv.getContext("2d");
     pc.drawImage(wc, 51, 10, 26, 40, 0, 0, 26, 12);
-    pc.drawImage(wc, 51, 50, 26, WH-50, 0, 12, 26, 44);
-    drawBoatMini(pc, 13, 11);
+    pc.drawImage(wc, 51, 50, 26, wc.height-50, 0, 12, 26, 44);
+    px(pc,9,10,"#f4f4f4",9,1); px(pc,10,11,"#e85a4f",7,1); px(pc,13,7,"#6b4a2b",1,3); px(pc,14,7,"#ff3d5a",2,1);
     const info = document.createElement("div");
-    const bd = best[w.id];
-    info.innerHTML = `<h3>${w.name}</h3><p class="biome">${w.sea}</p><p class="topics">${w.blurb}</p><span class="best">${bd!=null ? "BEST "+bd+"m" : "NOT YET DIVED"}</span>`;
+    const bd = best[bestKey(MODE,w.id)];
+    info.innerHTML = `<h3>${w.name}</h3><p class="biome">${w.sea} · ${TOPICS[w.id].length} topics</p><p class="topics">${w.blurb}</p><span class="best">${MODE==="duel" ? "2 PLAYERS" : bd!=null ? "BEST "+bd+"m" : "NOT YET DIVED"}</span>`;
     b.append(cv, info);
-    b.addEventListener("click", ()=>startRun(w.id));
+    b.addEventListener("click", ()=>startRun(w.id, MODE));
     el.appendChild(b);
   });
-  const bm = best.mixed;
-  $("randomBtn").innerHTML = `Random dive<small>10 topics from every sea${bm!=null ? " · best "+bm+"m" : ""}</small>`;
 }
-function drawBoatMini(c, x, y){ px(c,x-4,y-1,"#f4f4f4",9,1); px(c,x-3,y,"#e85a4f",7,1); px(c,x,y-4,"#6b4a2b",1,3); px(c,x+1,y-4,"#ff3d5a",2,1); }
 
 /* ---------- animated menu scene ---------- */
 const scene = $("scene"), sg = scene.getContext("2d");
-let sceneBg = null, sceneFish = [], sceneW = 0, sceneH = 0;
+let sceneBg = null, sceneFish = [], sceneW = 0, sceneH = 0, gulls = [], dolphin = {t:-1};
 const SC = { skyTop:"#a9dcf5", skyLow:"#e8f7fd", seaTop:"#62c8ea", seaBot:"#1f86bb" };
 function sizeScene(){
   const ps = window.innerWidth < 600 ? 3 : 4;
   const w = Math.ceil(scene.clientWidth/ps), h = Math.ceil(scene.clientHeight/ps);
-  if (w===sceneW && h===sceneH) return;
+  if (!w || !h || (w===sceneW && h===sceneH)) return;
   sceneW = scene.width = w; sceneH = scene.height = h;
   const bg = document.createElement("canvas"); bg.width=w; bg.height=h; const c = bg.getContext("2d");
   const img = c.createImageData(w,h), d = img.data, hz = Math.round(h*0.66);
@@ -908,109 +1077,139 @@ function sizeScene(){
     const p=(y*w+x)*4; d[p]=col[0]; d[p+1]=col[1]; d[p+2]=col[2]; d[p+3]=255;
   }
   c.putImageData(img,0,0);
-  // sun
   const sx = w-Math.max(22, Math.round(w*0.12)), sy = Math.max(14, Math.round(h*0.1));
   for (let yy=-7;yy<=7;yy++) for (let xx=-7;xx<=7;xx++){ const r=Math.sqrt(xx*xx+yy*yy); if (r<=7) px(c,sx+xx,sy+yy, r>5.6?"#ffe27a":"#fff3b0"); }
   for (let i=0;i<8;i++){ const a=i/8*Math.PI*2; px(c, sx+Math.round(Math.cos(a)*10), sy+Math.round(Math.sin(a)*10), "#ffe27a", 2, 2); }
   sceneBg = bg; sceneBg.hz = hz;
-  sceneFish = Array.from({length:Math.max(4, Math.round(w/35))}, (_,i)=>({x:Math.random()*w, y:hz+8+Math.random()*(h-hz-14), vx:(Math.random()<.5?-1:1)*(4+Math.random()*8), c:["#ffd447","#ff6b9a","#ffffff","#ff8a3d"][i%4], ph:Math.random()*6}));
+  sceneFish = Array.from({length:Math.max(4, Math.round(w/35))}, (_,i)=>({type:i===1?"turtle":"fish", x:Math.random()*w, y:hz+8+Math.random()*(h-hz-14), vx:(Math.random()<.5?-1:1)*(i===1?3:4+Math.random()*8), c:["#ffd447","#ff6b9a","#ffffff","#ff8a3d"][i%4], ph:Math.random()*6}));
+  gulls = Array.from({length:3}, (_,i)=>({x:Math.random()*w, y:Math.round(hz*(0.45+i*0.12)), vx:6+i*2, ph:i}));
 }
 function drawScene(t){
   if (!sceneBg) return;
   const w=sceneW, h=sceneH, hz=sceneBg.hz;
   sg.drawImage(sceneBg,0,0);
-  // clouds
-  [[0.12,0.34,1],[0.55,0.22,0.7],[0.82,0.4,1.2]].forEach(([fx,fy,sp],i)=>{
+  [[0.12,0.34,1],[0.55,0.22,0.7],[0.82,0.4,1.2]].forEach(([fx,fy,sp])=>{
     const x = ((fx*w + t*sp*2.2) % (w+40)) - 20, y = Math.round(fy*hz);
     px(sg,x,y,"#ffffff",16,3); px(sg,x+3,y-2,"#ffffff",8,2); px(sg,x+2,y+3,"rgba(255,255,255,.55)",13,1);
   });
-  // waves
+  gulls.forEach(gl=>{ const x = ((gl.x + t*gl.vx) % (w+20)) - 10, y = gl.y + Math.round(Math.sin(t*2+gl.ph)*2), f = Math.floor(t*4+gl.ph)%2;
+    px(sg,x,y,"#2c4a66"); px(sg,x-1,y-1+f,"#2c4a66"); px(sg,x+1,y-1+f,"#2c4a66"); px(sg,x-2,y-1,"#2c4a66"); px(sg,x+2,y-1,"#2c4a66"); });
   for (let x=0;x<w;x++){
     const wv = waveAt(x,t);
     if (wv<0) px(sg,x,hz+wv,SC.seaTop,1,-wv); else if (wv>0) px(sg,x,hz,SC.skyLow,1,wv);
     px(sg,x,hz+wv, wv<=-1 ? "#ffffff" : "rgba(255,255,255,.5)");
   }
-  // fish
-  sceneFish.forEach(f=>{ f.x += f.vx/60; if (f.x<-8) f.x=w+8; if (f.x>w+8) f.x=-8; drawCreature(sg,{x:f.x,y:f.y+Math.sin(t+f.ph),vx:f.vx,c:f.c},0,t); });
-  // boat
+  sceneFish.forEach(f=>{ f.x += f.vx/60; if (f.x<-8) f.x=w+8; if (f.x>w+8) f.x=-8; drawCreature(sg,{...f, y:f.y+Math.sin(t+f.ph)},0,t); });
+  // a dolphin jumps now and then
+  if (dolphin.t < 0 || t - dolphin.t > 7){ dolphin = {t, x0: Math.random()*(w-60)+10, dir: Math.random()<.5?1:-1}; }
+  const dp = (t - dolphin.t)/1.6;
+  if (dp>=0 && dp<=1){
+    const x = dolphin.x0 + dolphin.dir*dp*40, y = hz - Math.sin(dp*Math.PI)*16;
+    drawSprite(sg, ["..D....","DDDDDD.","DDDDDDD",".LLLL..","D......"], {D:"#6f8fa8",L:"#d8e4ec"}, x, y-2, dolphin.dir<0);
+    if (dp<0.12 || dp>0.88) for (let i=0;i<4;i++) px(sg, x+i*2-2, hz-1-((i*7+Math.floor(t*10))%3), "#ffffff");
+  }
   const bx = Math.round(w/2), by = hz + waveAt(bx,t);
-  drawBoat(sg, bx, by, t);
-  // dangling line
+  drawBoat(sg, bx, by, t, false);
   for (let y=by-8; y<by+10; y++) px(sg, bx+9, y, "#f2e6c4");
-  px(sg,bx+8,by+10,"#cfd6e0",3,2);
+  drawDiver(sg, bx+9, by+21, Math.floor(t*2)%2===0, "#ff7a3d");
 }
 
 /* =====================================================================
    RUN FLOW
    ===================================================================== */
-function startRun(worldId){
-  const world = WORLDS.find(w=>w.id===worldId);
-  let topics;
-  if (worldId==="mixed"){
-    const all = []; Object.keys(TOPICS).forEach(k=>{ if (TOPICS[k]) TOPICS[k].forEach(t=>all.push(t)); });
-    topics = shuffle(all).slice(0, TOPICS_PER_RUN);
-  } else topics = shuffle(TOPICS[worldId].slice()).slice(0, TOPICS_PER_RUN);
-  S = {world, topics, i:0, total:0, results:[], phase:"ask", timeLeft:TIME_LIMIT, lastTick:0};
+function startRun(worldId, mode){
+  let world = WORLDS.find(w=>w.id===worldId), topics, seed = (Math.random()*1e6)|0;
+  if (mode==="daily"){
+    const rnd = seeded("obscura-"+todayKey());
+    topics = shuffle(allTopics(), rnd).slice(0, TOPICS_PER_RUN);
+    world = WORLDS[Math.floor(rnd()*WORLDS.length)];
+    seed = Math.floor(rnd()*1e6);
+  } else {
+    const pool = worldId==="mixed" ? allTopics() : TOPICS[worldId].slice();
+    topics = mode==="survival" ? shuffle(pool) : shuffle(pool).slice(0, TOPICS_PER_RUN);
+  }
+  const depth = mode==="survival" ? 3000 : 1100;
+  S = {world, worldId, mode, topics, pool: mode==="survival" ? (worldId==="mixed" ? allTopics() : TOPICS[worldId].slice()) : null,
+       i:0, total:0, results:[], phase:"ask", timeLimit: mode==="survival" ? 25 : 30, timeLeft:0, lastTick:0,
+       air:3, depthMax:depth, practice: mode==="daily" && !!dailyLog[todayKey()], totals:[0,0]};
   document.documentElement.style.setProperty("--accent", world.accent);
-  worldCanvas = buildWorld(world, (Math.random()*1e6)|0);
-  creatures = spawnCreatures(world);
-  makeWaveStrip(world);
-  diver.x=diver.tx=ROPE_X; diver.y=diver.ty=ZERO; diver.moving=false;
+  worldCanvas = buildWorld(world, seed, depth);
+  creatures = spawnCreatures(world, depth);
+  makeWaveStrip();
+  const duel = mode==="duel";
+  divers = (duel ? [0,1] : [0]).map(p=>({p, d:0, td:0, moving:false, t:0, tier:0, anchor: p===0 ? 9 : -10, suit: PLAYERS[p].col}));
   cam.y = 0; particles=[]; overview=false;
   document.body.classList.remove("on-menu");
   $("menu").hidden = true; $("game").hidden = false; $("topbar").hidden = false;
-  $("log").innerHTML = ""; $("report").hidden = true; $("reveal").hidden = true; $("askForm").hidden = false;
-  renderPips(); showTopic();
+  $("report").hidden = true; $("reveal").hidden = true; $("askForm").hidden = false;
+  showTopic();
   window.scrollTo({top:0});
 }
-function makeWaveStrip(w){
+function makeWaveStrip(){
   const c = document.createElement("canvas"); c.width=32; c.height=6; const x = c.getContext("2d");
-  px(x,0,0,getComputedStyle(document.documentElement).getPropertyValue("--sky").trim()||"#a9dcf5",32,6);
+  px(x,0,0,"#a9dcf5",32,6);
   for (let i=0;i<32;i++){ const wv=Math.round(Math.sin(i/32*Math.PI*2)*1.5); px(x,i,3+wv,"#1f86bb",1,6); px(x,i,3+wv,"#ffffff"); }
   $("wavestrip").style.backgroundImage = `url(${c.toDataURL()})`;
 }
+function curPlayer(){ return S.mode==="duel" ? S.i % 2 : 0; }
+function activeDiver(){ return divers[curPlayer()] || divers[0]; }
 function renderPips(){
   const el = $("pips"); el.innerHTML="";
+  if (S.mode==="survival"){
+    const l = document.createElement("span"); l.className="label"; l.textContent="AIR"; el.appendChild(l);
+    for (let i=0;i<3;i++){ const p=document.createElement("span"); p.className="pip tank"+(i<S.air?"":" empty"); el.appendChild(p); }
+    return;
+  }
   for (let i=0;i<TOPICS_PER_RUN;i++){
     const p = document.createElement("span"); p.className="pip";
     const r = S.results[i];
-    if (r){ p.style.background = TIER_COL[r.tier]; p.style.borderColor = "#061a30"; }
+    if (r){ p.style.background = TIER_COL[r.tier]; p.style.borderColor = S.mode==="duel" ? PLAYERS[r.p].col : "#061a30"; }
     else if (i===S.i && S.phase!=="done") p.classList.add("now");
     el.appendChild(p);
   }
 }
 function showTopic(){
+  if (S.mode==="survival" && S.i >= S.topics.length) S.topics = S.topics.concat(shuffle(S.pool.slice()));
   const t = S.topics[S.i]; buildIndex(t);
-  S.phase="ask"; S.timeLeft=TIME_LIMIT; S.lastTick=TIME_LIMIT;
-  $("topicNum").textContent = `TOPIC ${String(S.i+1).padStart(2,"0")} / ${TOPICS_PER_RUN}`;
+  S.phase="ask"; S.timeLeft=S.timeLimit; S.lastTick=S.timeLimit;
+  $("topicNum").textContent = S.mode==="survival" ? `TOPIC ${String(S.i+1).padStart(2,"0")}` : `TOPIC ${String(S.i+1).padStart(2,"0")} / ${TOPICS_PER_RUN}`;
   $("question").textContent = t.q;
+  const turn = $("turn");
+  if (S.mode==="duel"){ const p = PLAYERS[curPlayer()]; turn.hidden=false; turn.textContent = `${p.name.toUpperCase()}'S TURN · ${S.totals[curPlayer()]}m`; turn.style.background = p.col; }
+  else if (S.mode==="daily"){ turn.hidden=false; turn.textContent = S.practice ? `DAILY ${todayKey()} · PRACTICE` : `DAILY ${todayKey()}`; turn.style.background = "var(--gold)"; }
+  else turn.hidden = true;
   $("reveal").hidden = true; $("askForm").hidden = false;
   const inp = $("answer"); inp.value=""; inp.disabled=false; $("digBtn").disabled=false; $("skipBtn").disabled=false;
+  inp.placeholder = S.mode==="duel" ? `${PLAYERS[curPlayer()].name}, type and press Enter` : "type and press Enter";
   inp.focus({preventScroll:true});
   renderPips(); updateTimer();
 }
 function updateTimer(){
-  $("timerFill").style.transform = `scaleX(${Math.max(0, S.timeLeft/TIME_LIMIT)})`;
+  $("timerFill").style.transform = `scaleX(${Math.max(0, S.timeLeft/S.timeLimit)})`;
   $("timer").classList.toggle("low", S.timeLeft<=8);
 }
+function bestAnswer(t){ for (let k=5;k>=1;k--){ const l=t.byTier[k]; if (l.length) return {tier:k, text:l[(Math.random()*l.length)|0]}; } return null; }
 function submit(raw, reason){
   if (S.phase!=="ask") return;
-  const t = S.topics[S.i];
+  const t = S.topics[S.i], p = curPlayer();
   const hit = raw && raw.trim() ? lookup(t, raw) : null;
   const tier = hit ? hit.tier : 0, dm = DEPTH[tier];
-  S.phase = "reveal"; S.total += dm;
-  const res = {q:t.q, input: raw ? raw.trim() : "", display: hit ? hit.display : null, tier, dm, reason};
+  S.phase = "reveal"; S.total += dm; S.totals[p] += dm;
+  if (S.mode==="survival" && tier===0) S.air--;
+  const res = {q:t.q, input: raw ? raw.trim() : "", display: hit ? hit.display : null, tier, dm, reason, p, best: bestAnswer(t)};
   S.results.push(res);
-  startDive(dm, tier);
+  startDive(divers[p], dm, tier);
   $("answer").disabled = true; $("digBtn").disabled=true; $("skipBtn").disabled=true; $("askForm").hidden = true;
-  renderReveal(res, t); addLog(res, S.i); renderPips();
+  renderReveal(res, t); renderPips();
 }
 function sampleDeeper(t, tier){
   const out = [];
   for (let k=Math.max(tier+1,2); k<=5 && out.length<3; k++){ const list = t.byTier[k]; if (list.length) out.push({tier:k, text:list[(Math.random()*list.length)|0]}); }
   return out;
 }
-function titleCase(s){ return s.replace(/\b([a-z])/g, m=>m.toUpperCase()); }
+const SMALL = new Set(["of","and","the","de","la","du","da","del","des","di","y","in","on","to","a","an","or","al"]);
+function titleCase(s){ return s.split(" ").map((w,i)=> i>0 && SMALL.has(w) ? w : w.replace(/(^|[-(])([a-z])/g, (m,a,b)=>a+b.toUpperCase())).join(" "); }
+function isLast(){ return S.mode==="survival" ? S.air<=0 : S.i >= TOPICS_PER_RUN-1; }
 function renderReveal(res, t){
   const el = $("reveal"); el.innerHTML = ""; el.hidden = false;
   const head = document.createElement("div"); head.className="head";
@@ -1018,10 +1217,11 @@ function renderReveal(res, t){
   chip.textContent = res.tier ? `${TIER_NAME[res.tier]} · TIER ${res.tier}` : (res.reason==="time" ? "TIME UP" : res.reason==="pass" ? "PASSED" : "NO MATCH");
   const gain = document.createElement("span"); gain.className="gain"; gain.style.color = TIER_COL[res.tier]; gain.textContent = `+${res.dm}m`;
   head.append(chip, gain);
+  if (S.mode==="survival" && res.tier===0){ const a=document.createElement("span"); a.className="chip"; a.style.background="var(--bad)"; a.textContent = S.air>0 ? `-1 AIR TANK (${S.air} LEFT)` : "OUT OF AIR"; head.appendChild(a); }
   const ans = document.createElement("p"); ans.className="ans";
   ans.textContent = res.display ? titleCase(res.display) : (res.input ? `“${res.input}”` : "No answer");
   const fl = document.createElement("p"); fl.className="flavor";
-  fl.textContent = res.tier ? FLAVOR[res.tier] : res.reason==="time" ? "Your air ran out before you answered." : res.reason==="pass" ? "You stayed on the boat for this one." : FLAVOR[0];
+  fl.textContent = res.tier ? FLAVOR[res.tier] : res.reason==="time" ? "The timer ran out before you answered." : res.reason==="pass" ? "You stayed on the boat for this one." : FLAVOR[0];
   el.append(head, ans, fl);
   if (res.tier && res.input && norm(res.input)!==norm(res.display)){ const n=document.createElement("p"); n.className="flavor"; n.textContent=`(read as ${titleCase(res.display)})`; el.appendChild(n); }
   const deeper = sampleDeeper(t, res.tier);
@@ -1036,48 +1236,73 @@ function renderReveal(res, t){
   el.appendChild(dv);
   const act = document.createElement("div"); act.className="reveal-actions";
   const nb = document.createElement("button"); nb.className="btn primary"; nb.type="button"; nb.id="nextBtn";
-  nb.textContent = S.i < TOPICS_PER_RUN-1 ? "Next topic ▸" : "Dive report ▸";
+  nb.textContent = isLast() ? "See results ▸" : S.mode==="duel" ? `${PLAYERS[(curPlayer()+1)%2].name}'s turn ▸` : "Next topic ▸";
   nb.addEventListener("click", next);
   act.appendChild(nb); el.appendChild(act);
   setTimeout(()=>nb.focus({preventScroll:true}), 60);
 }
-function addLog(res, i){
-  const row = document.createElement("div"); row.className="log-row";
-  const n = document.createElement("span"); n.className="n"; n.textContent = String(i+1).padStart(2,"0");
-  const q = document.createElement("span"); q.className="q";
-  const b = document.createElement("b"); b.textContent = res.display ? titleCase(res.display) : (res.input || "—");
-  q.append(b, document.createTextNode("  " + res.q.replace(/^Name (a|an) /i,"").replace(/^Name /i,"")));
-  const c = document.createElement("span"); c.className="chip"; c.style.background = TIER_COL[res.tier]; c.textContent = TIER_NAME[res.tier];
-  const m = document.createElement("span"); m.className="m"; m.textContent = `+${res.dm}m`; m.style.color = TIER_COL[res.tier];
-  row.append(n,q,c,m); $("log").prepend(row);
-}
-function next(){ if (S.phase!=="reveal") return; if (S.i < TOPICS_PER_RUN-1){ S.i++; showTopic(); } else finish(); }
+function next(){ if (S.phase!=="reveal") return; if (!isLast()){ S.i++; showTopic(); } else finish(); }
+
 function finish(){
   S.phase = "done"; overview = true; sfx.end();
-  const w = S.world, prev = best[w.id], isBest = prev==null || S.total > prev;
-  if (isBest){ best[w.id] = S.total; saveBest(); }
-  let rank = RANKS[0][1]; RANKS.forEach(([m,n])=>{ if (S.total>=m) rank=n; });
-  const hits = S.results.filter(r=>r.tier>0).length;
-  const deepest = S.results.reduce((a,r)=>r.tier>(a?a.tier:0)?r:a, null);
-  $("topicNum").textContent = "DIVE COMPLETE";
-  $("question").textContent = S.total>0 ? `You reached the ${zoneName(S.total)}.` : "You never left the boat.";
-  $("timerFill").style.transform="scaleX(0)";
+  const w = S.world, el = $("report"); el.hidden = false; el.innerHTML = "";
+  $("timerFill").style.transform="scaleX(0)"; $("turn").hidden = true;
   $("reveal").hidden = true; $("askForm").hidden = true;
-  const el = $("report"); el.hidden = false; el.innerHTML = "";
-  const big = document.createElement("div"); big.className="big"; big.textContent = `${S.total}m`;
-  const rk = document.createElement("div"); rk.className="rank"; rk.textContent = `RANK: ${rank.toUpperCase()}`;
-  const stats = document.createElement("div"); stats.className="stats";
   const mk = (l,v)=>{ const s=document.createElement("div"); s.className="stat"; const a=document.createElement("span"); a.className="label"; a.textContent=l; const b=document.createElement("b"); b.textContent=v; s.append(a,b); return s; };
-  stats.append(mk("Answers found", `${hits}/${TOPICS_PER_RUN}`), mk("Best here", `${best[w.id]}m${isBest?" NEW":""}`), mk("Max possible", `${TOPICS_PER_RUN*100}m`));
-  const dp = document.createElement("p");
-  dp.textContent = deepest ? `Deepest find: ${titleCase(deepest.display)} (${TIER_NAME[deepest.tier].toLowerCase()} tier) for “${deepest.q}”.` : "No answers found this time. The sea keeps its secrets today.";
-  const row = document.createElement("div"); row.className="row";
-  const again = document.createElement("button"); again.className="btn primary"; again.type="button"; again.textContent="Dive again";
-  again.addEventListener("click", ()=>startRun(w.id));
-  const other = document.createElement("button"); other.className="btn"; other.type="button"; other.textContent="Choose sea";
+  const add = (tag, cls, text)=>{ const e=document.createElement(tag); if (cls) e.className=cls; if (text!=null) e.textContent=text; el.appendChild(e); return e; };
+  let rank = RANKS[0][1]; RANKS.forEach(([m,n])=>{ if (S.total>=m) rank=n; });
+
+  if (S.mode==="duel"){
+    const [a,b] = S.totals, win = a===b ? -1 : a>b ? 0 : 1;
+    $("topicNum").textContent = "DUEL COMPLETE";
+    $("question").textContent = win<0 ? "It's a tie!" : `${PLAYERS[win].name} wins!`;
+    const ds = add("div","duel-scores");
+    PLAYERS.forEach((p,i)=>{ const d=document.createElement("div"); d.style.borderColor=p.col; d.innerHTML = `<span class="label">${p.name}</span><b style="color:${p.col}">${S.totals[i]}m</b>`; ds.appendChild(d); });
+  } else {
+    const key = S.mode==="daily" ? null : bestKey(S.mode, S.worldId);
+    let isBest = false;
+    if (key){ const prev = best[key]; isBest = prev==null || S.total > prev; if (isBest){ best[key] = S.total; saveBest(); } }
+    if (S.mode==="daily" && !S.practice){ dailyLog[todayKey()] = {total:S.total, grid:S.results.map(r=>r.tier).join("")}; saveDaily(); }
+    $("topicNum").textContent = S.mode==="survival" ? "OUT OF AIR" : "DIVE COMPLETE";
+    $("question").textContent = S.total>0 ? `You reached the ${zoneName(S.total)}.` : "You never left the boat.";
+    add("div","big",`${S.total}m`);
+    add("div","rank",`RANK: ${rank.toUpperCase()}`);
+    const stats = add("div","stats");
+    const hits = S.results.filter(r=>r.tier>0).length;
+    if (S.mode==="survival") stats.append(mk("Topics survived", `${S.results.length}`), mk("Answers found", `${hits}`), mk("Best here", `${best[key]}m${isBest?" NEW":""}`));
+    else if (S.mode==="daily") stats.append(mk("Answers found", `${hits}/${TOPICS_PER_RUN}`), mk("Day", todayKey()), mk(S.practice?"Scored try":"Status", S.practice ? `${dailyLog[todayKey()].total}m` : "SAVED"));
+    else stats.append(mk("Answers found", `${hits}/${TOPICS_PER_RUN}`), mk("Best here", `${best[key]}m${isBest?" NEW":""}`), mk("Max possible", `${TOPICS_PER_RUN*100}m`));
+    if (S.mode==="daily"){
+      const shareText = `Obscura Deep · Daily ${todayKey()}\n${S.results.map(r=>TIER_EMOJI[r.tier]).join("")}\n${S.total}m · ${rank}`;
+      const ta = add("textarea","sharebox"); ta.id="shareText"; ta.readOnly = true; ta.value = shareText; ta.setAttribute("aria-label","Result to share");
+      const sb = document.createElement("button"); sb.className="btn"; sb.type="button"; sb.textContent="Copy result";
+      sb.addEventListener("click", ()=>{ const done=()=>toast("Copied"); try { navigator.clipboard.writeText(shareText).then(done, ()=>{ ta.select(); toast("Selected. Press copy on your device."); }); } catch(e){ ta.select(); toast("Selected. Press copy on your device."); } });
+      add("div","row").appendChild(sb);
+    }
+  }
+  const row = add("div","row");
+  const again = document.createElement("button"); again.className="btn primary"; again.type="button"; again.textContent = S.mode==="daily" ? "Practice again" : "Dive again";
+  again.addEventListener("click", ()=>startRun(S.worldId, S.mode));
+  const other = document.createElement("button"); other.className="btn"; other.type="button"; other.textContent="Menu";
   other.addEventListener("click", toMenu);
   row.append(again, other);
-  el.append(big, rk, stats, dp, row);
+  // the full answer list, only shown here at the end
+  add("span","label","Your answers");
+  const list = add("div","results");
+  S.results.forEach((r,i)=>{
+    const d = document.createElement("div"); d.className="res";
+    const n = document.createElement("span"); n.className="n"; n.textContent=String(i+1).padStart(2,"0");
+    if (S.mode==="duel") n.style.color = PLAYERS[r.p].col;
+    const q = document.createElement("span"); q.className="q";
+    const b = document.createElement("b"); b.textContent = r.display ? titleCase(r.display) : (r.input || "—");
+    const s = document.createElement("span"); s.textContent = "  " + r.q.replace(/^Name (a|an) /i,"").replace(/^Name /i,"");
+    q.append(b, s);
+    const c = document.createElement("span"); c.className="chip"; c.style.background=TIER_COL[r.tier]; c.textContent=TIER_NAME[r.tier];
+    const m = document.createElement("span"); m.className="m"; m.style.color=TIER_COL[r.tier]; m.textContent=`+${r.dm}m`;
+    d.append(n,q,c,m);
+    if (r.best && r.tier<5){ const bb=document.createElement("span"); bb.className="best"; bb.textContent=`Deepest possible: ${titleCase(r.best.text)} (+${DEPTH[r.best.tier]}m)`; d.appendChild(bb); }
+    list.appendChild(d);
+  });
   renderPips();
   setTimeout(()=>again.focus({preventScroll:true}), 60);
 }
@@ -1085,20 +1310,23 @@ function toMenu(){
   S = null; $("game").hidden = true; $("menu").hidden = false; $("topbar").hidden = true;
   document.body.classList.add("on-menu");
   document.documentElement.style.setProperty("--accent", "#5fe0f0");
-  renderWorlds(); sceneW = 0; sizeScene();
+  renderModes(); renderWorlds(); sceneW = 0; sizeScene();
 }
 
 /* =====================================================================
    DIVING + RENDER LOOP
    ===================================================================== */
-function startDive(dm, tier){
+function diverX(dv, t){ return BOAT_X + dv.anchor + Math.sin(t*1.3 + dv.p*2)*1.2; }
+function diverY(dv){ return ZERO + Math.min(dv.d, S.depthMax - 20); }
+function startDive(dv, dm, tier){
+  const t = performance.now()/1000;
   if (dm<=0){
     shake = 0.45; sfx.miss();
-    for (let i=0;i<10;i++) particles.push({x:diver.x+(Math.random()*6-3), y:diver.y-10, vx:Math.random()*10-5, vy:-10-Math.random()*25, life:1.2, c:"#cfefff", bubble:true});
-    popText("BLUB!", TIER_COL[0]);
+    for (let i=0;i<10;i++) particles.push({x:diverX(dv,t)+(Math.random()*6-3), y:diverY(dv)-10, vx:Math.random()*10-5, vy:-10-Math.random()*25, life:1.2, c:"#cfefff", bubble:true});
+    popText(S.mode==="survival" ? "-1 AIR" : "BLUB!", TIER_COL[0]);
     return;
   }
-  diver.ty = diver.y + dm; diver.moving = true; diver.tier = tier;
+  dv.td = dv.d + dm; dv.moving = true; dv.tier = tier;
   popText(`+${dm}m ${TIER_NAME[tier]}`, TIER_COL[tier]);
 }
 function popText(txt, col){ const p=$("pop"); p.textContent=txt; p.style.color=col; p.classList.remove("show"); void p.offsetWidth; if (txt) p.classList.add("show"); }
@@ -1114,47 +1342,51 @@ function frame(now){
       S.lastTick = sec; updateTimer();
       if (S.timeLeft<=0){ S.timeLeft=0; submit($("answer").value, "time"); }
     }
-    if (diver.moving){
-      const speed = 30 + (diver.ty-diver.y)*0.45;
-      diver.y = Math.min(diver.ty, diver.y + speed*dt); diver.t += dt;
-      if (Math.floor(diver.t*6) !== Math.floor((diver.t-dt)*6)) sfx.bloop();
-      if (Math.random()<0.5) particles.push({x:diver.x+(Math.random()*4-2), y:diver.y-11, vx:Math.random()*6-3, vy:-14-Math.random()*16, life:1.4, c:"#cfefff", bubble:true});
-      if (diver.y >= diver.ty){
-        diver.moving=false; sfx.tier(diver.tier);
-        if (diver.tier>=3){
-          flash = diver.tier>=5 ? 0.45 : 0.22;
-          const cols=[TIER_COL[diver.tier],"#ffffff",S.world.glow];
-          for (let i=0;i<diver.tier*8;i++){ const a=Math.random()*Math.PI*2, s=15+Math.random()*40; particles.push({x:diver.x, y:diver.y-6, vx:Math.cos(a)*s, vy:Math.sin(a)*s, life:0.9+Math.random()*0.5, c:cols[i%3], spark:true}); }
+    divers.forEach(dv=>{
+      if (!dv.moving) return;
+      const speed = 30 + (dv.td-dv.d)*0.45;
+      dv.d = Math.min(dv.td, dv.d + speed*dt); dv.t += dt;
+      if (Math.floor(dv.t*6) !== Math.floor((dv.t-dt)*6)) sfx.bloop();
+      if (Math.random()<0.5) particles.push({x:diverX(dv,t)+(Math.random()*4-2), y:diverY(dv)-11, vx:Math.random()*6-3, vy:-14-Math.random()*16, life:1.4, c:"#cfefff", bubble:true});
+      if (dv.d >= dv.td){
+        dv.moving=false; sfx.tier(dv.tier);
+        if (dv.tier>=3){
+          flash = dv.tier>=5 ? 0.45 : 0.22;
+          const cols=[TIER_COL[dv.tier],"#ffffff",S.world.glow];
+          for (let i=0;i<dv.tier*8;i++){ const a=Math.random()*Math.PI*2, s=15+Math.random()*40; particles.push({x:diverX(dv,t), y:diverY(dv)-6, vx:Math.cos(a)*s, vy:Math.sin(a)*s, life:0.9+Math.random()*0.5, c:cols[i%3], spark:true}); }
         }
       }
-    }
-    diver.x = ROPE_X + Math.sin(t*1.3)*1.2;
-    const target = Math.max(0, Math.min(WH-H, diver.y - H*0.52));
+    });
+    const focus = divers.find(d=>d.moving) || activeDiver();
+    const target = Math.max(0, Math.min(worldCanvas.height-H, diverY(focus) - H*0.52));
     cam.y += (target-cam.y)*Math.min(1, dt*5);
-    particles.forEach(p=>{ p.x+=p.vx*dt + (p.bubble?Math.sin(t*6+p.y)*0.1:0); p.y+=p.vy*dt; if (p.spark) { p.vx*=0.96; p.vy*=0.96; } p.life-=dt; });
+    particles.forEach(p=>{ p.x+=p.vx*dt + (p.bubble?Math.sin(t*6+p.y)*0.1:0); p.y+=p.vy*dt; if (p.spark){ p.vx*=0.96; p.vy*=0.96; } p.life-=dt; });
     particles = particles.filter(p=>p.life>0 && (!p.bubble || p.y>SURF+1));
-    creatures.forEach(k=>{ k.x += k.vx*dt; if (k.x<-8) k.x=W+8; if (k.x>W+8) k.x=-8; });
+    creatures.forEach(k=>{ k.x += k.vx*dt; if (k.x<-14) k.x=W+14; if (k.x>W+14) k.x=-14; });
     if (shake>0) shake -= dt;
     if (flash>0) flash -= dt;
     render(t);
-    const m = Math.max(0, Math.round(diver.y - ZERO));
-    $("hudDepth").textContent = (overview ? S.total : m) + "m";
-    $("hudLayer").textContent = overview ? zoneName(S.total).toUpperCase() : m<=0 ? "SURFACE" : zoneName(m).toUpperCase();
+    const fd = Math.round(focus.d);
+    if (S.mode==="duel") $("hudDepth").innerHTML = `<small style="color:${PLAYERS[0].col}">P1 ${Math.round(divers[0].d)}m</small><small style="color:${PLAYERS[1].col}">P2 ${Math.round(divers[1].d)}m</small>`;
+    else $("hudDepth").textContent = (overview ? S.total : fd) + "m";
+    $("hudLayer").textContent = overview ? zoneName(S.total).toUpperCase() : fd<=0 ? "SURFACE" : zoneName(fd).toUpperCase();
   }
   requestAnimationFrame(frame);
 }
-function ropeFrom(t){ return {x:BOAT_X+9, y:SURF + waveAt(BOAT_X,t) - 7}; }
 function render(t){
-  g.fillStyle = S.world.water[5]; g.fillRect(0,0,W,H);
   const w = S.world;
+  g.fillStyle = w.water[5]; g.fillRect(0,0,W,H);
+  const twin = divers.length>1;
   if (overview){
-    const span = Math.max(H, ZERO + S.total + 50);
+    const deepest = Math.max(...divers.map(d=>d.d));
+    const span = Math.min(worldCanvas.height, Math.max(H, ZERO + deepest + 50));
     const s = H/span, dw = Math.max(1, Math.round(WW*s)), ox = Math.round((W-dw)/2);
-    g.fillStyle = w.water[5]; g.fillRect(0,0,W,H);
     g.drawImage(worldCanvas, 0, 0, WW, span, ox, 0, dw, H);
-    const r = ropeFrom(t);
-    g.fillStyle = "#f2e6c4"; g.fillRect(Math.round(ox + r.x*s), Math.round(r.y*s), 1, Math.max(1, Math.round((diver.y-11-r.y)*s)));
-    if (Math.floor(t*3)%2===0){ g.fillStyle="#ff7a3d"; g.fillRect(Math.round(ox + diver.x*s)-1, Math.round((diver.y-6)*s)-1, 3, 3); }
+    divers.forEach(dv=>{
+      const rx = BOAT_X + dv.anchor, ry = SURF - 7;
+      g.fillStyle = "#f2e6c4"; g.fillRect(Math.round(ox + rx*s), Math.round(ry*s), 1, Math.max(1, Math.round((diverY(dv)-11-ry)*s)));
+      if (Math.floor(t*3)%2===0){ g.fillStyle=dv.suit; g.fillRect(Math.round(ox + rx*s)-1, Math.round((diverY(dv)-6)*s)-1, 3, 3); }
+    });
     g.fillStyle = "rgba(255,255,255,.35)";
     for (let m=0; m<=span; m+=100){ const y=Math.round((ZERO+m)*s); g.fillRect(0,y,3,1); g.fillRect(W-3,y,3,1); }
     return;
@@ -1163,27 +1395,30 @@ function render(t){
   const cy = Math.round(cam.y);
   g.drawImage(worldCanvas, 0, cy, W, H, 0, 0, W, H);
   creatures.forEach(k=>drawCreature(g,k,cy,t));
-  if (SURF - cy > -20){ drawWaves(g, w, SURF-cy, t, W); drawBoat(g, BOAT_X, SURF + waveAt(BOAT_X,t) - cy, t); }
-  // depth ticks
+  const by = SURF + waveAt(BOAT_X,t);
+  if (SURF - cy > -20){ drawWaves(g, w, SURF-cy, t, W); drawBoat(g, BOAT_X, by - cy, t, twin); }
   g.fillStyle = "rgba(255,255,255,.3)";
   for (let m=50*Math.floor((cy-ZERO)/50); m < cy-ZERO+H+50; m+=50){ if (m<0) continue; const y=ZERO+m-cy; g.fillRect(W-3,y,3,1); if (m%100===0) g.fillRect(W-6,y,6,1); }
-  // rope
-  const r = ropeFrom(t), dx = diver.x+sx, top = r.y-cy, bot = diver.y-11-cy;
-  g.fillStyle = "#f2e6c4";
-  for (let y=Math.max(0,Math.round(top)); y<=Math.min(H,Math.round(bot)); y++){ const f=(y-top)/Math.max(1,bot-top); g.fillRect(Math.round(r.x + (dx-r.x)*f), y, 1, 1); }
-  particles.forEach(p=>{ g.fillStyle=p.c; const y=Math.round(p.y-cy); if (p.bubble && p.life>0.6){ g.fillRect(Math.round(p.x),y,2,1); g.fillRect(Math.round(p.x),y+1,2,1); g.fillStyle="#ffffff"; g.fillRect(Math.round(p.x),y,1,1);} else g.fillRect(Math.round(p.x), y, 1, 1); });
-  drawDiver(g, dx, diver.y-cy, diver.moving && Math.floor(t*8)%2===0);
-  // dark water with a headlamp
-  const m = diver.y - ZERO;
+  divers.forEach(dv=>{
+    const rx = BOAT_X + dv.anchor, top = by - (dv.anchor>0 ? 7 : 10) - cy, dx = diverX(dv,t)+sx, bot = diverY(dv)-11-cy;
+    g.fillStyle = "#f2e6c4";
+    for (let y=Math.max(0,Math.round(top)); y<=Math.min(H,Math.round(bot)); y++){ const f=(y-top)/Math.max(1,bot-top); g.fillRect(Math.round(rx + (dx-rx)*f), y, 1, 1); }
+  });
+  particles.forEach(p=>{ g.fillStyle=p.c; const y=Math.round(p.y-cy); if (p.bubble && p.life>0.6){ g.fillRect(Math.round(p.x),y,2,2); g.fillStyle="#ffffff"; g.fillRect(Math.round(p.x),y,1,1);} else g.fillRect(Math.round(p.x), y, 1, 1); });
+  divers.forEach(dv=> drawDiver(g, diverX(dv,t)+sx, diverY(dv)-cy, (dv.moving && Math.floor(t*8)%2===0) || (!dv.moving && Math.floor(t*1.5)%2===0), dv.suit));
+  const fdv = divers.find(d=>d.moving) || activeDiver();
+  const m = fdv.d;
   const alpha = Math.max(0, Math.min(0.7, (m-150)/600));
   if (alpha>0){
     lg.globalCompositeOperation="source-over"; lg.clearRect(0,0,W,H);
     lg.fillStyle = `rgba(2,6,16,${alpha})`; lg.fillRect(0,0,W,H);
     lg.globalCompositeOperation="destination-out";
-    const lx = dx, ly = diver.y-cy-8;
-    const grd = lg.createRadialGradient(lx,ly,2,lx,ly,46);
-    grd.addColorStop(0,"rgba(0,0,0,1)"); grd.addColorStop(0.55,"rgba(0,0,0,.8)"); grd.addColorStop(1,"rgba(0,0,0,0)");
-    lg.fillStyle=grd; lg.fillRect(0,0,W,H);
+    divers.forEach(dv=>{
+      const lx = diverX(dv,t)+sx, ly = diverY(dv)-cy-8;
+      const grd = lg.createRadialGradient(lx,ly,2,lx,ly,46);
+      grd.addColorStop(0,"rgba(0,0,0,1)"); grd.addColorStop(0.55,"rgba(0,0,0,.8)"); grd.addColorStop(1,"rgba(0,0,0,0)");
+      lg.fillStyle=grd; lg.fillRect(0,0,W,H);
+    });
     lg.globalCompositeOperation="source-over";
     g.drawImage(light,0,0);
   }
@@ -1201,7 +1436,7 @@ $("askForm").addEventListener("submit", e=>{
 });
 $("skipBtn").addEventListener("click", ()=>{ audio(); submit("", "pass"); });
 $("menuBtn").addEventListener("click", toMenu);
-$("randomBtn").addEventListener("click", ()=>startRun("mixed"));
+$("randomBtn").addEventListener("click", ()=>startRun("mixed", MODE));
 function syncSound(){ ["soundBtn","soundBtn2"].forEach(id=>{ $(id).textContent = "Sound: " + (soundOn?"on":"off"); $(id).setAttribute("aria-pressed", String(soundOn)); }); }
 ["soundBtn","soundBtn2"].forEach(id=>$(id).addEventListener("click", ()=>{
   soundOn = !soundOn; try { localStorage.setItem("obscura-sound", soundOn?"on":"off"); } catch(e){}
@@ -1211,7 +1446,7 @@ syncSound();
 document.addEventListener("keydown", e=>{
   if (e.key==="Enter" && S && S.phase==="reveal" && document.activeElement !== $("answer")){ e.preventDefault(); next(); }
 });
-renderLegend(); renderWorlds(); sizeScene();
+renderLegend(); renderModes(); renderWorlds(); sizeScene();
 requestAnimationFrame(frame);
 </script>
 </body>

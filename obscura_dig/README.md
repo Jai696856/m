@@ -1,41 +1,52 @@
 # Obscura Deep
 
-A pixel-art guessing game in one HTML file, set at sea: a boat lowers your diver on a rope, and rarer answers send them deeper. Open `index.html` in any browser; nothing to install.
+A pixel-art guessing game in one HTML file, set at sea. A boat lowers your diver on a rope, and the rarer
+your answer, the deeper the diver sinks. Open `index.html` in any browser; nothing to install.
 
 ## How it plays
 
-- Pick a world. Each expedition has **10 topics** ("Name a mammal", "Name a capital city", ...).
-- Type any answer that fits. Every topic has a list of accepted answers sorted into five tiers of obscurity.
-  The rarer your answer, the deeper your diver sinks:
+Each topic ("Name a mammal", "Name a capital city", ...) has a list of accepted answers sorted into five
+levels of obscurity:
 
-  | Tier | Name | Depth |
-  |---|---|---|
-  | 1 | Splash (everyone says it) | +10m |
-  | 2 | Shallows | +25m |
-  | 3 | Twilight | +45m |
-  | 4 | Midnight | +70m |
-  | 5 | Abyss (almost nobody knows it) | +100m |
+| Level | Example (mammal) | Depth |
+|---|---|---|
+| Splash | dog | +10m |
+| Shallows | giraffe | +25m |
+| Twilight | armadillo | +45m |
+| Midnight | pangolin | +70m |
+| Abyss | solenodon | +100m |
 
-- Wrong answers, passes and running out of the 30-second timer sink 0m.
-- After each answer you see a few deeper answers you could have given.
-- Small typos, plurals, "the", "Mount", "River", "Sea" and similar words are forgiven.
-- The best depth per sea is saved in the browser.
+Wrong answers, passes and running out of time sink 0m. After each answer the game shows a few deeper
+answers you could have given. The full list of your answers, with the deepest possible answer for each
+topic, appears on the results screen at the end.
+
+Small typos, plurals, "the", "Mount", "River", "Sea" and similar words are forgiven.
+
+## Modes
+
+| Mode | Rules |
+|---|---|
+| Classic | 10 topics, 30 seconds each. Best depth per sea is saved. |
+| Daily Dive | The same 10 topics for everyone on a given day. The first try is scored; copy your result as an emoji grid to share. |
+| Survival | Endless topics, 25 seconds each. 3 air tanks; every miss costs one. |
+| Duel | Two players on one device take turns over 10 topics, each with their own diver. Deepest diver wins. |
 
 ## Seas
 
 | Sea | Theme | Topics |
 |---|---|---|
-| Wild Kingdom | Coral Reef | mammals, birds, fish, insects, dog and cat breeds, reptiles, dinosaurs, sea creatures, Australian animals |
-| World Atlas | Open Ocean | countries by continent, capitals, rivers, islands, languages, mountains, seas |
-| Kitchen Cosmos | Soda Sea | fruit, vegetables, cheese, pasta, herbs and spices, desserts, bread, nuts, world dishes, sauces |
-| Science Lab | Polar Sea | elements, moons, constellations, bones, organs, units, scientists, rocks, branches of science, space |
-| Arts & Play | Volcanic Sea | instruments, sports, music genres, dances, colours, mythical creatures, gods, board games, painters, jobs |
-| Random Dive | Glow Lagoon | 10 random topics from every sea |
+| Wild Kingdom | Coral Reef | mammals, birds, fish, insects, sharks and whales, pets, dog and cat breeds, reptiles, dinosaurs, sea creatures, Australian animals |
+| World Atlas | Open Ocean | countries by continent, capitals, US cities, landmarks, rivers, islands, languages, mountains, seas |
+| Kitchen Cosmos | Soda Sea | fruit, vegetables, cheese, pasta, herbs and spices, desserts, bread, nuts, world dishes, sauces, candy, drinks |
+| Science Lab | Polar Sea | elements, moons, constellations, bones, organs, units, scientists, rocks, branches of science, space, weather, shapes |
+| Arts & Play | Volcanic Sea | instruments, sports, music genres, dances, colours, mythical creatures, gods, board games, painters, jobs, superheroes, composers |
+| Random Sea | Glow Lagoon | topics from every sea |
 
-Each sea has its own colours, sea life and six depth zones, from sunny shallows down to a dark trench.
+60 topics and roughly 11,000 accepted answers. Each sea has its own colours, six depth zones, fish, turtles,
+jellyfish, sharks, whales, anglerfish, a shipwreck in the midnight zone and treasure on the seabed.
 
 ## Adding topics
 
-Topics live in the `TOPICS` object near the top of the script. Each one is
+Topics live in the `TOPICS` object in the script. Each one is
 `T(question, options, tier1, tier2, tier3, tier4, tier5)`, where each tier is a comma-separated list and
 `a|b` marks aliases of the same answer.

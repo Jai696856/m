@@ -5,7 +5,7 @@ A browser version of the original game (Three.js) lives in [`web/`](web/README.m
 This repository also contains **[Sunset Shores](sunset_shores/README.md)**, a separate open-world driving and action
 game. It is its own Godot project in `sunset_shores/`.
 
-This repository also contains **[Obscura Deep](obscura_dig/README.md)**, a pixel-art guessing game where rarer answers send your diver deeper. Open `obscura_dig/index.html` in a browser.
+This repository also contains **[Obscura Deep](obscura_dig/README.md)**, a pixel-art guessing game with four modes where rarer answers send your diver deeper. Open `obscura_dig/index.html` in a browser.
 
 A 3D anime tower defense game built as a **Godot 4.3+** project in GDScript (also runs on Godot 4.4 and Xogot).
 Everything (map, cel-shaded chibi heroes, spirits, effects, sounds and UI) is generated from code. The only
