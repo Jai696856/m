@@ -2099,10 +2099,10 @@ function cageBall(seg, t) {
 }
 function cageCam(t, seg) {
   const [bx, , bz] = cageBall(seg, t), lt = t - seg.t0;
-  const cx = clamp(bx, -100, -80);
+  const cx = clamp(bx, -100, -80), dh = seg.nohud ? 9 : 15, lbx = seg.nohud ? Math.min(bx, -81.5) : bx;
   switch (seg.view) {
-    case 'drone': return { cam: 'free', pos: [clamp(bx, -100, -78), 15, -1], look: [clamp(bx, -100, -78) + 0.001, 0, -1], up: [1, 0, 0], fov: 58, night: true, t };
-    case 'low': return { cam: 'free', pos: [bx - 5.5, 0.35, 3.6], look: [bx + 2, 0.9, -1.6], fov: 62, night: true, t };
+    case 'drone': return { cam: 'free', pos: [clamp(bx, -100, -78), dh, -1], look: [clamp(bx, -100, -78) + 0.001, 0, -1], up: [1, 0, 0], fov: 58, night: true, t };
+    case 'low': return { cam: 'free', pos: [lbx - 5.5, 0.35, 3.6], look: [lbx + 2, 0.9, -1.6], fov: 62, night: true, t };
     case 'goal': return { cam: 'free', pos: [-66.5, 2.1, 1.3], look: [-88, 0.3, -1.6], fov: 50, night: true, t };
     case 'replay': { const a = -0.6 + lt * 0.12; return { cam: 'free', pos: [bx + 6 * Math.sin(a), 1.2, bz + 6 * Math.cos(a)], look: [bx, 0.7, bz], fov: 46, night: true, t }; }
     default: return { cam: 'free', pos: [cx, 5.2, 13], look: [cx, 0.6, -1.5], fov: 44, night: true, t };
@@ -2492,7 +2492,7 @@ cam3d = function (t, seg) {
   switch (seg.scene) {
     case 'd11open': case 'letter': case 'photo': return { cam: 'wide', t, blur: true, night: true };
     case 'shed': case 'scout': case 'key': return { cam: 'juggle', x: 40, t, k: 0.7, blur: true, night: true };
-    case 'teach': return { cam: 'free', pos: [-88.5 + Math.sin(t * 0.25) * 1.5, 2.0, 9.5], look: [-88.5, 1.0, 2.4], fov: 52, night: true, t };
+    case 'teach': return { cam: 'free', pos: [-88.6 + Math.sin(t * 0.25) * 1.0, 2.2, 12.5], look: [-88.6, 1.0, 2.4], fov: 50, night: true, t };
     case 'fund': return { cam: 'wide', t, blur: true };
     default: return _cam3d_d10(t, seg);
   }
