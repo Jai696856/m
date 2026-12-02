@@ -34,10 +34,13 @@ const path = require('path');
   }
 
   const fps = 30, n = Math.floor(duration * fps);
+  // PART=k/N renders only that slice of frames, video only (see render_par.sh)
+  const [pk, pn] = (process.env.PART || '0/1').split('/').map(Number), part = process.env.PART;
+  const i0 = Math.floor(n * pk / pn), i1 = Math.floor(n * (pk + 1) / pn);
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
-    '-i', audio, '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
-    '-c:a', 'aac', '-b:a', '192k', '-t', duration.toFixed(3), '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
-  for (let i = 0; i < n; i++) {
+    ...(part ? [] : ['-i', audio]), '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
+    ...(part ? [] : ['-c:a', 'aac', '-b:a', '192k', '-t', duration.toFixed(3)]), '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  for (let i = i0; i < i1; i++) {
     await page.evaluate(t => render(t), i / fps);
     const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
     if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));

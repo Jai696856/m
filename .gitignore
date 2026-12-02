@@ -9,3 +9,4 @@ node_modules/
 30-days-to-go-pro/out/*-raw.mp4
 30-days-to-go-pro/audio/voicestudio/*.wav*
 !30-days-to-go-pro/audio/voicestudio/ref-narrator.wav
+30-days-to-go-pro/out/.parts-*/
