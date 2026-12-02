@@ -32,18 +32,21 @@ Small typos, plurals, "the", "Mount", "River", "Sea" and similar words are forgi
 | Survival | Endless topics, 25 seconds each. 3 air tanks; every miss costs one. |
 | Duel | Two players on one device take turns over 10 topics, each with their own diver. Deepest diver wins. |
 
-## Online rooms
+## Rooms and lock-in
 
-In the published claude.ai version, **Play online** lets friends dive together:
+Every dive starts in a room. The main menu only asks for your diver name, with **Create room** and **Join room**.
 
-1. Enter a diver name and press **Create room**. You get a 5-letter room code.
-2. Friends open the game, type the code and press **Join room**.
-3. The host picks the mode (Race, Blitz or Survival) and the sea, then presses **Start dive**. After a 3-second countdown everyone gets the same topics.
-4. During the dive a live scoreboard shows everyone's depth, and markers at the left edge show where the other divers are.
-5. The results screen ranks the room. The host's **Play again** starts the next round for everyone.
+1. Press **Create room**. In the room the host picks the **game mode** (Classic, Blitz, Survival, Daily Dive or Duel)
+   and the **map** (one of the five seas, or Random Sea), then presses **Start dive**.
+2. To play with friends, share the 5-letter room code. Friends type it and press **Join room**. Everyone gets the same
+   topics after a 3-second countdown. Duel is a two-players-on-one-device mode, so it is only available in a room by yourself.
+3. **Lock in** your answer. In a room with others, nobody's answer or depth is shown until every diver has locked in
+   (or run out of time). Then all answers are revealed together, with a "Room answers" list.
+4. A live scoreboard shows everyone's depth and who has locked in, and markers at the left edge show where the other divers are.
+   The results screen ranks the room; the host's **Play again** starts the next round for everyone.
 
-Rooms use the claude.ai artifact room service, so they need the claude.ai link and a signed-in viewer. Opened as a
-local file, the game shows the solo modes only.
+Joining by code uses the claude.ai artifact room service, so it needs the claude.ai link and a signed-in viewer.
+Opened as a local file, **Create room** makes a solo room and **Join room** is off.
 
 ## Seas
 
