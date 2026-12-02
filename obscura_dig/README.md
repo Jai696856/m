@@ -16,12 +16,12 @@ levels of obscurity:
 | Midnight | pangolin | +70m |
 | Abyss | solenodon | +100m |
 
-Wrong answers, passes and running out of time sink 0m. After each answer the game shows a few deeper
-answers you could have given. The full list of your answers, with the deepest possible answer for each
-topic, appears on the results screen at the end.
+Wrong answers, passes and running out of time sink 0m. The game never shows answers you didn't give:
+the reveal shows your own answer and its tier, and the results screen at the end lists your answers.
 
-**Auto-correction:** typos are fixed when you lock in (swapped letters, doubled letters, sound-alike spellings such as
-"elefant" or "Einstien", and up to three slips in long words). The reveal says when an answer was auto-corrected.
+**Auto-correction:** misspellings are fixed when you lock in: swapped, missing or extra letters, plural/singular
+mix-ups and sound-alike spellings ("elefant", "rhinocerous", "orangatang", "pomegranite", "Einstien", "saxaphone").
+Short words allow one slip, 6-8 letters two, longer words three. An "AUTO-CORRECTED" tag pops up on screen and in the reveal.
 Plurals, "the", "Mount", "River", "Sea" and similar words are forgiven too.
 
 **Three tries:** a wrong answer isn't final. Each topic gives you three tries while the timer runs; only a pass, running out
@@ -69,8 +69,15 @@ Each map has its own theme, scenery and way of going down:
 Underground maps have a mine headframe and winch at the surface, a tunnel carved as you descend, cave pockets, fossils,
 gems, ore veins, moles, worms, beetles, glowing bugs and lava blobs.
 
-60 topics and roughly 11,000 accepted answers. The art is in a 32-bit-era 2D style: double-resolution pixels, smooth colour gradients, light rays, shaded canyon walls and detailed sprites. Each sea has its own colours, six depth zones, fish, turtles,
+60 topics and roughly 18,500 accepted answers. The art is in a 32-bit-era 2D style: double-resolution pixels, smooth colour gradients, light rays, shaded canyon walls and detailed sprites. Each sea has its own colours, six depth zones, fish, turtles,
 jellyfish, sharks, whales, anglerfish, a shipwreck in the midnight zone and treasure on the seabed.
+
+## Screen layout
+
+During a round the map fills the screen. Depth (left) and score (right) sit in boxes at the top with the ten
+topic squares between them, the menu and sound buttons sit just below, the topic is on a card mid-screen and
+the bottom bar holds a round countdown dial, the answer box and the Lock in button (Pass and your tries are
+underneath). A faint scanline overlay gives it a CRT look.
 
 ## Sound
 
