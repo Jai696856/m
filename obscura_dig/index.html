@@ -60,7 +60,43 @@ button,input{font:inherit; color:inherit}
 .legend{display:flex; flex-wrap:wrap; gap:8px; justify-content:center}
 .legend .chip{font-size:9px; padding:6px 8px 5px; box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .sec-title{font-family:var(--pixel); font-size:12px; color:#dff6ff; margin:6px 0 0; letter-spacing:2px; text-align:center; text-shadow:2px 2px 0 rgba(0,0,0,.3)}
-.modes{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px}
+.modes{display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap:10px}
+.ico{width:24px; height:24px; image-rendering:pixelated; vertical-align:middle; flex:none}
+.ico.sm{width:18px; height:18px}
+.btn .ico{width:18px; height:18px; margin:-4px 6px -4px 0}
+.mode b{display:flex; align-items:center; gap:8px}
+.world h3{display:flex; align-items:center; gap:8px}
+.bigbtn .ico{width:24px; height:24px}
+.online{background:rgba(4,26,50,.55); border:3px solid rgba(95,224,240,.45); padding:14px; display:flex; flex-direction:column; gap:12px}
+.online-top{display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end}
+.field{display:flex; flex-direction:column; gap:6px; flex:1 1 200px; min-width:0}
+.field input, .joinbox input{background:#041628; border:3px solid #3a7ea8; padding:6px 10px; font-size:24px; color:#fff; min-width:0}
+.field input:focus, .joinbox input:focus{border-color:var(--cyan); outline:none}
+.joinbox{display:flex; gap:8px; flex:1 1 260px; min-width:0}
+.joinbox input{flex:1 1 120px; text-transform:uppercase; letter-spacing:4px; font-family:var(--pixel); font-size:16px}
+.online-note{margin:0; color:var(--dim)}
+.lobby{display:flex; flex-direction:column; gap:16px; padding-block:24px}
+.lobby .px{padding:16px; display:flex; flex-direction:column; gap:10px}
+.roomcode{align-items:center; text-align:center}
+.roomcode .code{font-family:var(--pixel); font-size:clamp(32px, 8vw, 56px); letter-spacing:8px; color:var(--gold); text-shadow:0 4px 0 #0b2a45}
+.roomcode .hint{margin:0; color:var(--dim)}
+.players{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px}
+.players li{display:flex; align-items:center; gap:8px; padding:6px 8px; background:rgba(255,255,255,.05); flex-wrap:wrap}
+.players .dot{width:14px; height:14px; border:2px solid #061a30; flex:none}
+.players b{font-weight:normal; color:#fff}
+.players .pst{margin-left:auto; color:var(--dim)}
+.opts{display:flex; flex-wrap:wrap; gap:8px}
+.opt{display:flex; align-items:center; gap:6px; cursor:pointer; font-family:var(--pixel); font-size:10px; padding:8px 10px; color:#fff; background:rgba(4,26,50,.6); border:3px solid rgba(95,224,240,.35)}
+.opt[aria-pressed="true"]{background:var(--cyan); color:var(--btnink); border-color:var(--btnink)}
+.opt:disabled{cursor:default; opacity:.85}
+.opt:disabled[aria-pressed="false"]{opacity:.45}
+.lobby .row{display:flex; gap:10px; flex-wrap:wrap}
+#lobbyStatus{margin:0}
+.countdown{position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; font-family:var(--pixel); font-size:min(30vw, 180px); color:var(--gold); text-shadow:0 10px 0 #0b2a45; background:rgba(6,26,48,.55); pointer-events:none}
+.liveboard{display:flex; flex-wrap:wrap; gap:4px 10px}
+.liveboard .lb{display:flex; align-items:center; gap:5px; font-size:18px; color:var(--dim)}
+.liveboard .lb i{width:10px; height:10px; display:inline-block; border:2px solid #061a30}
+.liveboard .lb.me{color:#fff}
 .mode{cursor:pointer; text-align:left; padding:10px 12px; background:rgba(4,26,50,.55); border:3px solid rgba(95,224,240,.35); display:flex; flex-direction:column; gap:6px; min-width:0}
 .mode b{font-family:var(--pixel); font-size:11px; font-weight:normal; color:#fff}
 .mode span{font-size:18px; color:var(--dim)}
@@ -212,11 +248,45 @@ body:not(.on-menu) .water{background:none; padding:0; min-height:0}
       <h2 class="sec-title" id="seaTitle">CHOOSE YOUR SEA</h2>
       <div class="worlds" id="worlds"></div>
       <button class="btn primary bigbtn" id="randomBtn" type="button">Random dive</button>
+      <h2 class="sec-title" id="onlineTitle">PLAY ONLINE</h2>
+      <section class="online" aria-labelledby="onlineTitle">
+        <div class="online-top">
+          <div class="field"><label for="nick" class="label">Your diver name</label><input id="nick" maxlength="14" autocomplete="off" spellcheck="false"></div>
+          <button class="btn primary" id="createRoomBtn" type="button">Create room</button>
+          <div class="joinbox"><input id="joinCode" maxlength="5" placeholder="CODE" aria-label="Room code" autocomplete="off" spellcheck="false"><button class="btn" id="joinRoomBtn" type="button">Join room</button></div>
+        </div>
+        <p class="online-note" id="onlineNote"></p>
+      </section>
     </div>
   </div>
 </main>
 
 <!-- ============ GAME ============ -->
+<!-- ============ ROOM LOBBY ============ -->
+<main id="lobby" hidden>
+  <div class="water gut">
+    <div class="wrap lobby">
+      <section class="px roomcode">
+        <span class="label">Room code</span>
+        <div class="code" id="roomCode">-----</div>
+        <button class="btn" id="copyCodeBtn" type="button">Copy code</button>
+        <p class="hint">Friends open this game, type the code under Play online, and press Join room.</p>
+      </section>
+      <section class="px">
+        <span class="label" id="playersLabel">Divers in the room</span>
+        <ul class="players" id="players"></ul>
+      </section>
+      <section class="px">
+        <span class="label">Mode</span><div class="opts" id="roomModes"></div>
+        <span class="label">Sea</span><div class="opts" id="roomSeas"></div>
+        <p id="lobbyStatus"></p>
+        <div class="row"><button class="btn primary" id="startRoomBtn" type="button">Start dive</button><button class="btn" id="leaveRoomBtn" type="button">Leave room</button></div>
+      </section>
+    </div>
+  </div>
+</main>
+<div class="countdown" id="countdown" hidden></div>
+
 <main id="game" hidden>
   <div class="wavestrip" id="wavestrip"></div>
   <div class="water gut">
@@ -233,6 +303,7 @@ body:not(.on-menu) .water{background:none; padding:0; min-height:0}
           <div class="pips" id="pips"></div>
         </div>
         <span class="turn" id="turn" hidden></span>
+        <div class="liveboard" id="liveBoard" hidden></div>
         <p class="question" id="question">Name a mammal</p>
         <div class="timer" id="timer"><i id="timerFill"></i></div>
       </section>
@@ -686,6 +757,7 @@ const WORLDS = [
 
 const MODES = {
   classic:  {name:"Classic",     desc:"10 topics, 30 seconds each. Dive as deep as you can."},
+  blitz:    {name:"Blitz",       desc:"10 topics, 15 seconds each. Answer fast."},
   daily:    {name:"Daily Dive",  desc:"The same 10 topics for everyone today. One scored try, then share your result."},
   survival: {name:"Survival",    desc:"Endless topics, 25 seconds each. You have 3 air tanks; a miss costs one."},
   duel:     {name:"Duel",        desc:"Two players, one device. Take turns over 10 topics. Deepest diver wins."},
@@ -1181,7 +1253,7 @@ function renderModes(){
   const el = $("modes"); el.innerHTML="";
   Object.entries(MODES).forEach(([id,m])=>{
     const b = document.createElement("button"); b.type="button"; b.className="mode"; b.setAttribute("aria-pressed", String(id===MODE));
-    b.innerHTML = `<b>${m.name}</b><span>${m.desc}</span>`;
+    b.innerHTML = `<b>${iconHTML(MODE_ICON[id])}${m.name}</b><span>${m.desc}</span>`;
     b.addEventListener("click", ()=>{ MODE=id; try{localStorage.setItem("obscura-mode",id);}catch(e){} renderModes(); renderWorlds(); });
     el.appendChild(b);
   });
@@ -1194,11 +1266,11 @@ function renderWorlds(){
   if (daily){
     const rec = dailyLog[todayKey()];
     note.textContent = rec ? `You dove ${rec.total}m today. You can dive again for practice; only the first try counts.` : `Today's dive: ${todayKey()}. 10 topics from every sea.`;
-    $("randomBtn").innerHTML = rec ? `Practice today's dive<small>your score today: ${rec.total}m</small>` : `Start today's dive<small>one scored try per day</small>`;
+    $("randomBtn").innerHTML = rec ? `${iconHTML("calendar")}Practice today's dive<small>your score today: ${rec.total}m</small>` : `${iconHTML("calendar")}Start today's dive<small>one scored try per day</small>`;
   } else {
     note.textContent = MODES[MODE].desc;
     const bm = best[bestKey(MODE,"mixed")];
-    $("randomBtn").innerHTML = `Random sea<small>topics from every sea${bm!=null ? " · best "+bm+"m" : ""}</small>`;
+    $("randomBtn").innerHTML = `${iconHTML("dice")}Random sea<small>topics from every sea${bm!=null ? " · best "+bm+"m" : ""}</small>`;
   }
   const el = $("worlds"); el.innerHTML = "";
   if (daily) return;
@@ -1213,7 +1285,7 @@ function renderWorlds(){
     px(pc,9,10,"#f4f4f4",9,1); px(pc,10,11,"#e85a4f",7,1); px(pc,13,7,"#6b4a2b",1,3); px(pc,14,7,"#ff3d5a",2,1);
     const info = document.createElement("div");
     const bd = best[bestKey(MODE,w.id)];
-    info.innerHTML = `<h3>${w.name}</h3><p class="biome">${w.sea} · ${TOPICS[w.id].length} topics</p><p class="topics">${w.blurb}</p><span class="best">${MODE==="duel" ? "2 PLAYERS" : bd!=null ? "BEST "+bd+"m" : "NOT YET DIVED"}</span>`;
+    info.innerHTML = `<h3>${iconHTML(SEA_ICON[w.id])}${w.name}</h3><p class="biome">${w.sea} · ${TOPICS[w.id].length} topics</p><p class="topics">${w.blurb}</p><span class="best">${MODE==="duel" ? "2 PLAYERS" : bd!=null ? "BEST "+bd+"m" : "NOT YET DIVED"}</span>`;
     b.append(cv, info);
     b.addEventListener("click", ()=>startRun(w.id, MODE));
     el.appendChild(b);
@@ -1312,9 +1384,14 @@ function drawScene(t){
 /* =====================================================================
    RUN FLOW
    ===================================================================== */
-function startRun(worldId, mode){
-  let world = WORLDS.find(w=>w.id===worldId), topics, seed = (Math.random()*1e6)|0;
-  if (mode==="daily"){
+function startRun(worldId, mode, room){
+  let world = WORLDS.find(w=>w.id===worldId), topics, seed = (Math.random()*1e6)|0, rng = null;
+  if (room){
+    rng = seeded("obscura-room-" + room.seed);
+    const pool = worldId==="mixed" ? allTopics() : TOPICS[worldId].slice();
+    topics = shuffle(pool, rng); if (mode !== "survival") topics = topics.slice(0, TOPICS_PER_RUN);
+    seed = Math.floor(rng()*1e6);
+  } else if (mode==="daily"){
     const rnd = seeded("obscura-"+todayKey());
     topics = shuffle(allTopics(), rnd).slice(0, TOPICS_PER_RUN);
     world = WORLDS[Math.floor(rnd()*WORLDS.length)];
@@ -1325,8 +1402,8 @@ function startRun(worldId, mode){
   }
   const depth = mode==="survival" ? 3000 : 1100;
   S = {world, worldId, mode, topics, pool: mode==="survival" ? (worldId==="mixed" ? allTopics() : TOPICS[worldId].slice()) : null,
-       i:0, total:0, results:[], phase:"ask", timeLimit: mode==="survival" ? 25 : 30, timeLeft:0, lastTick:0,
-       air:3, depthMax:depth, practice: mode==="daily" && !!dailyLog[todayKey()], totals:[0,0]};
+       i:0, total:0, results:[], phase:"ask", timeLimit: mode==="survival" ? 25 : mode==="blitz" ? 15 : 30, timeLeft:0, lastTick:0,
+       air:3, depthMax:depth, practice: mode==="daily" && !!dailyLog[todayKey()], totals:[0,0], room: !!room, rng};
   document.documentElement.style.setProperty("--accent", world.accent);
   S.seed = seed; fitView(); MARGIN = Math.ceil(OX) + 8;
   worldCanvas = buildWorld(world, seed, depth, K, MARGIN);
@@ -1365,7 +1442,7 @@ function renderPips(){
   }
 }
 function showTopic(){
-  if (S.mode==="survival" && S.i >= S.topics.length) S.topics = S.topics.concat(shuffle(S.pool.slice()));
+  if (S.mode==="survival" && S.i >= S.topics.length) S.topics = S.topics.concat(shuffle(S.pool.slice(), S.rng || Math.random));
   const t = S.topics[S.i]; buildIndex(t);
   S.phase="ask"; S.timeLeft=S.timeLimit; S.lastTick=S.timeLimit;
   $("topicNum").textContent = S.mode==="survival" ? `TOPIC ${String(S.i+1).padStart(2,"0")}` : `TOPIC ${String(S.i+1).padStart(2,"0")} / ${TOPICS_PER_RUN}`;
@@ -1396,7 +1473,7 @@ function submit(raw, reason){
   S.results.push(res);
   startDive(divers[p], dm, tier);
   $("answer").disabled = true; $("digBtn").disabled=true; $("skipBtn").disabled=true; $("askForm").hidden = true;
-  renderReveal(res, t); renderPips();
+  renderReveal(res, t); renderPips(); netProgress();
 }
 function sampleDeeper(t, tier){
   const out = [];
@@ -1440,7 +1517,7 @@ function renderReveal(res, t){
 function next(){ if (S.phase!=="reveal") return; if (!isLast()){ S.i++; showTopic(); } else finish(); }
 
 function finish(){
-  S.phase = "done"; overview = true; sfx.end();
+  S.phase = "done"; overview = true; sfx.end(); netProgress();
   const w = S.world, el = $("report"); el.hidden = false; el.innerHTML = "";
   $("timerFill").style.transform="scaleX(0)"; $("turn").hidden = true;
   $("reveal").hidden = true; $("askForm").hidden = true;
@@ -1471,7 +1548,7 @@ function finish(){
     if (S.mode==="daily"){
       const shareText = `Obscura Deep · Daily ${todayKey()}\n${S.results.map(r=>TIER_EMOJI[r.tier]).join("")}\n${S.total}m · ${rank}`;
       const ta = add("textarea","sharebox"); ta.id="shareText"; ta.readOnly = true; ta.value = shareText; ta.setAttribute("aria-label","Result to share");
-      const sb = document.createElement("button"); sb.className="btn"; sb.type="button"; sb.textContent="Copy result";
+      const sb = document.createElement("button"); sb.className="btn"; sb.type="button"; sb.innerHTML=iconHTML("copy")+"Copy result";
       sb.addEventListener("click", ()=>{ const done=()=>toast("Copied"); try { navigator.clipboard.writeText(shareText).then(done, ()=>{ ta.select(); toast("Selected. Press copy on your device."); }); } catch(e){ ta.select(); toast("Selected. Press copy on your device."); } });
       add("div","row").appendChild(sb);
     }
@@ -1482,6 +1559,19 @@ function finish(){
   const other = document.createElement("button"); other.className="btn"; other.type="button"; other.textContent="Menu";
   other.addEventListener("click", toMenu);
   row.append(again, other);
+  if (S.room){
+    NET.st = "done";
+    again.innerHTML = NET.host ? iconHTML("play") + "Play again" : iconHTML("people") + "Back to room";
+    again.replaceWith(again.cloneNode(true)); const again2 = row.firstChild;
+    again2.addEventListener("click", ()=>{ if (NET.host) hostStart(); else showLobby(); });
+    other.innerHTML = iconHTML("leave") + "Leave room";
+    other.replaceWith(other.cloneNode(true)); row.lastChild.addEventListener("click", async ()=>{ await leaveRoom(); showMenuScreen(); });
+    const rbLabel = document.createElement("span"); rbLabel.className = "label"; rbLabel.textContent = "Room results";
+    const rb = document.createElement("div"); rb.className = "results"; rb.id = "roomBoard";
+    row.after(rbLabel, rb);
+    renderRoomBoard(); renderLiveBoard();
+    if (!NET.host) { const p = document.createElement("p"); p.style.margin = "0"; p.style.color = "var(--dim)"; p.textContent = "The next round starts for everyone when the host presses Play again."; rb.after(p); }
+  }
   // the full answer list, only shown here at the end
   add("span","label","Your answers");
   const list = add("div","results");
@@ -1503,10 +1593,8 @@ function finish(){
   setTimeout(()=>again.focus({preventScroll:true}), 60);
 }
 function toMenu(){
-  S = null; $("game").hidden = true; $("menu").hidden = false; $("topbar").hidden = true;
-  document.body.classList.add("on-menu");
-  document.documentElement.style.setProperty("--accent", "#5fe0f0");
-  renderModes(); renderWorlds(); sceneW = 0; sizeScene();
+  if (NET.room){ showLobby(); return; }
+  showMenuScreen();
 }
 
 /* =====================================================================
@@ -1628,6 +1716,7 @@ function render(t){
       if (p.life > 0.7){ g.fillStyle = "#ffffff"; g.fillRect(X - 1, Y - 1, 1, 1); }
     } else { g.fillStyle = p.c; g.fillRect(X, Y, 2, 2); }
   });
+  drawRoomMarkers(g, cyU, FW, FH);
   divers.forEach(dv=>drawDiverHD(g, (diverX(dv, t) + OX)*K + sx, (diverY(dv) - cyU)*K, (dv.moving && Math.floor(t*8) % 2 === 0) || (!dv.moving && Math.floor(t*1.5) % 2 === 0), dv.suit));
   const fdv = divers.find(d=>d.moving) || activeDiver();
   const alpha = Math.max(0, Math.min(0.7, (fdv.d - 150)/600));
@@ -1648,6 +1737,243 @@ function render(t){
 }
 
 /* =====================================================================
+   PIXEL ICONS (12x12, drawn once to data URLs)
+   ===================================================================== */
+const ICON_PAL = {K:"#0b1a2a", W:"#ffffff", Y:"#ffcc3a", y:"#b07818", O:"#ff7a3d", o:"#c4552a", R:"#ff3d5a", r:"#a81f36",
+  B:"#4aa8ff", b:"#1f5f99", C:"#7fdcff", G:"#5fe07a", g:"#2f8a50", P:"#c58cff", S:"#cfd6e0", s:"#7e8a99", N:"#8a5428", n:"#5a3418", I:"#ff8fc4", D:"#1f2d48"};
+const ICON_DEFS = {
+  helmet:["...yyyyyy...","..yYYYYYYy..",".yYYCCCCYYy.",".yYCWCCCCYy.",".yYCCCCCCYy.",".yYCCCCCCYy.",".yYYCCCCYYy.","..yYYYYYYy..","...yyYYyy...",".oOOOOOOOOo.","oOOOOOOOOOOo","oOOOOOOOOOOo"],
+  calendar:["..s......s..",".rRRRRRRRRRr",".rRRRRRRRRRr",".SWWWWWWWWWS",".SWDWDWDWDWS",".SWWWWWWWWWS",".SWDWDWRRWWS",".SWWWWWRRWWS",".SWDWDWDWDWS",".SWWWWWWWWWS",".SSSSSSSSSSS"],
+  tank:["....ssss....",".....SS.....","....SSSS....","...BBBBBB...","...BCBBBB...","...BCBBBB...","...BBBBBB...","...BBBBBB...","...BBBBBB...","...BBBBBB...","...bBBBBb...","....bbbb...."],
+  duel:[".yyy....yyy.","yCCCy..yCCCy","yCWCy..yCWCy","yCCCy..yCCCy",".yyy....yyy.","OOOOO..GGGGG","OOOOO..GGGGG","OOOOO..GGGGG",".O.O....G.G.",".O.O....G.G."],
+  bolt:["......YYY...",".....YYY....","....YYY.....","...YYY......","..YYYYYYY...","......YYY...",".....YYY....","....YYY.....","...YY.......","..Y........."],
+  globe:["...bbbbbb...","..bBBGGBBb..",".bBGGGGBBBb.",".bBBGGBBBBb.","bBBBBBBGGBBb","bBBBBBGGGGBb","bBGBBBBGGBBb","bBGGBBBBBBBb",".bBGBBBBBBb.",".bBBBBBGBBb.","..bBBBBBBb..","...bbbbbb..."],
+  signal:["............",".B........B.","B..B....B..B","B.B..WW..B.B","B.B.WWWW.B.B","B..B.WW.B..B",".B...SS...B.",".....SS.....","....SSSS....","...SSSSSS..."],
+  key:["...YYY......","..Y...Y.....","..Y...Y.....","..Y...Y.....","...YYY......","....Y.......","....Y.......","....YYY.....","....Y.......","....YY......","....Y......."],
+  crown:["............","Y....Y....Y.","YY..YYY..YY.","YYY.YYY.YYY.","YYYYYYYYYYY.","YYRYYBYYRYY.","YYYYYYYYYYY.","yyyyyyyyyyy."],
+  sound:["............",".....D......","....DD...D..","..DDDD....D.","..DDDD..D.D.","..DDDD..D.D.","..DDDD....D.","....DD...D..",".....D......"],
+  mute:["............",".....D......","....DD......","..DDDD.R...R","..DDDD..R.R.","..DDDD...R..","..DDDD..R.R.","....DD.R...R",".....D......"],
+  copy:["..DDDDDD....","..D....D....","..D.DDDDDD..","..D.D....D..","..D.D....D..","..DDD....D..","....D....D..","....D....D..","....DDDDDD.."],
+  fish:["............","......OO....","...OOOOOOO..","O.OOOOOOWKO.","OOOOoOOOOOOO","O.OOOOOOOOO.","...OOOOOOO..","......OO...."],
+  cupcake:[".....R......","....IIII....","...IIWIII...","..IIIIIIII..",".IIIIIIIIII.",".NNYNNYNNYN.","..NNYNNYNN..","..NYNNYNNY..","...NNNNNN..."],
+  flask:["....SSSS....",".....SS.....",".....SS.....",".....SS.....","....SCCS....","...SCCCCS...","..SCCWCCCS..","..SGGGGGGS..",".SGGGGGGGGS.",".SGGGWGGGGS.",".SSSSSSSSSS."],
+  palette:["...NNNNNN...","..NNNNNNNN..",".NNRNNBNNNN.",".NNNNNNNYNN.",".NGNNNNNNNN.",".NNNN..NNIN.",".NNNN..NNNN.","..NNNNNNNN..","...NNNNNNN.."],
+  dice:[".WWWWWWWWWW.",".WKWWWWWWKW.",".WWWWWWWWWW.",".WWWWKKWWWW.",".WWWWKKWWWW.",".WWWWWWWWWW.",".WKWWWWWWKW.",".WWWWWWWWWW."],
+  play:["..DD........","..DDDD......","..DDDDDD....","..DDDDDDDD..","..DDDDDDDD..","..DDDDDD....","..DDDD......","..DD........"],
+  people:["..ss....ss..",".sWWs..sWWs.",".sWWs..sWWs.","..ss....ss..",".BBBB..BBBB.","BBBBBBBBBBBB","BBBBBBBBBBBB"],
+  leave:["..DDDDD.....","..D...D.....","..D...D..D..","..D...D.DD..","..D..DDDDDD.","..D...D.DD..","..D...D..D..","..DDDDD....."],
+  menu:["............",".DDDDDDDDDD.","............","............",".DDDDDDDDDD.","............","............",".DDDDDDDDDD."],
+  trophy:[".YYYYYYYYYY.","YYYYYYYYYYYY","Y.YYYYYYYY.Y","Y.YYYYYYYY.Y",".YYYYYYYYYY.","..YYYYYYYY..","....YYYY....",".....YY.....",".....YY.....","...yyyyyy...","...yyyyyy..."],
+};
+const SEA_ICON = {wild:"fish", atlas:"globe", kitchen:"cupcake", lab:"flask", arts:"palette", mixed:"dice"};
+const MODE_ICON = {classic:"helmet", blitz:"bolt", daily:"calendar", survival:"tank", duel:"duel"};
+const iconCache = {};
+function iconURL(name){
+  if (iconCache[name]) return iconCache[name];
+  const rows = ICON_DEFS[name]; if (!rows) return "";
+  const c = document.createElement("canvas"); c.width = 12; c.height = 12;
+  drawSprite(c.getContext("2d"), rows, ICON_PAL, 0, Math.floor((12 - rows.length)/2), false);
+  return iconCache[name] = c.toDataURL();
+}
+function iconHTML(name, cls){ return `<img class="ico${cls ? " " + cls : ""}" src="${iconURL(name)}" alt="">`; }
+
+/* =====================================================================
+   ONLINE ROOMS (room capability: presence only, so everyone can play)
+   Each diver's presence: {nick, col, host, cfg, game, st, depth, idx, n, air}
+   The host's presence carries the room settings and the round to play;
+   every page derives the same topics from the round's seed.
+   ===================================================================== */
+const ROOM_MODES = ["classic", "blitz", "survival"];
+const ROOM_SEAS = ["mixed", "wild", "atlas", "kitchen", "lab", "arts"];
+const NICK_COLS = ["#ff7a3d","#5fe07a","#4aa8ff","#ff6b9a","#ffd447","#c58cff","#5fe0f0","#ff8a3d"];
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const NET = {api:null, room:null, code:"", host:false, cfg:{mode:"classic", sea:"mixed"}, gameN:0, seenN:0, peers:[], st:"menu", unsub:null, joinedAt:0};
+let myNick = "", myCol = NICK_COLS[(Math.random()*NICK_COLS.length)|0];
+try { myNick = localStorage.getItem("obscura-nick") || ""; const c = localStorage.getItem("obscura-col"); if (c) myCol = c; } catch(e){}
+if (!myNick) myNick = "Diver " + (10 + ((Math.random()*89)|0));
+function saveNick(){ try { localStorage.setItem("obscura-nick", myNick); localStorage.setItem("obscura-col", myCol); } catch(e){} }
+function cleanNick(s){ return String(s || "").replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g, "").trim().slice(0, 14); }
+function cleanCode(s){ return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5); }
+function newCode(){ let s = ""; for (let i=0; i<5; i++) s += CODE_CHARS[(Math.random()*CODE_CHARS.length)|0]; return s; }
+
+function roomApi(){
+  if (!roomApi.p) roomApi.p = (window.claude && typeof window.claude.use === "function") ? Promise.resolve(window.claude.use("room")).catch(()=>null) : Promise.resolve(null);
+  return roomApi.p;
+}
+function renderOnline(){
+  const ok = !!NET.api;
+  $("createRoomBtn").disabled = !ok; $("joinRoomBtn").disabled = !ok; $("joinCode").disabled = !ok;
+  $("onlineNote").textContent = ok
+    ? "Create a room and share its code, or type a friend's code to join. Everyone gets the same topics."
+    : "Online rooms work when the game is opened from its claude.ai link while signed in. Solo modes work everywhere.";
+}
+function setPresence(patch){ if (NET.room) NET.room.presence(patch).catch(()=>{}); }
+function myPeer(){ return NET.peers.find(p=>p.isMe && p.sameTab); }
+function hostPeer(){
+  if (NET.host) return myPeer() || null;
+  const hs = NET.peers.filter(p=>p.presence && p.presence.host === true && !(p.isMe && p.sameTab));
+  hs.sort((a,b)=>a.peer < b.peer ? -1 : 1);
+  return hs[0] || null;
+}
+function divers_(){ return NET.peers.filter(p=>p.kind === "viewer" && p.presence && typeof p.presence.nick === "string"); }
+function pState(p){ const s = p.presence.st; return s === "play" || s === "done" || s === "lobby" ? s : "lobby"; }
+function pDepth(p){ const d = Number(p.presence.depth); return Number.isFinite(d) ? Math.max(0, Math.min(99999, Math.round(d))) : 0; }
+function pCol(p){ const c = String(p.presence.col || ""); return NICK_COLS.includes(c) ? c : "#cfd6e0"; }
+function pNick(p){ return cleanNick(p.presence.nick) || "Diver"; }
+
+async function joinRoom(code, asHost){
+  code = cleanCode(code);
+  if (code.length !== 5){ toast("Room codes have 5 letters"); return; }
+  if (!NET.api){ renderOnline(); return; }
+  myNick = cleanNick($("nick").value) || myNick; saveNick();
+  if (NET.room) await leaveRoom(true);
+  let r;
+  try { r = await NET.api.join("od-" + code.toLowerCase()); }
+  catch(e){ toast(e && e.code === "limit_reached" ? "Too many rooms open. Try again." : "Could not open that room."); return; }
+  NET.room = r; NET.code = code; NET.host = asHost; NET.gameN = 0; NET.seenN = 0; NET.st = "lobby"; NET.joinedAt = Date.now();
+  NET.peers = r.peers();
+  setPresence({nick: myNick, col: myCol, host: asHost, cfg: asHost ? NET.cfg : null, game: asHost ? {n:0, seed:0} : null, st:"lobby", depth:0, idx:0, n:10, air:3});
+  NET.unsub = r.onPeers(ch=>{ NET.peers = ch.peers; onRoomPeers(); }, ()=>{ toast("The room connection ended."); leaveRoom(true); showMenuScreen(); });
+  showLobby();
+}
+async function leaveRoom(quiet){
+  if (NET.unsub){ try { NET.unsub(); } catch(e){} NET.unsub = null; }
+  if (NET.room){ try { await NET.room.leave(); } catch(e){} }
+  NET.room = null; NET.code = ""; NET.host = false; NET.st = "menu"; NET.peers = [];
+  if (!quiet) toast("You left the room");
+}
+function onRoomPeers(){
+  const h = hostPeer();
+  if (!NET.host && h && h.presence.cfg && typeof h.presence.cfg === "object"){
+    const m = h.presence.cfg.mode, s = h.presence.cfg.sea;
+    if (ROOM_MODES.includes(m) && ROOM_SEAS.includes(s)) NET.cfg = {mode:m, sea:s};
+    const g = h.presence.game;
+    if (g && Number.isInteger(g.n) && Number.isInteger(g.seed) && g.n > NET.seenN && g.n > 0 && (NET.st === "lobby" || NET.st === "done")){
+      NET.seenN = g.n; beginRoomGame(g.seed);
+    }
+  }
+  if (!$("lobby").hidden) renderLobby();
+  if (S && S.room){ renderLiveBoard(); if (S.phase === "done") renderRoomBoard(); }
+}
+function showLobby(){
+  NET.st = "lobby"; setPresence({st:"lobby"});
+  S = null;
+  $("menu").hidden = true; $("game").hidden = true; $("topbar").hidden = true; $("lobby").hidden = false;
+  document.body.classList.add("on-menu");
+  document.documentElement.style.setProperty("--accent", "#5fe0f0");
+  renderLobby(); window.scrollTo({top:0});
+}
+function showMenuScreen(){
+  S = null; $("game").hidden = true; $("lobby").hidden = true; $("menu").hidden = false; $("topbar").hidden = true;
+  document.body.classList.add("on-menu");
+  document.documentElement.style.setProperty("--accent", "#5fe0f0");
+  renderModes(); renderWorlds(); renderOnline(); sceneW = 0; sizeScene();
+}
+function renderLobby(){
+  $("roomCode").textContent = NET.code;
+  const list = $("players"); list.innerHTML = "";
+  const ds = divers_();
+  if (!ds.length){ const li = document.createElement("li"); li.textContent = "Connecting…"; list.appendChild(li); }
+  ds.forEach(p=>{
+    const li = document.createElement("li");
+    const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = pCol(p);
+    const nm = document.createElement("b"); nm.textContent = pNick(p);
+    li.append(dot, nm);
+    if (p.presence.host === true){ const c = document.createElement("img"); c.className = "ico sm"; c.src = iconURL("crown"); c.alt = "host"; c.title = "Host"; li.appendChild(c); }
+    if (p.isMe && p.sameTab){ const y = document.createElement("span"); y.className = "chip"; y.style.background = "var(--cyan)"; y.textContent = "YOU"; li.appendChild(y); }
+    const st = document.createElement("span"); st.className = "pst";
+    const s = pState(p);
+    st.textContent = s === "play" ? `diving · ${pDepth(p)}m` : s === "done" ? `finished · ${pDepth(p)}m` : "in the lobby";
+    li.appendChild(st); list.appendChild(li);
+  });
+  const h = hostPeer(), isHost = NET.host;
+  const opts = (el, items, cur, iconOf, label, pick)=>{
+    el.innerHTML = "";
+    items.forEach(id=>{
+      const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.setAttribute("aria-pressed", String(id === cur));
+      b.innerHTML = iconHTML(iconOf(id)) + `<span></span>`; b.lastChild.textContent = label(id);
+      b.disabled = !isHost; if (isHost) b.addEventListener("click", ()=>pick(id));
+      el.appendChild(b);
+    });
+  };
+  opts($("roomModes"), ROOM_MODES, NET.cfg.mode, m=>MODE_ICON[m], m=>m === "classic" ? "Race" : MODES[m].name, m=>{ NET.cfg = {...NET.cfg, mode:m}; setPresence({cfg:NET.cfg}); renderLobby(); });
+  opts($("roomSeas"), ROOM_SEAS, NET.cfg.sea, s=>SEA_ICON[s], s=>WORLDS.find(w=>w.id===s).name, s=>{ NET.cfg = {...NET.cfg, sea:s}; setPresence({cfg:NET.cfg}); renderLobby(); });
+  const modeDesc = {classic:"Race: 10 topics, 30 seconds each. Deepest diver wins.", blitz:"Blitz: 10 topics, 15 seconds each. Deepest diver wins.", survival:"Survival: endless topics, 3 air tanks each. Deepest diver wins."}[NET.cfg.mode];
+  $("startRoomBtn").hidden = !isHost;
+  $("lobbyStatus").textContent = isHost
+    ? `${modeDesc} Start when everyone is here (${ds.length} in the room).`
+    : h ? `${modeDesc} Waiting for the host to start.` : (Date.now() - NET.joinedAt > 4000 ? "No host here yet. Check the code, or ask the host to open the room." : "Looking for the host…");
+}
+function hostStart(){
+  if (!NET.host || !NET.room) return;
+  NET.gameN += 1; const seed = 1 + ((Math.random()*2e9)|0);
+  setPresence({game:{n:NET.gameN, seed}, cfg:NET.cfg});
+  beginRoomGame(seed);
+}
+function beginRoomGame(seed){
+  NET.st = "countdown";
+  const cd = $("countdown"); cd.hidden = false;
+  let n = 3; cd.textContent = n; beep(523, 0.12, "square", 0.05);
+  const tick = setInterval(()=>{
+    n--;
+    if (n > 0){ cd.textContent = n; beep(523, 0.12, "square", 0.05); return; }
+    clearInterval(tick); cd.hidden = true; beep(784, 0.2, "square", 0.05);
+    $("lobby").hidden = true;
+    NET.st = "play";
+    startRun(NET.cfg.sea, NET.cfg.mode, {seed});
+    netProgress();
+  }, 800);
+}
+function netProgress(){
+  if (!S || !S.room) return;
+  setPresence({st: S.phase === "done" ? "done" : "play", depth: S.total, idx: S.results.length, n: S.mode === "survival" ? 0 : TOPICS_PER_RUN, air: S.air});
+}
+function renderLiveBoard(){
+  const el = $("liveBoard");
+  if (!S || !S.room){ el.hidden = true; return; }
+  el.hidden = false; el.innerHTML = "";
+  const ds = divers_().slice().sort((a,b)=>pDepth(b) - pDepth(a)).slice(0, 8);
+  ds.forEach((p, i)=>{
+    const c = document.createElement("span"); c.className = "lb";
+    const dot = document.createElement("i"); dot.style.background = pCol(p);
+    const t = document.createElement("span"); t.textContent = `${i+1}. ${pNick(p)} ${pDepth(p)}m${pState(p) === "done" ? " ✓" : ""}`;
+    c.append(dot, t); if (p.isMe && p.sameTab) c.classList.add("me");
+    el.appendChild(c);
+  });
+}
+function renderRoomBoard(){
+  const el = $("roomBoard"); if (!el) return;
+  el.innerHTML = "";
+  const ds = divers_().slice().sort((a,b)=>pDepth(b) - pDepth(a));
+  ds.forEach((p, i)=>{
+    const d = document.createElement("div"); d.className = "res";
+    const n = document.createElement("span"); n.className = "n"; n.textContent = String(i+1).padStart(2, "0");
+    const q = document.createElement("span"); q.className = "q";
+    const b = document.createElement("b"); b.textContent = pNick(p); b.style.color = pCol(p);
+    const s = document.createElement("span"); s.textContent = p.isMe && p.sameTab ? "  you" : "";
+    q.append(b, s);
+    if (i === 0 && pState(p) === "done"){ const c = document.createElement("img"); c.className = "ico sm"; c.src = iconURL("trophy"); c.alt = "leader"; q.prepend(c); }
+    const c = document.createElement("span"); c.className = "chip"; const st = pState(p);
+    c.style.background = st === "done" ? "var(--cyan)" : st === "play" ? "var(--gold)" : "#9aa4b0";
+    c.textContent = st === "done" ? "FINISHED" : st === "play" ? "DIVING" : "LOBBY";
+    const m = document.createElement("span"); m.className = "m"; m.textContent = pDepth(p) + "m";
+    d.append(n, q, c, m); el.appendChild(d);
+  });
+}
+function drawRoomMarkers(g, cyU, FW, FH){
+  if (!S || !S.room || !NET.room) return;
+  divers_().forEach(p=>{
+    if (p.isMe && p.sameTab) return;
+    const st = pState(p); if (st === "lobby") return;
+    let Y = Math.round((ZERO + pDepth(p) - cyU)*K - 12), dir = 0;
+    if (Y < 30){ Y = 30; dir = -1; } else if (Y > FH - 30){ Y = FH - 30; dir = 1; }
+    const X = 14; g.fillStyle = pCol(p);
+    g.fillRect(X - 4, Y - 4, 8, 8); g.fillStyle = "#0b1a2a"; g.fillRect(X - 2, Y - 2, 4, 4); g.fillStyle = pCol(p); g.fillRect(X - 1, Y - 1, 2, 2);
+    if (dir){ g.fillStyle = pCol(p); for (let i=0; i<4; i++) g.fillRect(X - i, Y + dir*(7 + i), 1 + i*2, 1); }
+  });
+}
+
+/* =====================================================================
    INPUT
    ===================================================================== */
 $("askForm").addEventListener("submit", e=>{
@@ -1659,7 +1985,7 @@ $("askForm").addEventListener("submit", e=>{
 $("skipBtn").addEventListener("click", ()=>{ audio(); submit("", "pass"); });
 $("menuBtn").addEventListener("click", toMenu);
 $("randomBtn").addEventListener("click", ()=>startRun("mixed", MODE));
-function syncSound(){ ["soundBtn","soundBtn2"].forEach(id=>{ $(id).textContent = "Sound: " + (soundOn?"on":"off"); $(id).setAttribute("aria-pressed", String(soundOn)); }); }
+function syncSound(){ ["soundBtn","soundBtn2"].forEach(id=>{ $(id).innerHTML = iconHTML(soundOn ? "sound" : "mute") + "Sound: " + (soundOn?"on":"off"); $(id).setAttribute("aria-pressed", String(soundOn)); }); }
 ["soundBtn","soundBtn2"].forEach(id=>$(id).addEventListener("click", ()=>{
   soundOn = !soundOn; try { localStorage.setItem("obscura-sound", soundOn?"on":"off"); } catch(e){}
   syncSound(); if (soundOn) beep(660,0.08,"square",0.05);
@@ -1668,6 +1994,25 @@ syncSound();
 document.addEventListener("keydown", e=>{
   if (e.key==="Enter" && S && S.phase==="reveal" && document.activeElement !== $("answer")){ e.preventDefault(); next(); }
 });
+$("menuBtn").innerHTML = iconHTML("menu") + "Menu";
+$("createRoomBtn").innerHTML = iconHTML("signal") + "Create room";
+$("joinRoomBtn").innerHTML = iconHTML("key") + "Join room";
+$("copyCodeBtn").innerHTML = iconHTML("copy") + "Copy code";
+$("startRoomBtn").innerHTML = iconHTML("play") + "Start dive";
+$("leaveRoomBtn").innerHTML = iconHTML("leave") + "Leave room";
+$("playersLabel").insertAdjacentHTML("afterbegin", iconHTML("people", "sm") + " ");
+$("nick").value = myNick;
+$("nick").addEventListener("change", ()=>{ myNick = cleanNick($("nick").value) || myNick; $("nick").value = myNick; saveNick(); setPresence({nick: myNick}); });
+$("joinCode").addEventListener("input", ()=>{ const v = cleanCode($("joinCode").value); if (v !== $("joinCode").value) $("joinCode").value = v; });
+$("joinCode").addEventListener("keydown", e=>{ if (e.key === "Enter"){ e.preventDefault(); audio(); joinRoom($("joinCode").value, false); } });
+$("createRoomBtn").addEventListener("click", ()=>{ audio(); joinRoom(newCode(), true); });
+$("joinRoomBtn").addEventListener("click", ()=>{ audio(); joinRoom($("joinCode").value, false); });
+$("startRoomBtn").addEventListener("click", ()=>{ audio(); hostStart(); });
+$("leaveRoomBtn").addEventListener("click", async ()=>{ await leaveRoom(); showMenuScreen(); });
+$("copyCodeBtn").addEventListener("click", ()=>{ const code = NET.code; try { navigator.clipboard.writeText(code).then(()=>toast("Code copied"), ()=>toast("Code: " + code)); } catch(e){ toast("Code: " + code); } });
+setInterval(()=>{ if (!$("lobby").hidden) renderLobby(); }, 2000);
+renderOnline();
+roomApi().then(api=>{ NET.api = api; renderOnline(); });
 renderLegend(); renderModes(); renderWorlds(); sizeScene();
 requestAnimationFrame(frame);
 </script>

@@ -27,9 +27,23 @@ Small typos, plurals, "the", "Mount", "River", "Sea" and similar words are forgi
 | Mode | Rules |
 |---|---|
 | Classic | 10 topics, 30 seconds each. Best depth per sea is saved. |
+| Blitz | 10 topics, 15 seconds each. |
 | Daily Dive | The same 10 topics for everyone on a given day. The first try is scored; copy your result as an emoji grid to share. |
 | Survival | Endless topics, 25 seconds each. 3 air tanks; every miss costs one. |
 | Duel | Two players on one device take turns over 10 topics, each with their own diver. Deepest diver wins. |
+
+## Online rooms
+
+In the published claude.ai version, **Play online** lets friends dive together:
+
+1. Enter a diver name and press **Create room**. You get a 5-letter room code.
+2. Friends open the game, type the code and press **Join room**.
+3. The host picks the mode (Race, Blitz or Survival) and the sea, then presses **Start dive**. After a 3-second countdown everyone gets the same topics.
+4. During the dive a live scoreboard shows everyone's depth, and markers at the left edge show where the other divers are.
+5. The results screen ranks the room. The host's **Play again** starts the next round for everyone.
+
+Rooms use the claude.ai artifact room service, so they need the claude.ai link and a signed-in viewer. Opened as a
+local file, the game shows the solo modes only.
 
 ## Seas
 
