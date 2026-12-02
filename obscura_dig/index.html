@@ -221,7 +221,7 @@ footer{background:var(--abyss); color:#6f93b0; font-size:18px; text-align:center
   <div class="water gut">
     <div class="wrap game">
       <div class="shaft px">
-        <canvas id="view" width="128" height="192" aria-label="Your diver descending through the ocean zones"></canvas>
+        <canvas id="view" width="256" height="384" aria-label="Your diver descending through the ocean zones"></canvas>
         <div class="hud"><span class="depth" id="hudDepth">0m</span><span class="layer" id="hudLayer">SURFACE</span></div>
         <div class="pop" id="pop"></div>
       </div>
@@ -810,6 +810,10 @@ function drawSprite(g, rows, cols, x, y, flip){
   }
 }
 
+/* ---------- 32-bit look: everything is drawn at K fine pixels per game unit ---------- */
+const K = 2;
+function tint(hex, toward, a){ return rgb(mix(hexRgb(hex), toward, a)); }
+const lighten = (hex, a)=>tint(hex, [255,255,255], a), darken = (hex, a)=>tint(hex, [0,0,0], a);
 const SHIP = [
   "..........M...........",
   "..........M...........",
@@ -821,89 +825,106 @@ const SHIP = [
   ".DWDDDWDDDWDDDWDDDDDD.",
   "..DDDDDDDDDDDDDDDDDDD.",
   "...DDDDDDDDDDDDDDDDD.."];
-const CHEST = [
-  ".GGGGGGGG.",
-  "GBBBBBBBBG",
-  "GGGGYYGGGG",
-  "GBBBYYBBBG",
-  "GBBBBBBBBG",
-  "GGGGGGGGGG"];
+const CHEST_HD = [
+  "..GGGGGGGGGGGGGG..",
+  ".GBBBBBBBBBBBBBBG.",
+  "GBBbBBBBbBBBBbBBBG",
+  "GGGGGGGYYGGGGGGGGG",
+  "GBBBBBBYYBBBBBBBBG",
+  "GBBbBBBBBBBBBbBBBG",
+  "GBBBBBBBBBBBBBBBBG",
+  "GGGGGGGGGGGGGGGGGG"];
 
-function buildWorld(w, seed, depth){
-  const WH = ZERO + depth + 20;
-  const cv = document.createElement("canvas"); cv.width=WW; cv.height=WH;
+function buildWorld(w, seed, depth, k=K){
+  const WH = ZERO + depth + 20, FW = WW*k, FH = WH*k;
+  const cv = document.createElement("canvas"); cv.width = FW; cv.height = FH;
   const ctx = cv.getContext("2d");
-  const img = ctx.createImageData(WW,WH), d = img.data;
-  const sky=w.sky.map(hexRgb), wat=w.water.map(hexRgb), rock=w.rock.map(hexRgb), glow=hexRgb(w.glow);
-  const bottom = mix(wat[5],[0,0,0],0.45);
-  const wallL=[], wallR=[];
-  for (let y=0;y<WH;y++){
-    const m=y-ZERO;
-    if (m<25){ wallL.push(0); wallR.push(0); continue; }
-    const base = 1 + Math.min(1,m/1000)*15;
-    wallL.push(Math.max(0, Math.round(base + (vnoise(y*0.035,1,seed)-0.5)*12)));
-    wallR.push(Math.max(0, Math.round(base + (vnoise(y*0.035,9,seed)-0.5)*12)));
+  const img = ctx.createImageData(FW, FH), d = img.data;
+  const sky = w.sky.map(hexRgb), wat = w.water.map(hexRgb), rock = w.rock.map(hexRgb), glow = hexRgb(w.glow);
+  const bottom = mix(wat[5], [0,0,0], 0.45);
+  const wallL = new Float32Array(FH), wallR = new Float32Array(FH);
+  for (let Y=0; Y<FH; Y++){
+    const y = Y/k, m = y - ZERO;
+    if (m < 25){ wallL[Y] = 0; wallR[Y] = 0; continue; }
+    const base = 1 + Math.min(1, m/1000)*15;
+    wallL[Y] = Math.max(0, base + (vnoise(y*0.035,1,seed)-0.5)*12 + (vnoise(y*0.35,2,seed)-0.5)*1.6);
+    wallR[Y] = Math.max(0, base + (vnoise(y*0.035,9,seed)-0.5)*12 + (vnoise(y*0.35,4,seed)-0.5)*1.6);
   }
-  for (let y=0;y<WH;y++){
-    const m=y-ZERO, L=zoneOf(Math.max(0,m));
-    const s=LAYER_START[L], e=L<5 ? LAYER_START[L+1] : Math.max(1120, depth), tt=Math.max(0,(m-s)/(e-s));
-    const c0 = wat[L], c1 = L<5 ? wat[L+1] : bottom;
-    for (let x=0;x<WW;x++){
-      const p=(y*WW+x)*4; let c;
-      if (y < SURF){
-        let band = Math.floor((y/SURF)*4 + BAYER[y&3][x&3]/16 - 0.5); band=Math.max(0,Math.min(3,band));
-        c = mix(sky[0], sky[1], band/3);
-      } else {
-        let band = Math.floor(Math.min(1,tt)*4 + BAYER[y&3][x&3]/16 - 0.5); band=Math.max(0,Math.min(3,band));
-        c = y<ZERO ? wat[0] : mix(c0, c1, band/4);
-        if (m < 220){ const r=((x*2 + y) % 46 + 46) % 46; if (r<5) c = mix(c,[255,255,255], 0.13*(1-Math.max(0,m)/220)); }
-        if (hash(x,y,seed+3)>0.997 && m>0) c = mix(c,[255,255,255],0.35);
-        const wl=wallL[y], wr=wallR[y];
-        if (x < wl || x >= WW-wr){
-          const n = vnoise(x*0.3,y*0.3,seed+7)*0.7 + hash(x>>1,y>>1,seed)*0.3;
-          c = rock[n<0.4?0:n<0.68?1:2];
-          c = mix(c, wat[L], 0.25 + Math.min(0.6, Math.max(0,m)/1400));
-          if (x===wl-1 || x===WW-wr) c = mix(c,[0,0,0],0.3);
-          if (L>=3 && hash(x,y,seed+11)>0.985) c = glow;
+  for (let Y=0; Y<FH; Y++){
+    const y = Y/k, m = y - ZERO, L = zoneOf(Math.max(0, m));
+    const s = LAYER_START[L], e = L<5 ? LAYER_START[L+1] : Math.max(1120, depth);
+    const tt = Math.min(1, Math.max(0, (m - s)/(e - s)));
+    const rowC = y < SURF ? mix(sky[0], sky[1], Math.pow(y/SURF, 1.3)) : y < ZERO ? wat[0] : mix(wat[L], L<5 ? wat[L+1] : bottom, tt);
+    const fade = 0.25 + Math.min(0.6, Math.max(0, m)/1400);
+    for (let X=0; X<FW; X++){
+      const x = X/k, p = (Y*FW + X)*4;
+      let c = rowC;
+      if (y >= SURF){
+        if (m < 260){ const r = ((x*1.6 + y*0.8) % 34 + 34) % 34, ray = Math.max(0, 1 - Math.abs(r - 5)/5); if (ray > 0) c = mix(c, [255,255,255], 0.13*ray*(1 - Math.max(0, m)/260)); }
+        if (m > 0 && hash(X, Y, seed+3) > 0.9985) c = mix(c, [255,255,255], 0.45);
+        const wl = wallL[Y], wr = wallR[Y], inL = x < wl, inR = x >= WW - wr;
+        if (inL || inR){
+          const n = vnoise(x*0.55, y*0.55, seed+7)*0.55 + vnoise(x*0.16, y*0.12, seed+8)*0.45;
+          let rc = n < 0.5 ? mix(rock[2], rock[1], n*2) : mix(rock[1], rock[0], (n - 0.5)*2);
+          if (hash(X>>1, Y>>1, seed+21) > 0.93) rc = mix(rc, [0,0,0], 0.18);           // pits
+          const dist = inL ? wl - x : x - (WW - wr);
+          if (dist < 0.5) rc = mix(rc, [255,255,255], 0.32);                              // lit rim
+          else if (dist < 1.2) rc = mix(rc, [255,255,255], 0.12);
+          else if (dist > 4) rc = mix(rc, [0,0,0], Math.min(0.3, (dist - 4)*0.05));       // deeper rock is darker
+          c = mix(rc, wat[L], fade);
+          if (L >= 3 && hash(X>>1, Y>>1, seed+11) > 0.989) c = glow;
+        } else {
+          const gap = Math.min(x - wl, (WW - wr) - x);
+          if (m > 25 && gap < 2) c = mix(c, [0,0,0], 0.14*(1 - gap/2));                   // soft shadow by the walls
         }
       }
-      d[p]=c[0]; d[p+1]=c[1]; d[p+2]=c[2]; d[p+3]=255;
+      const jit = (hash(X, Y, seed+99) - 0.5)*3;
+      d[p] = c[0] + jit; d[p+1] = c[1] + jit; d[p+2] = c[2] + jit; d[p+3] = 255;
     }
   }
-  ctx.putImageData(img,0,0);
-  let rs = seed*7+1; const rnd = ()=>{ rs = (Math.imul(rs,1103515245)+12345)>>>0; return rs/4294967296; };
-  const plantDark = rgb(mix(hexRgb(w.plant),[0,0,0],0.3));
-  for (let k=0;k<40;k++){
-    const y = ZERO + 30 + (rnd()*320)|0, left = rnd()<0.5;
-    const x = left ? wallL[y] : WW-wallR[y]-1;
-    if (rnd()<0.55){
-      const len = 5+(rnd()*14)|0;
-      for (let i=0;i<len;i++) px(ctx, x + (left?1:-1)*Math.round(Math.sin(i*0.6+k)*1+1), y-i, i%3?w.plant:plantDark);
+  ctx.putImageData(img, 0, 0);
+  let rs = seed*7 + 1; const rnd = ()=>{ rs = (Math.imul(rs, 1103515245) + 12345) >>> 0; return rs / 4294967296; };
+  const plantDark = darken(w.plant, 0.35), plantLight = lighten(w.plant, 0.25);
+  // kelp and coral on the walls of the bright zones
+  for (let n=0; n<46; n++){
+    const yU = ZERO + 30 + rnd()*320, Y = Math.round(yU*k), left = rnd() < 0.5;
+    const X = Math.round((left ? wallL[Y] : WW - wallR[Y])*k) + (left ? 0 : -1), dir = left ? 1 : -1;
+    if (rnd() < 0.55){
+      const len = Math.round((10 + rnd()*26)*k/2);
+      for (let i=0; i<len; i++){
+        const sw = Math.round(Math.sin(i*0.22 + n)*2*k/2);
+        px(ctx, X + dir*(1 + sw), Y - i, i % 7 === 0 ? plantDark : w.plant, 2, 1);
+        px(ctx, X + dir*(1 + sw), Y - i, plantLight);
+        if (i % 9 === 4) px(ctx, X + dir*(3 + sw), Y - i, w.plant, 3, 2);
+      }
     } else {
-      const c = w.life[(rnd()*w.life.length)|0];
-      for (let i=0;i<6;i++) px(ctx, x+(left?1:-1)*((rnd()*3)|0), y-((rnd()*4)|0), c);
+      const c = w.life[(rnd()*w.life.length)|0], cd = darken(c, 0.3), cl = lighten(c, 0.35);
+      for (let b=0; b<4; b++){
+        const bx = X + dir*(1 + b*2), h = 3 + ((rnd()*6)|0);
+        px(ctx, bx, Y - h, cd, 1, h);
+        px(ctx, bx - 1, Y - h - 2, c, 3, 3); px(ctx, bx, Y - h - 2, cl);
+      }
     }
   }
-  for (let k=0;k<Math.round(depth/18);k++){ const y = ZERO + 360 + (rnd()*(depth-360))|0, x = 10+(rnd()*108)|0; px(ctx,x,y,w.glow); }
-  // sunken ship resting against the left wall in the midnight zone
-  const sy = ZERO + 420, sx = Math.max(2, wallL[sy]-3);
-  const shipC = rgb(mix(hexRgb(w.rock[2]),[0,0,0],0.35));
-  drawSprite(ctx, SHIP, {D:shipC, W:w.glow, M:"#5a4a3a", S:"rgba(220,220,200,.35)"}, sx, sy-10, false);
-  // seabed and treasure
-  const bedC = rgb(mix(hexRgb(w.rock[2]),[0,0,0],0.5));
-  for (let x=0;x<WW;x++){ const h = 6 + Math.round(vnoise(x*0.1,4,seed)*6); px(ctx,x,WH-h,bedC,1,h); }
-  drawSprite(ctx, CHEST, {G:"#ffd447", B:"#7a4a24", Y:"#fff3b0"}, 82, WH-16, false);
-  for (let i=0;i<5;i++) px(ctx, 80+((rnd()*14)|0), WH-10-((rnd()*3)|0), "#ffd447");
+  // glowing specks with a soft halo in the deep
+  const halo = rgb(mix(glow, wat[4], 0.55));
+  for (let n=0; n<Math.round(depth/16); n++){
+    const X = Math.round((10 + rnd()*108)*k), Y = Math.round((ZERO + 360 + rnd()*(depth - 360))*k);
+    px(ctx, X-1, Y-1, halo, 4, 4); px(ctx, X, Y, w.glow, 2, 2);
+  }
+  // sunken ship in the midnight zone
+  const sy = ZERO + 420, sx = Math.max(2, wallL[Math.round(sy*k)] - 3);
+  ctx.save(); ctx.scale(k, k);
+  drawSprite(ctx, SHIP, {D:darken(w.rock[2], 0.4), W:w.glow, M:"#5a4a3a", S:"rgba(220,220,200,.3)"}, sx, sy - 10, false);
+  ctx.restore();
+  // sea bed and treasure
+  const bedC = darken(w.rock[2], 0.5), bedL = darken(w.rock[1], 0.35);
+  for (let X=0; X<FW; X++){ const h = Math.round((6 + vnoise(X/k*0.1, 4, seed)*6)*k); px(ctx, X, FH - h, bedC, 1, h); px(ctx, X, FH - h, bedL, 1, 1); }
+  drawSprite(ctx, CHEST_HD, {G:"#ffd447", B:"#8a5428", b:"#6a3e1c", Y:"#fff3b0"}, 82*k, FH - 12*k - 8, false);
+  for (let i=0; i<7; i++){ const cx = 80*k + ((rnd()*26)|0), cy = FH - 12*k - ((rnd()*3)|0); px(ctx, cx, cy, "#ffd447", 2, 2); px(ctx, cx, cy, "#fff3b0"); }
   return cv;
 }
-
-/* ---------- sea creatures ---------- */
-const SPR = {
-  turtle:{rows:["..SSS...",".SPSPS.H","SSSSSSHH",".F...F.."], cols:{S:"#4f9a5a",P:"#2f6a3a",H:"#9fd27a",F:"#7fbf6a"}},
-  shark:{rows:["......D.......",".....DD.......","D..DDDDDDDDD..","DDDDDDDDDDDEDD","D..LLLLLLLLLL.",".....D..D....."], cols:{D:"#5f7488",L:"#c8d4de",E:"#0b1a2a"}},
-  whale:{rows:["........DDDDDDDDD.......","....DDDDDDDDDDDDDDDD....","D.DDDDDDDDDDDDDDDDDDDD..","DDDDDDDDDDDDDDDDDDDDEDDD","D.DDLLLLLLLLLLLLLLLLLDD.","....LLLLLLLLLLLLLLLL....","........DD.............."], cols:{D:"#3a5a7a",L:"#9fb8cc",E:"#0b1a2a"}},
-  angler:{rows:["......G.",".....D..",".DDDDDD.","DDDDDEDT","DDDDDDDT",".DDDDDD."], cols:{D:"#2a2440",E:"#ff6060",T:"#ffffff",G:"#ffe066"}},
-};
+/* ---------- sea creatures (detailed sprites, drawn in fine pixels) ---------- */
 function spawnCreatures(w, depth){
   const out=[], n = Math.round(46*depth/1100);
   for (let i=0;i<n;i++){
@@ -920,62 +941,182 @@ function spawnCreatures(w, depth){
   }
   return out;
 }
-function drawCreature(g, k, cy, t){
-  const bob = k.type==="jelly" ? Math.sin(t*1.5+k.ph)*2 : k.type==="whale" ? Math.sin(t*0.6+k.ph)*1.5 : 0;
-  const x = Math.round(k.x), y = Math.round(k.y - cy + bob);
-  if (y < -10 || y > H+10) return;
+const SPRITE_CACHE = new Map();
+function spriteCanvas(key, rows, cols){
+  let e = SPRITE_CACHE.get(key); if (e) return e;
+  const w = Math.max(...rows.map(r=>r.length)), h = rows.length;
+  const mk = flip=>{ const c = document.createElement("canvas"); c.width = w; c.height = h; drawSprite(c.getContext("2d"), rows, cols, 0, 0, flip); return c; };
+  e = [mk(false), mk(true)]; SPRITE_CACHE.set(key, e); return e;
+}
+function proceduralCanvas(key, w, h, paint){
+  let e = SPRITE_CACHE.get(key); if (e) return e;
+  const a = document.createElement("canvas"); a.width = w; a.height = h; paint(a.getContext("2d"));
+  const b = document.createElement("canvas"); b.width = w; b.height = h; const bx = b.getContext("2d"); bx.translate(w, 0); bx.scale(-1, 1); bx.drawImage(a, 0, 0);
+  e = [a, b]; SPRITE_CACHE.set(key, e); return e;
+}
+const FISH_HD = [
+  ".....FF.....",
+  "..BBBBBBB...",
+  "TBBBBBBBBBB.",
+  "TTBLLBBBBWEB",
+  "TBBLLLLLBBBB",
+  "..BBBBBBBB..",
+  ".....FF....."];
+const DEEPFISH_HD = [
+  "........ G..",
+  "......D.....",
+  "..DDDDDDD...",
+  "TDDDDDDDDDD.",
+  "TTDDDDDDDRDD",
+  "TDDDDDDDDDDD",
+  "..DDDDDDDD..",
+  ".....FF....."];
+const TURTLE_HD = [
+  "....SSSSSS......",
+  "..SSPPSSPPSS....",
+  ".SPPSSPPSSPPS.HH",
+  "SSSSSSSSSSSSSHHE",
+  "SYYYYYYYYYYYSHHH",
+  ".FF.......FF..H.",
+  "FFF.......FFF..."];
+const SHARK_HD = [
+  "............DD..............",
+  "...........DDDD.............",
+  "..........DDDDDD............",
+  "D.......DDDDDDDDDDDDDD......",
+  "DD...DDDDDDDDDDDDDDDDDDDD...",
+  "DDDDDDDDDDDDDDDDGDGDDDDEDD..",
+  "DDDDDDDDDDDDDDDDGDGDDDDDDDDD",
+  "DD...LLLLLLLLLLLLLLLLLLLLLL.",
+  "D.......LLLLLLLLLLLLLLLLLL..",
+  "...........DD.......DD......",
+  "............D........D......"];
+const ANGLER_HD = [
+  "..........G...",
+  ".........D....",
+  "........D.....",
+  "..DDDDDDDD....",
+  ".DDDDDDDDDDD..",
+  "DDDDDDDDDRDDT.",
+  "DDDDDDDDDDDTT.",
+  "DDDDDDDDDDTTT.",
+  ".DDDDDDDDDDD..",
+  "..DDDDDDDD....",
+  "...FF..FF....."];
+const DOLPHIN_HD = [
+  "......DD........",
+  ".....DDD........",
+  "..DDDDDDDDDDD...",
+  "DDDDDDDDDDDDDDE.",
+  "DD..LLLLLLLLLDDD",
+  "D......LLLLL....",
+  "......D........."];
+function whaleSprite(){
+  return proceduralCanvas("whale", 50, 17, x=>{
+    for (let yy=0; yy<17; yy++) for (let xx=0; xx<50; xx++){
+      const dx = (xx - 28)/21, dy = (yy - 8)/6.6, inBody = dx*dx + dy*dy <= 1;
+      const tail = (xx < 9 && Math.abs(yy - 8) <= 1) || (xx < 5 && Math.abs(yy - 8) >= 2 && Math.abs(yy - 8) <= 7 - xx);
+      if (!inBody && !tail) continue;
+      let c = "#3a5a7a";
+      if (inBody && yy >= 10){ c = (yy % 2 === 0) ? "#7f98ae" : "#9fb8cc"; }
+      if (inBody && yy <= 3) c = "#4c6e90";
+      px(x, xx, yy, c);
+    }
+    px(x, 42, 7, "#0b1a2a", 2, 1); px(x, 32, 13, "#2c4a66", 4, 2); px(x, 34, 15, "#2c4a66", 3, 1);
+  })[0];
+}
+function drawCreatureAt(g, k, X, Y, t){
   const flip = k.vx < 0;
-  if (k.type==="jelly"){
-    px(g,x-1,y,k.c,4,1); px(g,x-2,y+1,k.c,6,2);
-    const f = Math.floor(t*4+k.ph)%2;
-    for (let i=0;i<3;i++) px(g,x-1+i*2+(i===1?0:f), y+3, k.c,1,2+((i+f)%2));
-    return;
+  let spr = null;
+  if (k.type === "jelly"){
+    const c = k.c, cl = lighten(c, 0.45), cd = darken(c, 0.25);
+    g.globalAlpha = 0.88;
+    for (let r=0; r<6; r++){ const hw = Math.round(7*Math.sqrt(1 - Math.pow((5.5 - r)/6, 2))); px(g, X - hw, Y + r - 6, r === 5 ? cd : c, hw*2, 1); }
+    px(g, X - 4, Y - 5, cl, 2, 1); px(g, X - 5, Y - 4, cl, 1, 1);
+    for (let i=0; i<5; i++){ const bx = X - 5 + i*2.5; for (let j=0; j<9 + (i%2)*3; j++) px(g, bx + Math.round(Math.sin(t*3 + i + j*0.5)*1.2), Y + j, i % 2 ? c : cl); }
+    g.globalAlpha = 1; return;
   }
-  if (SPR[k.type]){
-    const s = SPR[k.type], cols = k.type==="angler" ? {...s.cols, G:k.glow} : s.cols;
-    drawSprite(g, s.rows, cols, x - (s.rows[0].length>>1), y - (s.rows.length>>1), flip);
-    return;
-  }
-  const dir = k.vx>0 ? 1 : -1, body = k.deep ? "#1c2238" : k.c;
-  px(g,x-2,y,body,5,2); px(g,x-1,y-1,body,3,1);
-  px(g, dir>0 ? x-4 : x+3, y-1, body, 2, 1); px(g, dir>0 ? x-4 : x+3, y+1, body, 2, 1); px(g, dir>0 ? x-3 : x+3, y, body);
-  px(g, dir>0 ? x+1 : x-1, y, "#0b1a2a");
-  if (k.deep){ px(g, x+dir*4, y-2, k.c); px(g, x+dir*3, y-2, "#3a4060"); }
+  if (k.type === "fish"){
+    spr = k.deep ? spriteCanvas("deep" + k.c, DEEPFISH_HD, {D:"#1c2238", T:"#151a2c", F:"#2a3050", R:"#ff6060", G:k.c})
+                 : spriteCanvas("fish" + k.c, FISH_HD, {B:k.c, L:lighten(k.c, 0.45), T:darken(k.c, 0.25), F:darken(k.c, 0.3), W:"#ffffff", E:"#0b1a2a"});
+  } else if (k.type === "turtle") spr = spriteCanvas("turtle", TURTLE_HD, {S:"#4f9a5a", P:"#2f6a3a", H:"#9fd27a", E:"#0b1a2a", Y:"#d8e8a0", F:"#7fbf6a"});
+  else if (k.type === "shark") spr = spriteCanvas("shark", SHARK_HD, {D:"#5f7488", L:"#c8d4de", E:"#0b1a2a", G:"#4a5d70"});
+  else if (k.type === "angler") spr = spriteCanvas("angler" + k.glow, ANGLER_HD, {D:"#2a2440", R:"#ff6060", T:"#ffffff", G:k.glow, F:"#3a3458"});
+  else if (k.type === "whale"){ const a = whaleSprite(); spr = SPRITE_CACHE.get("whale"); }
+  else if (k.type === "dolphin") spr = spriteCanvas("dolphin", DOLPHIN_HD, {D:"#6f8fa8", L:"#d8e4ec", E:"#0b1a2a"});
+  if (!spr) return;
+  const img = spr[flip ? 1 : 0];
+  g.drawImage(img, Math.round(X - img.width/2), Math.round(Y - img.height/2));
+}
+function drawCreature(g, k, cyU, t){
+  const bob = k.type==="jelly" ? Math.sin(t*1.5+k.ph)*2 : k.type==="whale" ? Math.sin(t*0.6+k.ph)*1.5 : 0;
+  const X = k.x*K, Y = (k.y - cyU + bob)*K;
+  if (Y < -40 || Y > H*K + 40) return;
+  drawCreatureAt(g, k, X, Y, t);
 }
 
 /* ---------- diver & boat ---------- */
-const DIVER = ["..HHH..",".HGGGH.",".HGWGH.","..HHH..",".OOOOO.","OOOOOOO","O.OOO.O","..OOO..","..O.O..","..O.O..",".FF.FF."];
-function drawDiver(g, x, y, kick, suit){
-  const cols = {H:"#e0a030",G:"#7fdcff",W:"#ffffff",O:suit,F:"#ffd447"};
-  const ox = Math.round(x)-3, oy = Math.round(y)-11;
-  for (let r=0;r<DIVER.length;r++) for (let c=0;c<7;c++){
-    const ch = DIVER[r][c]; if (ch===".") continue;
-    g.fillStyle = cols[ch];
-    g.fillRect(ox + c + (r===10 && kick ? (c<3?-1:1) : 0), oy + r, 1, 1);
+const DIVER_HD = [
+  "....HHHHHH....",
+  "...HHHHHHHH...",
+  "..HHGGGGGGHH..",
+  "..HGGWWGGGGH..",
+  "..HGGWGGGGGH..",
+  "..HGGGGGGGGH..",
+  "..HHGGGGGGHH..",
+  "...HHHHHHHH...",
+  "....HRRRRH....",
+  "..OOOOOOOOOO..",
+  ".OOOOTTTTOOOO.",
+  "OOOOOTTTTOOOOO",
+  "OO.OOOOOOOO.OO",
+  "KK.OOOOOOOO.KK",
+  "...OOOBBOOO...",
+  "...OOO..OOO...",
+  "...OOO..OOO...",
+  "...OOO..OOO...",
+  "...DDD..DDD...",
+  "..FFFF..FFFF..",
+  ".FFFFF..FFFFF.",
+  "FFFFF....FFFFF"];
+function drawDiverHD(g, X, Y, kick, suit){
+  const cols = {H:"#e0a030", R:"#b07818", G:"#7fdcff", W:"#ffffff", O:suit, T:darken(suit, 0.22), K:"#3a3a4a", B:"#2b3550", D:"#2b3550", F:"#ffd447"};
+  const ox = Math.round(X) - 7, oy = Math.round(Y) - 22;
+  for (let r=0; r<DIVER_HD.length; r++){
+    const shift = r >= 19 && kick ? (r === 21 ? 1 : 0) : 0;
+    for (let c=0; c<14; c++){
+      const ch = DIVER_HD[r][c]; if (ch === ".") continue;
+      g.fillStyle = cols[ch];
+      g.fillRect(ox + c + (shift ? (c < 7 ? -shift : shift) : 0), oy + r, 1, 1);
+    }
   }
 }
-function drawBoat(g, bx, by, t, twin){
-  px(g,bx-10,by-3,"#f4f4f4",21,1);
-  px(g,bx-10,by-2,"#e85a4f",21,1);
-  px(g,bx-9,by-1,"#e85a4f",19,1);
-  px(g,bx-8,by,"#1f2d48",17,1);
-  px(g,bx-7,by+1,"#1f2d48",15,1);
-  px(g,bx-7,by-9,"#1f2d48",7,1);
-  px(g,bx-7,by-8,"#f4f4f4",7,5);
-  px(g,bx-5,by-7,"#5fd0f0",2,2); px(g,bx-2,by-7,"#5fd0f0",2,2);
-  px(g,bx+3,by-16,"#6b4a2b",1,13);
-  const f = Math.floor(t*5)%2;
-  px(g,bx+4,by-16,"#ff3d5a",4,1); px(g,bx+4,by-15,"#ff3d5a",5,1); px(g,bx+4,by-14,"#ff3d5a",3+f,1);
-  px(g,bx+3,by-9,"#cfd6e0",7,1); px(g,bx+9,by-9,"#cfd6e0",1,2);
-  if (twin){ px(g,bx-10,by-11,"#cfd6e0",1,8); px(g,bx-10,by-11,"#cfd6e0",3,1); }
+const ROPE_TIP_R = {dx:19, dy:-15}, ROPE_TIP_L = {dx:-20, dy:-21};
+function drawBoatHD(g, X, Y, t, twin){
+  X = Math.round(X); Y = Math.round(Y);
+  const hull = [[-21,42,"#ffffff"],[-21,42,"#ff6a5e"],[-20,40,"#e85a4f"],[-19,38,"#e85a4f"],[-18,36,"#d24a40"],[-17,34,"#1f2d48"],[-15,30,"#1f2d48"],[-13,26,"#16223a"]];
+  hull.forEach(([a,w,c],i)=>px(g, X + a, Y - 5 + i, c, w, 1));
+  px(g, X + 18, Y - 7, "#ffffff", 5, 1); px(g, X + 19, Y - 6, "#ff6a5e", 4, 1);
+  [-12, -4, 4].forEach(dx=>{ px(g, X + dx, Y - 3, "#cfd6e0", 3, 2); px(g, X + dx + 1, Y - 3, "#5fd0f0"); });
+  px(g, X - 15, Y - 18, "#1f2d48", 16, 2);
+  px(g, X - 14, Y - 16, "#f4f4f4", 14, 11); px(g, X - 14, Y - 16, "#ffffff", 14, 1); px(g, X - 1, Y - 16, "#d8e0ea", 1, 11);
+  px(g, X - 12, Y - 14, "#5fd0f0", 4, 4); px(g, X - 6, Y - 14, "#5fd0f0", 4, 4);
+  px(g, X - 12, Y - 14, "#c8f4ff", 2, 1); px(g, X - 6, Y - 14, "#c8f4ff", 2, 1);
+  px(g, X - 13, Y - 9, "#ff3d5a", 3, 3); px(g, X - 12, Y - 8, "#ffffff");                 // life ring
+  px(g, X + 6, Y - 36, "#6b4a2b", 2, 31); px(g, X + 6, Y - 36, "#8a6a40", 1, 31);
+  for (let i=0; i<11; i++){ const off = Math.round(Math.sin(t*6 - i*0.6)); px(g, X + 8 + i, Y - 36 + off, i < 2 ? "#d82a48" : "#ff3d5a", 1, i > 8 ? 5 : 6); }
+  px(g, X + 6, Y - 19, "#cfd6e0", 14, 2); px(g, X + 6, Y - 18, "#9aa4b0", 14, 1); px(g, X + 18, Y - 19, "#cfd6e0", 2, 4);
+  if (twin){ px(g, X - 21, Y - 23, "#cfd6e0", 2, 18); px(g, X - 21, Y - 23, "#cfd6e0", 6, 2); }
 }
 function waveAt(x,t){ return Math.round(Math.sin(x*0.22+t*2.2)*1.2 + Math.sin(x*0.07-t*1.3)*0.8); }
-function drawWaves(g, w, surfY, t, width){
-  const skyC = w.sky[1], top = w.water[0];
-  for (let x=0;x<width;x++){
-    const wv = waveAt(x,t), yy = surfY + wv;
-    if (wv < 0) px(g,x,yy,top,1,-wv); else if (wv > 0) px(g,x,surfY,skyC,1,wv);
-    px(g,x,yy, wv<=-1 ? "#ffffff" : "rgba(255,255,255,.55)");
+function waveF(xf, t){ return Math.round(Math.sin(xf*0.11 + t*2.2)*2.2 + Math.sin(xf*0.035 - t*1.3)*1.5); }
+function drawWavesHD(g, skyLow, waterTop, surfY, t, width){
+  const foam = "#ffffff", soft = "rgba(255,255,255,.45)";
+  for (let x=0; x<width; x++){
+    const wv = waveF(x, t), yy = surfY + wv;
+    if (wv < 0) px(g, x, yy, waterTop, 1, -wv); else if (wv > 0) px(g, x, surfY, skyLow, 1, wv);
+    px(g, x, yy, wv <= -2 ? foam : soft);
+    if (wv <= -3) px(g, x, yy + 1, soft);
   }
 }
 
@@ -1062,7 +1203,7 @@ function renderWorlds(){
     const b = document.createElement("button");
     b.className="world"; b.type="button"; b.style.setProperty("--wc", w.accent);
     const cv = document.createElement("canvas"); cv.width=26; cv.height=56;
-    const wc = previews[w.id] || (previews[w.id] = buildWorld(w, 7, 1100));
+    const wc = previews[w.id] || (previews[w.id] = buildWorld(w, 7, 1100, 1));
     const pc = cv.getContext("2d");
     pc.drawImage(wc, 51, 10, 26, 40, 0, 0, 26, 12);
     pc.drawImage(wc, 51, 50, 26, wc.height-50, 0, 12, 26, 44);
@@ -1076,61 +1217,93 @@ function renderWorlds(){
   });
 }
 
-/* ---------- animated menu scene ---------- */
+/* ---------- animated menu scene (32-bit look, 2 CSS px per pixel) ---------- */
 const scene = $("scene"), sg = scene.getContext("2d");
-let sceneBg = null, sceneFish = [], sceneW = 0, sceneH = 0, gulls = [], dolphin = {t:-1};
-const SC = { skyTop:"#a9dcf5", skyLow:"#e8f7fd", seaTop:"#62c8ea", seaBot:"#1f86bb" };
+let sceneBg = null, sceneFish = [], sceneW = 0, sceneH = 0, gulls = [], dolphin = {t:-1}, clouds = [];
+const SC = { skyTop:"#8fd0f2", skyLow:"#eaf8fe", seaTop:"#62c8ea", seaBot:"#1f86bb" };
+function cloudSprite(w, h, seed){
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d");
+  const blobs = []; let rs = seed; const rnd = ()=>{ rs = (Math.imul(rs, 1103515245) + 12345) >>> 0; return rs/4294967296; };
+  for (let i=0; i<6; i++) blobs.push([w*0.15 + rnd()*w*0.7, h*0.45 + rnd()*h*0.3, h*0.22 + rnd()*h*0.25]);
+  blobs.push([w*0.5, h*0.4, h*0.38]);
+  for (let yy=0; yy<h; yy++) for (let xx=0; xx<w; xx++){
+    let best = -1;
+    for (const [bx,by,r] of blobs){ const d = Math.hypot(xx - bx, yy - by)/r; if (d < 1) best = Math.max(best, (by - yy)/r); }
+    if (best === -1 || yy > h*0.82) continue;
+    px(x, xx, yy, best > 0.25 ? "#ffffff" : best > -0.35 ? "#f2f9fd" : "#d6ebf6");
+  }
+  return c;
+}
 function sizeScene(){
-  const ps = window.innerWidth < 600 ? 3 : 4;
+  const ps = 2;
   const w = Math.ceil(scene.clientWidth/ps), h = Math.ceil(scene.clientHeight/ps);
   if (!w || !h || (w===sceneW && h===sceneH)) return;
   sceneW = scene.width = w; sceneH = scene.height = h;
-  const bg = document.createElement("canvas"); bg.width=w; bg.height=h; const c = bg.getContext("2d");
-  const img = c.createImageData(w,h), d = img.data, hz = Math.round(h*(window.innerWidth < 600 ? 0.46 : 0.66));
-  const st=hexRgb(SC.skyTop), sl=hexRgb(SC.skyLow), wt=hexRgb(SC.seaTop), wb=hexRgb(SC.seaBot);
-  for (let y=0;y<h;y++) for (let x=0;x<w;x++){
+  const bg = document.createElement("canvas"); bg.width = w; bg.height = h; const c = bg.getContext("2d");
+  const img = c.createImageData(w, h), d = img.data, hz = Math.round(h*(window.innerWidth < 600 ? 0.46 : 0.64));
+  const st = hexRgb(SC.skyTop), sl = hexRgb(SC.skyLow), wt = hexRgb(SC.seaTop), wb = hexRgb(SC.seaBot);
+  for (let y=0; y<h; y++) for (let x=0; x<w; x++){
     let col;
-    if (y<hz){ let b=Math.floor((y/hz)*5 + BAYER[y&3][x&3]/16 - 0.5); b=Math.max(0,Math.min(4,b)); col=mix(st,sl,b/4); }
-    else { const tt=(y-hz)/(h-hz); let b=Math.floor(tt*5 + BAYER[y&3][x&3]/16 - 0.5); b=Math.max(0,Math.min(4,b)); col=mix(wt,wb,b/4);
-      const r=((x*2+y)%40+40)%40; if (r<4 && tt<0.8) col=mix(col,[255,255,255],0.12*(1-tt)); }
-    const p=(y*w+x)*4; d[p]=col[0]; d[p+1]=col[1]; d[p+2]=col[2]; d[p+3]=255;
+    if (y < hz) col = mix(st, sl, Math.pow(y/hz, 1.4));
+    else {
+      const tt = (y - hz)/(h - hz); col = mix(wt, wb, Math.pow(tt, 0.8));
+      if (y - hz < 3) col = mix(col, [255,255,255], 0.3 - (y - hz)*0.1);
+      const r = ((x*1.4 + y*0.7) % 46 + 46) % 46, ray = Math.max(0, 1 - Math.abs(r - 6)/6);
+      if (ray > 0 && tt < 0.85) col = mix(col, [255,255,255], 0.1*ray*(1 - tt));
+    }
+    const jit = (hash(x, y, 5) - 0.5)*2.5, p = (y*w + x)*4;
+    d[p] = col[0] + jit; d[p+1] = col[1] + jit; d[p+2] = col[2] + jit; d[p+3] = 255;
   }
-  c.putImageData(img,0,0);
-  const sx = w-Math.max(22, Math.round(w*0.12)), sy = Math.max(14, Math.round(h*0.1));
-  for (let yy=-7;yy<=7;yy++) for (let xx=-7;xx<=7;xx++){ const r=Math.sqrt(xx*xx+yy*yy); if (r<=7) px(c,sx+xx,sy+yy, r>5.6?"#ffe27a":"#fff3b0"); }
-  for (let i=0;i<8;i++){ const a=i/8*Math.PI*2; px(c, sx+Math.round(Math.cos(a)*10), sy+Math.round(Math.sin(a)*10), "#ffe27a", 2, 2); }
+  c.putImageData(img, 0, 0);
+  // distant islands on the horizon
+  const isl = rgb(mix(sl, [90,150,180], 0.45)), isl2 = rgb(mix(sl, [90,150,180], 0.3));
+  [[0.08, 34, 7, isl2], [0.2, 22, 5, isl], [0.86, 40, 6, isl2]].forEach(([fx, wd, ht, col])=>{
+    const cx = Math.round(fx*w);
+    for (let i=-wd/2; i<wd/2; i++){ const hh = Math.round(ht*Math.cos(i/(wd/2)*Math.PI/2)); px(c, cx + i, hz - hh, col, 1, hh); }
+  });
+  px(c, Math.round(0.2*w) + 2, hz - 13, isl, 1, 9);
+  [[-4,-1],[-3,-2],[-2,-2],[2,-2],[3,-2],[4,-1],[-1,-3],[1,-3]].forEach(([a,b])=>px(c, Math.round(0.2*w) + 2 + a, hz - 13 + b, isl));
+  // sun with a soft glow
+  const sx = w - Math.max(34, Math.round(w*0.13)), sy = Math.max(22, Math.round(h*0.13));
+  for (let yy=-22; yy<=22; yy++) for (let xx=-22; xx<=22; xx++){
+    const r = Math.hypot(xx, yy);
+    if (r <= 11) px(c, sx + xx, sy + yy, r > 9.5 ? "#ffe27a" : (xx + yy < -6 ? "#fffbe0" : "#fff3b0"));
+    else if (r <= 22 && hash(xx, yy, 3) < (22 - r)/22*0.5) px(c, sx + xx, sy + yy, "rgba(255,240,170,.55)");
+  }
   sceneBg = bg; sceneBg.hz = hz;
-  sceneFish = Array.from({length:Math.max(4, Math.round(w/35))}, (_,i)=>({type:i===1?"turtle":"fish", x:Math.random()*w, y:hz+8+Math.random()*(h-hz-14), vx:(Math.random()<.5?-1:1)*(i===1?3:4+Math.random()*8), c:["#ffd447","#ff6b9a","#ffffff","#ff8a3d"][i%4], ph:Math.random()*6}));
-  gulls = Array.from({length:3}, (_,i)=>({x:Math.random()*w, y:Math.round(hz*(0.45+i*0.12)), vx:6+i*2, ph:i}));
+  clouds = [[0.1, 0.3, 46, 18, 1, 0.9], [0.5, 0.17, 64, 22, 2, 0.6], [0.78, 0.38, 38, 15, 3, 1.1], [0.3, 0.5, 30, 12, 4, 1.3]]
+    .map(([fx, fy, cw, ch, s, sp])=>({img: cloudSprite(cw, ch, s*977), fx, fy, sp}));
+  sceneFish = Array.from({length:Math.max(5, Math.round(w/60))}, (_,i)=>({type: i===1 ? "turtle" : "fish", x:Math.random()*w, y:hz + 16 + Math.random()*(h - hz - 30), vx:(Math.random()<.5?-1:1)*(i===1 ? 4 : 6 + Math.random()*10), c:["#ffd447","#ff6b9a","#ffffff","#ff8a3d","#5fe0f0"][i%5], ph:Math.random()*6}));
+  gulls = Array.from({length:4}, (_,i)=>({x:Math.random()*w, y:Math.round(hz*(0.35 + i*0.11)), vx:8 + i*3, ph:i}));
 }
 function drawScene(t){
   if (!sceneBg) return;
-  const w=sceneW, h=sceneH, hz=sceneBg.hz;
-  sg.drawImage(sceneBg,0,0);
-  [[0.12,0.34,1],[0.55,0.22,0.7],[0.82,0.4,1.2]].forEach(([fx,fy,sp])=>{
-    const x = ((fx*w + t*sp*2.2) % (w+40)) - 20, y = Math.round(fy*hz);
-    px(sg,x,y,"#ffffff",16,3); px(sg,x+3,y-2,"#ffffff",8,2); px(sg,x+2,y+3,"rgba(255,255,255,.55)",13,1);
+  const w = sceneW, h = sceneH, hz = sceneBg.hz;
+  sg.imageSmoothingEnabled = false;
+  sg.drawImage(sceneBg, 0, 0);
+  clouds.forEach(cl=>{ const x = ((cl.fx*w + t*cl.sp*3) % (w + 80)) - 60; sg.drawImage(cl.img, Math.round(x), Math.round(cl.fy*hz)); });
+  gulls.forEach(gl=>{
+    const x = Math.round(((gl.x + t*gl.vx) % (w + 30)) - 15), y = gl.y + Math.round(Math.sin(t*2 + gl.ph)*3), up = Math.floor(t*5 + gl.ph) % 2;
+    const rows = up ? ["D.....D", ".D...D.", "..DWD.."] : ["..DWD..", ".D...D.", "D.....D"];
+    drawSprite(sg, rows, {D:"#2c4a66", W:"#ffffff"}, x - 3, y - 1, false);
   });
-  gulls.forEach(gl=>{ const x = ((gl.x + t*gl.vx) % (w+20)) - 10, y = gl.y + Math.round(Math.sin(t*2+gl.ph)*2), f = Math.floor(t*4+gl.ph)%2;
-    px(sg,x,y,"#2c4a66"); px(sg,x-1,y-1+f,"#2c4a66"); px(sg,x+1,y-1+f,"#2c4a66"); px(sg,x-2,y-1,"#2c4a66"); px(sg,x+2,y-1,"#2c4a66"); });
-  for (let x=0;x<w;x++){
-    const wv = waveAt(x,t);
-    if (wv<0) px(sg,x,hz+wv,SC.seaTop,1,-wv); else if (wv>0) px(sg,x,hz,SC.skyLow,1,wv);
-    px(sg,x,hz+wv, wv<=-1 ? "#ffffff" : "rgba(255,255,255,.5)");
+  for (let i=0; i<Math.round(w/18); i++){
+    const x = Math.round((i*53 + t*10*((i%3) + 1)) % w), y = hz + 6 + (i*37) % Math.max(1, h - hz - 10);
+    px(sg, x, y, "rgba(255,255,255,.22)", 6 + (i%3)*2, 1);
   }
-  sceneFish.forEach(f=>{ f.x += f.vx/60; if (f.x<-8) f.x=w+8; if (f.x>w+8) f.x=-8; drawCreature(sg,{...f, y:f.y+Math.sin(t+f.ph)},0,t); });
-  // a dolphin jumps now and then
-  if (dolphin.t < 0 || t - dolphin.t > 7){ dolphin = {t, x0: Math.random()*(w-60)+10, dir: Math.random()<.5?1:-1}; }
+  sceneFish.forEach(f=>{ f.x += f.vx/60; if (f.x < -12) f.x = w + 12; if (f.x > w + 12) f.x = -12; drawCreatureAt(sg, f, f.x, f.y + Math.sin(t + f.ph)*2, t); });
+  if (dolphin.t < 0 || t - dolphin.t > 7){ dolphin = {t, x0: Math.random()*(w - 120) + 20, dir: Math.random() < .5 ? 1 : -1}; }
   const dp = (t - dolphin.t)/1.6;
-  if (dp>=0 && dp<=1){
-    const x = dolphin.x0 + dolphin.dir*dp*40, y = hz - Math.sin(dp*Math.PI)*16;
-    drawSprite(sg, ["..D....","DDDDDD.","DDDDDDD",".LLLL..","D......"], {D:"#6f8fa8",L:"#d8e4ec"}, x, y-2, dolphin.dir<0);
-    if (dp<0.12 || dp>0.88) for (let i=0;i<4;i++) px(sg, x+i*2-2, hz-1-((i*7+Math.floor(t*10))%3), "#ffffff");
+  if (dp >= 0 && dp <= 1){
+    const x = dolphin.x0 + dolphin.dir*dp*80, y = hz - Math.sin(dp*Math.PI)*30;
+    drawCreatureAt(sg, {type:"dolphin", vx:dolphin.dir}, x, y, t);
+    if (dp < 0.12 || dp > 0.88) for (let i=0; i<6; i++) px(sg, x + i*3 - 8, hz - 2 - ((i*7 + Math.floor(t*10)) % 4), "#ffffff", 2, 2);
   }
-  const bx = Math.round(w/2), by = hz + waveAt(bx,t);
-  drawBoat(sg, bx, by, t, false);
-  for (let y=by-8; y<by+10; y++) px(sg, bx+9, y, "#f2e6c4");
-  drawDiver(sg, bx+9, by+21, Math.floor(t*2)%2===0, "#ff7a3d");
+  drawWavesHD(sg, SC.skyLow, SC.seaTop, hz, t, w);
+  const bx = Math.round(w/2), by = hz + waveF(bx, t);
+  drawBoatHD(sg, bx, by, t, false);
+  for (let y=by + ROPE_TIP_R.dy; y<by + 22; y++) px(sg, bx + ROPE_TIP_R.dx, y, "#f2e6c4");
+  drawDiverHD(sg, bx + ROPE_TIP_R.dx, by + 44, Math.floor(t*2) % 2 === 0, "#ff7a3d");
 }
 
 /* =====================================================================
@@ -1377,7 +1550,7 @@ function frame(now){
       }
     });
     const focus = divers.find(d=>d.moving) || activeDiver();
-    const target = Math.max(0, Math.min(worldCanvas.height-H, diverY(focus) - H*(H>192 ? 0.3 : 0.52)));
+    const target = Math.max(0, Math.min(worldCanvas.height/K-H, diverY(focus) - H*(H>192 ? 0.3 : 0.52)));
     cam.y += (target-cam.y)*Math.min(1, dt*5);
     particles.forEach(p=>{ p.x+=p.vx*dt + (p.bubble?Math.sin(t*6+p.y)*0.1:0); p.y+=p.vy*dt; if (p.spark){ p.vx*=0.96; p.vy*=0.96; } p.life-=dt; });
     particles = particles.filter(p=>p.life>0 && (!p.bubble || p.y>SURF+1));
@@ -1395,59 +1568,68 @@ function frame(now){
 function fitView(){
   const phone = window.matchMedia("(max-width:680px)").matches;
   const nh = phone ? Math.max(192, Math.min(400, Math.round(W*window.innerHeight/Math.max(1,window.innerWidth)))) : 192;
-  if (nh !== H){ H = nh; view.height = H; light.height = H; }
+  if (nh !== H || view.width !== W*K || light.width !== W*K){ H = nh; view.width = W*K; view.height = H*K; light.width = W*K; light.height = H*K; }
 }
 function render(t){
   fitView();
-  const w = S.world;
-  g.fillStyle = w.water[5]; g.fillRect(0,0,W,H);
-  const twin = divers.length>1;
+  const w = S.world, FW = W*K, FH = H*K;
+  g.setTransform(1,0,0,1,0,0); g.imageSmoothingEnabled = false;
+  g.fillStyle = w.water[5]; g.fillRect(0, 0, FW, FH);
+  const twin = divers.length > 1;
   if (overview){
     const deepest = Math.max(...divers.map(d=>d.d));
-    const span = Math.min(worldCanvas.height, Math.max(H, ZERO + deepest + 50));
-    const s = H/span, dw = Math.max(1, Math.round(WW*s)), ox = Math.round((W-dw)/2);
-    g.drawImage(worldCanvas, 0, 0, WW, span, ox, 0, dw, H);
+    const spanU = Math.min(worldCanvas.height/K, Math.max(H, ZERO + deepest + 50));
+    const s = FH/(spanU*K), dw = Math.max(1, Math.round(FW*s)), ox = Math.round((FW - dw)/2);
+    g.imageSmoothingEnabled = true;
+    g.drawImage(worldCanvas, 0, 0, FW, spanU*K, ox, 0, dw, FH);
+    g.imageSmoothingEnabled = false;
     divers.forEach(dv=>{
-      const rx = BOAT_X + dv.anchor, ry = SURF - 7;
-      g.fillStyle = "#f2e6c4"; g.fillRect(Math.round(ox + rx*s), Math.round(ry*s), 1, Math.max(1, Math.round((diverY(dv)-11-ry)*s)));
-      if (Math.floor(t*3)%2===0){ g.fillStyle=dv.suit; g.fillRect(Math.round(ox + rx*s)-1, Math.round((diverY(dv)-6)*s)-1, 3, 3); }
+      const rx = (BOAT_X + dv.anchor)*K, ry = (SURF - 7)*K;
+      g.fillStyle = "#f2e6c4"; g.fillRect(Math.round(ox + rx*s), Math.round(ry*s), 1, Math.max(1, Math.round(((diverY(dv) - 11)*K - ry)*s)));
+      if (Math.floor(t*3) % 2 === 0){ g.fillStyle = dv.suit; g.fillRect(Math.round(ox + rx*s) - 2, Math.round((diverY(dv) - 6)*K*s) - 2, 5, 5); }
     });
     g.fillStyle = "rgba(255,255,255,.35)";
-    for (let m=0; m<=span; m+=100){ const y=Math.round((ZERO+m)*s); g.fillRect(0,y,3,1); g.fillRect(W-3,y,3,1); }
+    for (let m=0; m<=spanU; m+=100){ const y = Math.round((ZERO + m)*K*s); g.fillRect(0, y, 5, 1); g.fillRect(FW - 5, y, 5, 1); }
     return;
   }
-  const sx = shake>0 ? Math.round((Math.random()*2-1)*2) : 0;
-  const cy = Math.round(cam.y);
-  g.drawImage(worldCanvas, 0, cy, W, H, 0, 0, W, H);
-  creatures.forEach(k=>drawCreature(g,k,cy,t));
-  const by = SURF + waveAt(BOAT_X,t);
-  if (SURF - cy > -20){ drawWaves(g, w, SURF-cy, t, W); drawBoat(g, BOAT_X, by - cy, t, twin); }
+  const sx = shake > 0 ? Math.round((Math.random()*2 - 1)*3) : 0;
+  const cyU = cam.y, cyF = Math.round(cyU*K);
+  g.drawImage(worldCanvas, 0, cyF, FW, FH, 0, 0, FW, FH);
+  creatures.forEach(k=>drawCreature(g, k, cyF/K, t));
+  const BX = BOAT_X*K, BY = SURF*K + waveF(BX, t) - cyF;
+  if (SURF*K - cyF > -80){ drawWavesHD(g, w.sky[1], w.water[0], SURF*K - cyF, t, FW); drawBoatHD(g, BX, BY, t, twin); }
   g.fillStyle = "rgba(255,255,255,.3)";
-  for (let m=50*Math.floor((cy-ZERO)/50); m < cy-ZERO+H+50; m+=50){ if (m<0) continue; const y=ZERO+m-cy; g.fillRect(W-3,y,3,1); if (m%100===0) g.fillRect(W-6,y,6,1); }
+  for (let m=50*Math.floor((cyU - ZERO)/50); m < cyU - ZERO + H + 50; m+=50){ if (m < 0) continue; const y = Math.round((ZERO + m)*K - cyF); g.fillRect(FW - 5, y, 5, 1); if (m % 100 === 0) g.fillRect(FW - 10, y, 10, 1); }
   divers.forEach(dv=>{
-    const rx = BOAT_X + dv.anchor, top = by - (dv.anchor>0 ? 7 : 10) - cy, dx = diverX(dv,t)+sx, bot = diverY(dv)-11-cy;
+    const tip = dv.anchor > 0 ? ROPE_TIP_R : ROPE_TIP_L;
+    const rx = BX + tip.dx, top = BY + tip.dy, dx = diverX(dv, t)*K + sx, bot = (diverY(dv) - cyU)*K - 22;
     g.fillStyle = "#f2e6c4";
-    for (let y=Math.max(0,Math.round(top)); y<=Math.min(H,Math.round(bot)); y++){ const f=(y-top)/Math.max(1,bot-top); g.fillRect(Math.round(rx + (dx-rx)*f), y, 1, 1); }
+    for (let y=Math.max(0, Math.round(top)); y<=Math.min(FH, Math.round(bot)); y++){ const f = (y - top)/Math.max(1, bot - top); g.fillRect(Math.round(rx + (dx - rx)*f), y, 1, 1); }
   });
-  particles.forEach(p=>{ g.fillStyle=p.c; const y=Math.round(p.y-cy); if (p.bubble && p.life>0.6){ g.fillRect(Math.round(p.x),y,2,2); g.fillStyle="#ffffff"; g.fillRect(Math.round(p.x),y,1,1);} else g.fillRect(Math.round(p.x), y, 1, 1); });
-  divers.forEach(dv=> drawDiver(g, diverX(dv,t)+sx, diverY(dv)-cy, (dv.moving && Math.floor(t*8)%2===0) || (!dv.moving && Math.floor(t*1.5)%2===0), dv.suit));
+  particles.forEach(p=>{
+    const X = Math.round(p.x*K), Y = Math.round((p.y - cyU)*K);
+    if (p.bubble){
+      g.fillStyle = "rgba(220,245,255,.8)"; g.fillRect(X - 1, Y, 1, 1); g.fillRect(X + 1, Y, 1, 1); g.fillRect(X, Y - 1, 1, 1); g.fillRect(X, Y + 1, 1, 1);
+      if (p.life > 0.7){ g.fillStyle = "#ffffff"; g.fillRect(X - 1, Y - 1, 1, 1); }
+    } else { g.fillStyle = p.c; g.fillRect(X, Y, 2, 2); }
+  });
+  divers.forEach(dv=>drawDiverHD(g, diverX(dv, t)*K + sx, (diverY(dv) - cyU)*K, (dv.moving && Math.floor(t*8) % 2 === 0) || (!dv.moving && Math.floor(t*1.5) % 2 === 0), dv.suit));
   const fdv = divers.find(d=>d.moving) || activeDiver();
-  const m = fdv.d;
-  const alpha = Math.max(0, Math.min(0.7, (m-150)/600));
-  if (alpha>0){
-    lg.globalCompositeOperation="source-over"; lg.clearRect(0,0,W,H);
-    lg.fillStyle = `rgba(2,6,16,${alpha})`; lg.fillRect(0,0,W,H);
-    lg.globalCompositeOperation="destination-out";
+  const alpha = Math.max(0, Math.min(0.7, (fdv.d - 150)/600));
+  if (alpha > 0){
+    lg.globalCompositeOperation = "source-over"; lg.clearRect(0, 0, FW, FH);
+    lg.fillStyle = `rgba(2,6,16,${alpha})`; lg.fillRect(0, 0, FW, FH);
+    lg.globalCompositeOperation = "destination-out";
     divers.forEach(dv=>{
-      const lx = diverX(dv,t)+sx, ly = diverY(dv)-cy-8;
-      const grd = lg.createRadialGradient(lx,ly,2,lx,ly,46);
-      grd.addColorStop(0,"rgba(0,0,0,1)"); grd.addColorStop(0.55,"rgba(0,0,0,.8)"); grd.addColorStop(1,"rgba(0,0,0,0)");
-      lg.fillStyle=grd; lg.fillRect(0,0,W,H);
+      const lx = diverX(dv, t)*K + sx, ly = (diverY(dv) - cyU)*K - 16;
+      const grd = lg.createRadialGradient(lx, ly, 4, lx, ly, 92);
+      grd.addColorStop(0, "rgba(0,0,0,1)"); grd.addColorStop(0.55, "rgba(0,0,0,.8)"); grd.addColorStop(1, "rgba(0,0,0,0)");
+      lg.fillStyle = grd; lg.fillRect(0, 0, FW, FH);
     });
-    lg.globalCompositeOperation="source-over";
-    g.drawImage(light,0,0);
+    lg.globalCompositeOperation = "source-over";
+    g.drawImage(light, 0, 0);
   }
-  if (flash>0){ g.fillStyle = `rgba(255,255,255,${Math.min(0.55,flash)})`; g.fillRect(0,0,W,H); }
+  if (flash > 0){ g.fillStyle = `rgba(255,255,255,${Math.min(0.55, flash)})`; g.fillRect(0, 0, FW, FH); }
 }
 
 /* =====================================================================

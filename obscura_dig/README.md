@@ -42,7 +42,7 @@ Small typos, plurals, "the", "Mount", "River", "Sea" and similar words are forgi
 | Arts & Play | Volcanic Sea | instruments, sports, music genres, dances, colours, mythical creatures, gods, board games, painters, jobs, superheroes, composers |
 | Random Sea | Glow Lagoon | topics from every sea |
 
-60 topics and roughly 11,000 accepted answers. Each sea has its own colours, six depth zones, fish, turtles,
+60 topics and roughly 11,000 accepted answers. The art is in a 32-bit-era 2D style: double-resolution pixels, smooth colour gradients, light rays, shaded canyon walls and detailed sprites. Each sea has its own colours, six depth zones, fish, turtles,
 jellyfish, sharks, whales, anglerfish, a shipwreck in the midnight zone and treasure on the seabed.
 
 ## Adding topics
