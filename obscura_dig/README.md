@@ -22,6 +22,13 @@ the reveal shows your own answer and its tier, and the results screen at the end
 **Auto-correction:** misspellings are fixed when you lock in: swapped, missing or extra letters, plural/singular
 mix-ups and sound-alike spellings ("elefant", "rhinocerous", "orangatang", "pomegranite", "Einstien", "saxaphone").
 Short words allow one slip, 6-8 letters two, longer words three. An "AUTO-CORRECTED" tag pops up on screen and in the reveal.
+
+**Do you mean …?** If an answer isn't on the list but is close to one, the game asks instead of
+marking it wrong, for example "lambo" → *Do you mean Lamborghini?* It looks further than auto-correction:
+bigger typos, shortened words, a typo near the start ("eifel" → Eiffel Tower) and a word inside a
+longer answer ("stranger" → Stranger Things). A one-letter fix on a word of five letters or fewer
+("house" → horse) is asked rather than auto-corrected. Press **Yes** (or Enter) to use the suggestion, or
+**No** (or Esc) to keep what you typed, which then counts as a normal miss. Being asked never costs a try.
 Plurals, "the", "Mount", "River", "Sea" and similar words are forgiven too.
 
 **Three tries:** a wrong answer isn't final. Each topic gives you three tries while the timer runs; only a pass, running out
