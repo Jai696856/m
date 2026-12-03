@@ -59,17 +59,17 @@ Each map has its own theme, scenery and way of going down:
 
 | Map | Theme | You go down by | Topics |
 |---|---|---|---|
-| Wild Kingdom | Fossil Dig | digging with a shovel through bone-filled dirt | mammals, birds, fish, insects, sharks and whales, pets, dog and cat breeds, reptiles, dinosaurs, sea creatures, Australian animals, trees, flowers, monkeys and apes, African animals, rodents |
-| World Atlas | Open Ocean | diving from a boat | countries by continent, capitals, US cities, landmarks, rivers, islands, languages, mountains, seas, European and Asian cities, lakes, volcanoes, famous streets |
-| Kitchen Cosmos | Candy Mine | mining with a pickaxe through frosting, cake and chocolate | fruit, vegetables, cheese, pasta, herbs and spices, desserts, bread, nuts, world dishes, sauces, candy, drinks, breakfast foods, pizza toppings, soups, kitchen tools, restaurant chains |
-| Science Lab | Glacier Drill | drilling down through snow and ice | elements, moons, constellations, bones, organs, units, scientists, rocks, branches of science, space, weather, shapes, stars, diseases, inventions, programming languages, tools |
-| Arts & Play | Volcano Mine | mining through ash, obsidian and lava | instruments, sports, music genres, dances, colours, mythical creatures, gods, board games, painters, jobs, superheroes, composers, video games, Pokémon, cartoon characters, authors, Disney and Pixar movies |
+| Wild Kingdom | Fossil Dig | digging with a shovel through bone-filled dirt | mammals, birds, fish, insects, sharks and whales, pets, dog and cat breeds, reptiles, dinosaurs, sea creatures, Australian animals, trees, flowers, monkeys and apes, African animals, rodents, horse breeds, mushrooms, plants, baby animal names |
+| World Atlas | Open Ocean | diving from a boat | countries by continent, capitals, US cities, landmarks, rivers, islands, languages, mountains, seas, European and Asian cities, lakes, volcanoes, famous streets, African and Latin American cities, currencies, national parks |
+| Kitchen Cosmos | Candy Mine | mining with a pickaxe through frosting, cake and chocolate | fruit, vegetables, cheese, pasta, herbs and spices, desserts, bread, nuts, world dishes, sauces, candy, drinks, breakfast foods, pizza toppings, soups, kitchen tools, restaurant chains, cookies, sandwiches, cereals, ice cream flavours |
+| Science Lab | Glacier Drill | drilling down through snow and ice | elements, moons, constellations, bones, organs, units, scientists, rocks, branches of science, space, weather, shapes, stars, diseases, inventions, programming languages, tools, car brands, vehicles, tech companies and apps, muscles |
+| Arts & Play | Volcano Mine | mining through ash, obsidian and lava | instruments, sports, music genres, dances, colours, mythical creatures, gods, board games, painters, jobs, superheroes, composers, video games, Pokémon, cartoon characters, authors, Disney and Pixar movies, TV shows, singers and bands, fairy tales and nursery rhymes, athletes |
 | Random Mix | Crystal Caves | caving through glowing rock | topics from every map |
 
 Underground maps have a mine headframe and winch at the surface, a tunnel carved as you descend, cave pockets, fossils,
 gems, ore veins, moles, worms, beetles, glowing bugs and lava blobs.
 
-85 topics and roughly 37,000 accepted answers. The 25 newest topics each have between about 170 and 1,000 answers. The art is in a 32-bit-era 2D style: double-resolution pixels, smooth colour gradients, light rays, shaded canyon walls and detailed sprites. Each sea has its own colours, six depth zones, fish, turtles,
+105 topics and roughly 44,000 accepted answers. Apart from the four country topics, every topic has at least 135 answers. The art is in a 32-bit-era 2D style: double-resolution pixels, smooth colour gradients, light rays, shaded canyon walls and detailed sprites. Each sea has its own colours, six depth zones, fish, turtles,
 jellyfish, sharks, whales, anglerfish, a shipwreck in the midnight zone and treasure on the seabed.
 
 ## Screen layout
