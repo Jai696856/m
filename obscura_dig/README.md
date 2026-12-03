@@ -61,7 +61,8 @@ Every dive starts in a room. The main menu only asks for your diver name, with *
    The results screen ranks the room; the host's **Play again** starts the next round for everyone.
 
 Joining by code uses the claude.ai artifact room service, so it needs the claude.ai link and a signed-in viewer.
-Opened as a local file, **Create room** makes a solo room and **Join room** is off.
+Opened as a local file, **Create room** makes a solo room; you can still type a code, and **Join room** explains
+that joining needs the claude.ai link.
 
 ## Maps
 
