@@ -1980,7 +1980,7 @@ function bestKey(mode, id){ return mode==="classic" ? id : mode+":"+id; }
    ===================================================================== */
 function renderLegend(){
   const el = $("legend"); el.innerHTML="";
-  for (let t=1;t<=5;t++){ const c=document.createElement("span"); c.className="chip"; c.style.background=TIER_COL[t]; c.textContent=`${TIER_NAME[t]} +${DEPTH[t]}m`; el.appendChild(c); }
+  for (let t=1;t<=5;t++){ const c=document.createElement("span"); c.className="chip"; c.style.background=TIER_COL[t]; c.textContent=`${TIER_NAME[t]} +${DEPTH[t]} pts`; el.appendChild(c); }
 }
 function renderModes(){
   if (!$("modes")) return;
@@ -2000,12 +2000,12 @@ function renderWorlds(){
   const note = $("modeNote");
   if (daily){
     const rec = dailyLog[todayKey()];
-    note.textContent = rec ? `You dove ${rec.total}m today. You can dive again for practice; only the first try counts.` : `Today's dive: ${todayKey()}. 10 topics from every sea.`;
-    $("randomBtn").innerHTML = rec ? `${iconHTML("calendar")}Practice today's dive<small>your score today: ${rec.total}m</small>` : `${iconHTML("calendar")}Start today's dive<small>one scored try per day</small>`;
+    note.textContent = rec ? `You scored ${rec.total} pts (${metres(rec.total)}) today. You can dive again for practice; only the first try counts.` : `Today's dive: ${todayKey()}. 10 topics from every sea.`;
+    $("randomBtn").innerHTML = rec ? `${iconHTML("calendar")}Practice today's dive<small>your score today: ${rec.total} pts</small>` : `${iconHTML("calendar")}Start today's dive<small>one scored try per day</small>`;
   } else {
     note.textContent = MODES[MODE].desc;
     const bm = best[bestKey(MODE,"mixed")];
-    $("randomBtn").innerHTML = `${iconHTML("dice")}Random sea<small>topics from every sea${bm!=null ? " · best "+bm+"m" : ""}</small>`;
+    $("randomBtn").innerHTML = `${iconHTML("dice")}Random sea<small>topics from every sea${bm!=null ? " · best "+bm+" pts" : ""}</small>`;
   }
   const el = $("worlds"); el.innerHTML = "";
   if (daily) return;
@@ -2020,7 +2020,7 @@ function renderWorlds(){
     px(pc,9,10,"#f4f4f4",9,1); px(pc,10,11,"#e85a4f",7,1); px(pc,13,7,"#6b4a2b",1,3); px(pc,14,7,"#ff3d5a",2,1);
     const info = document.createElement("div");
     const bd = best[bestKey(MODE,w.id)];
-    info.innerHTML = `<h3>${iconHTML(SEA_ICON[w.id])}${w.name}</h3><p class="biome">${w.sea} · ${TOPICS[w.id].length} topics</p><p class="topics">${w.blurb}</p><span class="best">${MODE==="duel" ? "2 PLAYERS" : bd!=null ? "BEST "+bd+"m" : "NOT YET DIVED"}</span>`;
+    info.innerHTML = `<h3>${iconHTML(SEA_ICON[w.id])}${w.name}</h3><p class="biome">${w.sea} · ${TOPICS[w.id].length} topics</p><p class="topics">${w.blurb}</p><span class="best">${MODE==="duel" ? "2 PLAYERS" : bd!=null ? "BEST "+bd+" pts" : "NOT YET DIVED"}</span>`;
     b.append(cv, info);
     b.addEventListener("click", ()=>startRun(w.id, MODE));
     el.appendChild(b);
@@ -2200,7 +2200,7 @@ function showTopic(){
   $("topicSub").textContent = S.world.kind === "earth" ? "\u25BC the more obscure, the deeper you dig \u25BC" : "\u25BC the more obscure, the deeper you dive \u25BC";
   $("question").textContent = t.q;
   const turn = $("turn");
-  if (S.mode==="duel"){ const p = PLAYERS[curPlayer()]; turn.hidden=false; turn.textContent = `${p.name.toUpperCase()}'S TURN · ${S.totals[curPlayer()]}m`; turn.style.background = p.col; }
+  if (S.mode==="duel"){ const p = PLAYERS[curPlayer()]; turn.hidden=false; turn.textContent = `${p.name.toUpperCase()}'S TURN · ${S.totals[curPlayer()]} PTS`; turn.style.background = p.col; }
   else if (S.mode==="daily"){ turn.hidden=false; turn.textContent = S.practice ? `DAILY ${todayKey()} · PRACTICE` : `DAILY ${todayKey()}`; turn.style.background = "var(--gold)"; }
   else turn.hidden = true;
   $("reveal").hidden = true; $("reveal").className = "reveal"; $("askForm").hidden = false; S.roomAns = [];
@@ -2210,6 +2210,9 @@ function showTopic(){
   inp.focus({preventScroll:true});
   renderPips(); updateTimer();
 }
+/* points are the tier values (5..100 per answer); depth shown on screen is 10x the points */
+const DEPTH_X = 10;
+function metres(pts){ return (Math.round(pts) * DEPTH_X).toLocaleString("en-US") + "m"; }
 function updateTimer(){
   const f = Math.max(0, Math.min(1, S.timeLeft/S.timeLimit));
   $("timer").style.setProperty("--p", f.toFixed(3));
@@ -2279,7 +2282,7 @@ function renderReveal(res, t){
   const head = document.createElement("div"); head.className="head";
   const chip = document.createElement("span"); chip.className="chip"; chip.style.background=TIER_COL[res.tier];
   chip.textContent = res.tier ? `${TIER_NAME[res.tier]} · TIER ${res.tier}` : (res.reason==="time" ? "TIME UP" : res.reason==="pass" ? "PASSED" : "OUT OF TRIES");
-  const gain = document.createElement("span"); gain.className="gain"; gain.style.color = TIER_COL[res.tier]; gain.textContent = `+${res.dm}m`;
+  const gain = document.createElement("span"); gain.className="gain"; gain.style.color = TIER_COL[res.tier]; gain.textContent = `+${res.dm} pts · ${metres(res.dm)}`;
   head.append(chip, gain);
   if (S.mode==="survival" && res.tier===0){ const a=document.createElement("span"); a.className="chip"; a.style.background="var(--bad)"; a.textContent = S.air>0 ? `-1 AIR TANK (${S.air} LEFT)` : "OUT OF AIR"; head.appendChild(a); }
   const ans = document.createElement("p"); ans.className="ans";
@@ -2306,7 +2309,7 @@ function renderReveal(res, t){
       const dot = document.createElement("i"); dot.style.background = pCol(p);
       const q = document.createElement("span"); const b = document.createElement("b"); b.textContent = pNick(p); q.append(b, document.createTextNode("  " + (l.a ? l.a : "no answer")));
       const c = document.createElement("span"); c.className = "chip"; c.style.background = TIER_COL[l.t]; c.textContent = TIER_NAME[l.t];
-      const m = document.createElement("span"); m.className = "m"; m.style.color = TIER_COL[l.t]; m.textContent = "+" + l.m + "m";
+      const m = document.createElement("span"); m.className = "m"; m.style.color = TIER_COL[l.t]; m.textContent = "+" + l.m;
       r.append(dot, q, c, m); box.appendChild(r);
     });
     el.append(lab2, box);
@@ -2334,7 +2337,7 @@ function finish(){
     $("topicNum").textContent = "DUEL COMPLETE";
     $("question").textContent = win<0 ? "It's a tie!" : `${PLAYERS[win].name} wins!`;
     const ds = add("div","duel-scores");
-    PLAYERS.forEach((p,i)=>{ const d=document.createElement("div"); d.style.borderColor=p.col; d.innerHTML = `<span class="label">${p.name}</span><b style="color:${p.col}">${S.totals[i]}m</b>`; ds.appendChild(d); });
+    PLAYERS.forEach((p,i)=>{ const d=document.createElement("div"); d.style.borderColor=p.col; d.innerHTML = `<span class="label">${p.name}</span><b style="color:${p.col}">${S.totals[i]} pts</b><small>${metres(S.totals[i])}</small>`; ds.appendChild(d); });
   } else {
     const key = S.mode==="daily" ? null : bestKey(S.mode, S.worldId);
     let isBest = false;
@@ -2342,15 +2345,15 @@ function finish(){
     if (S.mode==="daily" && !S.practice){ dailyLog[todayKey()] = {total:S.total, grid:S.results.map(r=>r.tier).join("")}; saveDaily(); }
     $("topicNum").textContent = S.mode==="survival" ? "OUT OF AIR" : "DIVE COMPLETE";
     $("question").textContent = S.total>0 ? `You reached the ${zoneName(S.total)}.` : "You never left the boat.";
-    add("div","big",`${S.total}m`);
+    add("div","big",`${S.total} PTS`); add("p","rank",`Reached ${metres(S.total)} down`);
     add("div","rank",`RANK: ${rank.toUpperCase()}`);
     const stats = add("div","stats");
     const hits = S.results.filter(r=>r.tier>0).length;
     if (S.mode==="survival") stats.append(mk("Topics survived", `${S.results.length}`), mk("Answers found", `${hits}`), mk("Best here", `${best[key]}m${isBest?" NEW":""}`));
-    else if (S.mode==="daily") stats.append(mk("Answers found", `${hits}/${TOPICS_PER_RUN}`), mk("Day", todayKey()), mk(S.practice?"Scored try":"Status", S.practice ? `${dailyLog[todayKey()].total}m` : "SAVED"));
-    else stats.append(mk("Answers found", `${hits}/${TOPICS_PER_RUN}`), mk("Best here", `${best[key]}m${isBest?" NEW":""}`), mk("Max possible", `${TOPICS_PER_RUN*100}m`));
+    else if (S.mode==="daily") stats.append(mk("Answers found", `${hits}/${TOPICS_PER_RUN}`), mk("Day", todayKey()), mk(S.practice?"Scored try":"Status", S.practice ? `${dailyLog[todayKey()].total} pts` : "SAVED"));
+    else stats.append(mk("Answers found", `${hits}/${TOPICS_PER_RUN}`), mk("Best here", `${best[key]} pts${isBest?" NEW":""}`), mk("Max possible", `${TOPICS_PER_RUN*100} pts`));
     if (S.mode==="daily"){
-      const shareText = `Obscura Deep · Daily ${todayKey()}\n${S.results.map(r=>TIER_EMOJI[r.tier]).join("")}\n${S.total}m · ${rank}`;
+      const shareText = `Obscura Deep · Daily ${todayKey()}\n${S.results.map(r=>TIER_EMOJI[r.tier]).join("")}\n${S.total} pts · ${metres(S.total)} · ${rank}`;
       const ta = add("textarea","sharebox"); ta.id="shareText"; ta.readOnly = true; ta.value = shareText; ta.setAttribute("aria-label","Result to share");
       const sb = document.createElement("button"); sb.className="btn"; sb.type="button"; sb.innerHTML=iconHTML("copy")+"Copy result";
       sb.addEventListener("click", ()=>{ const done=()=>toast("Copied"); try { navigator.clipboard.writeText(shareText).then(done, ()=>{ ta.select(); toast("Selected. Press copy on your device."); }); } catch(e){ ta.select(); toast("Selected. Press copy on your device."); } });
@@ -2388,7 +2391,7 @@ function finish(){
     const s = document.createElement("span"); s.textContent = "  " + r.q.replace(/^Name (a|an) /i,"").replace(/^Name /i,"");
     q.append(b, s);
     const c = document.createElement("span"); c.className="chip"; c.style.background=TIER_COL[r.tier]; c.textContent=TIER_NAME[r.tier];
-    const m = document.createElement("span"); m.className="m"; m.style.color=TIER_COL[r.tier]; m.textContent=`+${r.dm}m`;
+    const m = document.createElement("span"); m.className="m"; m.style.color=TIER_COL[r.tier]; m.textContent=`+${r.dm}`;
     d.append(n,q,c,m);
     list.appendChild(d);
   });
@@ -2416,7 +2419,7 @@ function startDive(dv, dm, tier){
     return;
   }
   dv.td = dv.d + dm; dv.moving = true; dv.tier = tier;
-  popText(`+${dm}m ${TIER_NAME[tier]}`, TIER_COL[tier]);
+  popText(`+${dm} PTS ${TIER_NAME[tier]}`, TIER_COL[tier]);
 }
 function popText(txt, col){ const p=$("pop"); p.textContent=txt; p.style.color=col; p.classList.remove("show"); void p.offsetWidth; if (txt) p.classList.add("show"); }
 let lastT = performance.now();
@@ -2461,8 +2464,8 @@ function frame(now){
     if (flash>0) flash -= dt;
     render(t);
     const fd = Math.round(focus.d);
-    if (S.mode==="duel") $("hudDepth").innerHTML = `<small style="color:${PLAYERS[0].col}">P1 ${Math.round(divers[0].d)}m</small><small style="color:${PLAYERS[1].col}">P2 ${Math.round(divers[1].d)}m</small>`;
-    else $("hudDepth").textContent = (overview ? S.total : fd) + "m";
+    if (S.mode==="duel") $("hudDepth").innerHTML = `<small style="color:${PLAYERS[0].col}">P1 ${metres(divers[0].d)}</small><small style="color:${PLAYERS[1].col}">P2 ${metres(divers[1].d)}</small>`;
+    else $("hudDepth").textContent = metres(overview ? S.total : fd);
     $("hudLayer").textContent = overview ? zoneName(S.total).toUpperCase() : fd<=0 ? "SURFACE" : zoneName(fd).toUpperCase();
     $("hudScore").textContent = S.mode==="duel" ? `${S.totals[0]}·${S.totals[1]}` : S.total;
     if (document.body.dataset.phase !== S.phase) document.body.dataset.phase = S.phase;
@@ -2744,7 +2747,7 @@ function renderLobby(){
     if (p.isMe && p.sameTab){ const y = document.createElement("span"); y.className = "chip"; y.style.background = "var(--cyan)"; y.textContent = "YOU"; li.appendChild(y); }
     const st = document.createElement("span"); st.className = "pst";
     const s = pState(p);
-    st.textContent = s === "play" ? `diving · ${pDepth(p)}m` : s === "done" ? `finished · ${pDepth(p)}m` : "in the lobby";
+    st.textContent = s === "play" ? `diving · ${pDepth(p)} pts` : s === "done" ? `finished · ${pDepth(p)} pts` : "in the lobby";
     li.appendChild(st); list.appendChild(li);
   });
   const isHost = NET.host, many = ds.length > 1;
@@ -2776,14 +2779,14 @@ function renderLobby(){
     const p2 = document.createElement("p"); p2.className = "topics"; p2.textContent = w.blurb;
     info.append(h3, p1, p2);
     const bd = best[bestKey(NET.cfg.mode, id)];
-    if (bd != null && !daily && NET.cfg.mode !== "duel"){ const s2 = document.createElement("span"); s2.className = "best"; s2.textContent = "BEST " + bd + "m"; info.appendChild(s2); }
+    if (bd != null && !daily && NET.cfg.mode !== "duel"){ const s2 = document.createElement("span"); s2.className = "best"; s2.textContent = "BEST " + bd + " pts"; info.appendChild(s2); }
     b.append(cv, info);
     const off = !isHost || daily;
     b.disabled = off; if (!off) b.addEventListener("click", ()=>{ NET.cfg = {...NET.cfg, sea:id}; saveCfg(); setPresence({cfg:NET.cfg}); renderLobby(); });
     ms.appendChild(b);
   });
   const rec = dailyLog[todayKey()];
-  $("mapNote").textContent = daily ? `Daily Dive uses today's topics from every map${rec ? ` · you dove ${rec.total}m today, so this one is practice` : ""}.` : "";
+  $("mapNote").textContent = daily ? `Daily Dive uses today's topics from every map${rec ? ` · you scored ${rec.total} pts today, so this one is practice` : ""}.` : "";
   $("mapNote").hidden = !daily;
   const h = hostPeer();
   $("startRoomBtn").hidden = !isHost;
@@ -2844,7 +2847,7 @@ function renderLiveBoard(){
     const c = document.createElement("span"); c.className = "lb";
     const dot = document.createElement("i"); dot.style.background = pCol(p);
     const l = pLock(p), lockedNow = S && l && l.i === S.i && pState(p) === "play";
-    const t = document.createElement("span"); t.textContent = `${i+1}. ${pNick(p)} ${pDepth(p)}m${pState(p) === "done" ? " ✓" : ""}`;
+    const t = document.createElement("span"); t.textContent = `${i+1}. ${pNick(p)} ${pDepth(p)} pts${pState(p) === "done" ? " ✓" : ""}`;
     c.append(dot, t);
     if (lockedNow){ const k = document.createElement("img"); k.className = "ico xs"; k.src = iconURL("lock"); k.alt = "locked in"; k.title = "Locked in"; c.appendChild(k); }
     if (p.isMe && p.sameTab) c.classList.add("me");
@@ -2866,7 +2869,7 @@ function renderRoomBoard(){
     const c = document.createElement("span"); c.className = "chip"; const st = pState(p);
     c.style.background = st === "done" ? "var(--cyan)" : st === "play" ? "var(--gold)" : "#9aa4b0";
     c.textContent = st === "done" ? "FINISHED" : st === "play" ? "DIVING" : "LOBBY";
-    const m = document.createElement("span"); m.className = "m"; m.textContent = pDepth(p) + "m";
+    const m = document.createElement("span"); m.className = "m"; m.textContent = pDepth(p);
     d.append(n, q, c, m); el.appendChild(d);
   });
 }

@@ -8,15 +8,15 @@ your answer, the deeper the diver sinks. Open `index.html` in any browser; nothi
 Each topic ("Name a mammal", "Name a capital city", ...) has a list of accepted answers sorted into five
 levels of obscurity:
 
-| Level | Example (mammal) | Depth |
-|---|---|---|
-| Splash | dog | +10m |
-| Shallows | giraffe | +25m |
-| Twilight | armadillo | +45m |
-| Midnight | pangolin | +70m |
-| Abyss | solenodon | +100m |
+| Level | Example (mammal) | Points | Depth |
+|---|---|---|---|
+| Splash | dog | +10 | +100m |
+| Shallows | giraffe | +25 | +250m |
+| Twilight | armadillo | +45 | +450m |
+| Midnight | pangolin | +70 | +700m |
+| Abyss | solenodon | +100 | +1,000m |
 
-Wrong answers, passes and running out of time sink 0m. The game never shows answers you didn't give:
+Depth is always 10 times your points (70 points = 700m down). Wrong answers, passes and running out of time score 0. The game never shows answers you didn't give:
 the reveal shows your own answer and its tier, and the results screen at the end lists your answers.
 
 **Auto-correction:** misspellings are fixed when you lock in: swapped, missing or extra letters, plural/singular
