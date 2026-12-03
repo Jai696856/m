@@ -52,6 +52,9 @@ Every dive starts in a room. The main menu only asks for your diver name, with *
    and the **map** (one of the five seas, or Random Sea), then presses **Start dive**.
 2. To play with friends, share the 5-letter room code. Friends type it and press **Join room**. Everyone gets the same
    topics after a 3-second countdown. Duel is a two-players-on-one-device mode, so it is only available in a room by yourself.
+   **Joining only works on the game's claude.ai link, opened while signed in**, because that page provides the live
+   room connection. The link must be shared with your friends first (the artifact's **Share** menu); a downloaded or
+   Google Drive copy can host a solo room but can't join one, and pressing **Join room** there says so.
 3. **Lock in** your answer. In a room with others, nobody's answer or depth is shown until every diver has locked in
    (or run out of time). Then all answers are revealed together, with a "Room answers" list.
 4. A live scoreboard shows everyone's depth and who has locked in, and markers at the left edge show where the other divers are.

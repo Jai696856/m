@@ -355,7 +355,7 @@ body[data-phase="reveal"] #game .topic, body[data-phase="done"] #game .topic{dis
           <button class="btn primary bigcreate" id="createRoomBtn" type="button">Create room</button>
         </div>
         <div class="online-top">
-          <div class="field"><label for="joinCode" class="label">Have a room code?</label><div class="joinbox"><input id="joinCode" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false"><button class="btn" id="joinRoomBtn" type="button">Join room</button></div></div>
+          <div class="field"><label for="joinCode" class="label">Have a room code?</label><div class="joinbox"><input id="joinCode" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="go"><button class="btn" id="joinRoomBtn" type="button">Join room</button></div></div>
         </div>
         <p class="online-note" id="onlineNote"></p>
       </section>
@@ -2408,7 +2408,7 @@ function freshOrder(pool){
   return shuffle(pool.slice()).sort((a,b)=>(m[a.q]||0)-(m[b.q]||0));
 }
 function allTopics(){ const all=[]; Object.keys(TOPICS).forEach(k=>{ if (TOPICS[k]) TOPICS[k].forEach(t=>all.push(t)); }); return all; }
-function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("show"),1800); }
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("show"), Math.max(1800, msg.length*70)); }
 function bestKey(mode, id){ return mode==="classic" ? id : mode+":"+id; }
 
 /* =====================================================================
@@ -3097,10 +3097,12 @@ function roomApi(){
 }
 function renderOnline(){
   const ok = !!NET.api;
-  $("joinRoomBtn").disabled = !ok; $("joinCode").disabled = !ok;
+  $("joinRoomBtn").disabled = false; $("joinCode").disabled = false;
   $("onlineNote").textContent = ok
     ? "Create a room to pick a game mode and a map, then share the code so friends can join. Want to play alone? Create a room and start."
-    : "Create a room to pick a game mode and a map and play solo. Friends can join by code when the game is opened from its claude.ai link while signed in.";
+    : NET.checking
+      ? "Connecting to rooms…"
+      : "Rooms only work on the game's claude.ai link, opened while signed in. This copy can't join rooms. You can still create one to play solo.";
 }
 function setPresence(patch){
   const m = {...NET.me}; for (const k in patch){ if (patch[k] === null) delete m[k]; else m[k] = patch[k]; } NET.me = m;
@@ -3133,8 +3135,9 @@ async function joinRoom(code, asHost){
   myNick = cleanNick($("nick").value) || myNick; $("nick").value = myNick; saveNick();
   if (NET.room || NET.offline) await leaveRoom(true);
   NET.me = {};
+  if (!NET.api && !asHost && NET.checking){ toast("Still connecting… try again in a moment"); return; }
   if (!NET.api){
-    if (!asHost){ toast("Joining needs the claude.ai link"); return; }
+    if (!asHost){ toast(code.length === 5 ? "Can't join here: open the game's claude.ai link while signed in" : "Room codes have 5 letters"); return; }
     NET.offline = true; NET.code = cleanCode(code);
   } else {
     if (code.length !== 5){ toast("Room codes have 5 letters"); return; }
@@ -3394,8 +3397,9 @@ $("startRoomBtn").addEventListener("click", ()=>{ audio(); hostStart(); });
 $("leaveRoomBtn").addEventListener("click", async ()=>{ await leaveRoom(); showMenuScreen(); });
 $("copyCodeBtn").addEventListener("click", ()=>{ const code = NET.code; try { navigator.clipboard.writeText(code).then(()=>toast("Code copied"), ()=>toast("Code: " + code)); } catch(e){ toast("Code: " + code); } });
 setInterval(()=>{ if (!$("lobby").hidden) renderLobby(); }, 2000);
+NET.checking = true;
 renderOnline();
-roomApi().then(api=>{ NET.api = api; renderOnline(); });
+roomApi().then(api=>{ NET.api = api; NET.checking = false; renderOnline(); });
 renderLegend(); renderModes(); renderWorlds(); sizeScene();
 requestAnimationFrame(frame);
 </script>
