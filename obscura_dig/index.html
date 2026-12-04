@@ -197,6 +197,36 @@ button,input{font:inherit; color:inherit}
 .stat{background:rgba(2,16,32,.6); border:3px solid #2d6c94; padding:8px 10px}
 .stat b{display:block; font-family:var(--pixel); font-size:14px; font-weight:normal; margin-top:6px; font-variant-numeric:tabular-nums}
 .results{display:flex; flex-direction:column; gap:3px}
+/* dive profile graph */
+.graph{position:relative; background:rgba(2,16,32,.6); border:3px solid #2d6c94; padding:10px 10px 6px}
+.graph svg{display:block; width:100%; height:auto; overflow:visible}
+.graph .gl{stroke:rgba(166,204,227,.16); stroke-width:1}
+.graph .ax{fill:#a6cce3; font-family:var(--pixel); font-size:9px}
+.graph .path{fill:none; stroke-width:2; stroke-linejoin:round; stroke-linecap:round}
+.graph .area{opacity:.14}
+.graph .dot{stroke:#0b1a2c; stroke-width:2}
+.graph .hit{fill:transparent; cursor:pointer}
+.graph .hit:focus{outline:none}
+.graph .hit:focus + .ring, .graph .hit:hover + .ring{opacity:1}
+.graph .ring{fill:none; stroke:#fff; stroke-width:2; opacity:0; pointer-events:none}
+.graph .gkey{display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:8px; font-size:17px; color:#cfe3f2}
+.graph .gkey span{display:inline-flex; align-items:center; gap:6px}
+.graph .gkey i{width:10px; height:10px; border-radius:50%; display:inline-block; box-shadow:0 0 0 2px #0b1a2c}
+.graph .gkey .ln{width:16px; height:3px; border-radius:2px}
+.gtip{position:absolute; pointer-events:none; background:#0b1222; border:2px solid #5fe0f0; padding:6px 9px; font-size:17px; line-height:1.25; color:#fff; max-width:230px; z-index:3; transform:translate(-50%, calc(-100% - 12px))}
+.gtip[hidden]{display:none}
+.gtip b{font-family:var(--pixel); font-size:9px; color:#a6cce3; display:block; margin-bottom:3px; font-weight:normal}
+/* leaderboard */
+.lbList{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px; counter-reset:lb}
+.lbList li{display:grid; grid-template-columns:34px 12px minmax(0,1fr) auto; gap:8px; align-items:center; padding:7px 8px; background:rgba(255,255,255,.05); font-size:19px}
+.lbList li.me{background:rgba(95,224,240,.16); box-shadow:inset 3px 0 0 #5fe0f0}
+.lbList .pos{font-family:var(--pixel); font-size:10px; color:#a6cce3; font-variant-numeric:tabular-nums}
+.lbList li:nth-child(1) .pos{color:#ffd76a} .lbList li:nth-child(2) .pos{color:#dfe7ee} .lbList li:nth-child(3) .pos{color:#e0a46a}
+.lbList .sw{width:12px; height:12px; border-radius:50%; box-shadow:0 0 0 2px #0b1a2c}
+.lbList .who{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#fff}
+.lbList .who small{color:#a6cce3; font-size:16px; margin-left:6px}
+.lbList .mm{font-family:var(--pixel); font-size:11px; color:#ffd76a; font-variant-numeric:tabular-nums; text-align:right}
+.lbList .empty{display:block; color:#a6cce3; background:none; padding:4px 0}
 .res{display:grid; grid-template-columns:28px minmax(0,1fr) auto 56px; gap:4px 8px; align-items:center; padding:6px; background:rgba(255,255,255,.05)}
 .res .n{font-family:var(--pixel); font-size:9px; color:var(--dim)}
 .res .q{min-width:0; font-size:20px}
@@ -358,6 +388,11 @@ body[data-phase="reveal"] #game .topic, body[data-phase="done"] #game .topic{dis
           <div class="field"><label for="joinCode" class="label">Have a room code?</label><div class="joinbox"><input id="joinCode" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="go"><button class="btn" id="joinRoomBtn" type="button">Join room</button></div></div>
         </div>
         <p class="online-note" id="onlineNote"></p>
+      </section>
+      <h2 class="sec-title" id="lbTitle">DEEPEST DIVERS</h2>
+      <section class="online lb" aria-labelledby="lbTitle">
+        <ol class="lbList" id="lbMenu"></ol>
+        <p class="online-note" id="lbNote"></p>
       </section>
     </div>
   </div>
@@ -2821,6 +2856,24 @@ function finish(){
       add("div","row").appendChild(sb);
     }
   }
+  if (S.results.length){ add("span","label", S.mode==="duel" ? "Dive profiles" : "Your dive profile"); el.appendChild(renderDiveGraph(S.results, S.mode)); }
+  if (S.mode !== "duel"){
+    add("span","label","Deepest divers (everyone)");
+    const lbMsg = add("p","lbmsg",""); lbMsg.style.color = "var(--dim)";
+    const ol = add("ol","lbList"); ol.id = "lbEnd";
+    const myM = S.total * DEPTH_X;
+    renderLeaderboards();
+    if (LB.db && LB.uid){
+      lbMsg.textContent = "Saving your dive…";
+      lbSubmit(S.total, S.worldId, S.mode).then(r=>{
+        if (r.saved){ lbMsg.textContent = `New personal best: ${myM.toLocaleString("en-US")}m. You're #${lbRankOf(myM)} of everyone!`; lbMsg.style.color = "var(--gold)"; sfx.sparkle(); }
+        else if (r.best){ lbMsg.textContent = `Your record is still ${r.best.toLocaleString("en-US")}m (#${lbRankOf(r.best)}). This dive: ${myM.toLocaleString("en-US")}m.`; }
+        else if (myM <= 0) lbMsg.textContent = "Reach any depth to get on the board.";
+        else lbMsg.textContent = "Couldn't save this dive to the leaderboard.";
+        renderLeaderboards();
+      });
+    } else lbMsg.textContent = LB.db ? "Sign in on claude.ai to put your dives on the board." : "";
+  }
   const row = add("div","row");
   const again = document.createElement("button"); again.className="btn primary"; again.type="button"; again.textContent = S.mode==="daily" ? "Practice again" : "Dive again";
   again.addEventListener("click", ()=>startRun(S.worldId, S.mode));
@@ -2859,6 +2912,134 @@ function finish(){
   renderPips();
   setTimeout(()=>again.focus({preventScroll:true}), 60);
 }
+/* ---------- dive profile graph (end of run) ----------
+   One axis: metres below the surface, growing downward like the dive.
+   Each topic is a dot in its tier colour; the line steps down by what it earned. */
+const SVGNS = "http://www.w3.org/2000/svg";
+function sv(tag, attrs){ const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+function niceStep(max){ const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); const n = raw / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
+function renderDiveGraph(results, mode){
+  const wrap = document.createElement("div"); wrap.className = "graph";
+  const players = mode === "duel" ? [0, 1] : [0];
+  const series = players.map(pi=>{
+    const pts = [{i:0, m:0, r:null}]; let tot = 0, k = 0;
+    results.forEach(r=>{ if (mode === "duel" && r.p !== pi) return; k++; tot += r.dm; pts.push({i:k, m:tot * DEPTH_X, r}); });
+    return {pi, pts};
+  });
+  const n = Math.max(1, ...series.map(s=>s.pts.length - 1));
+  const maxM = Math.max(100, ...series.map(s=>s.pts[s.pts.length - 1].m));
+  const step = niceStep(maxM), top = Math.ceil(maxM / step) * step;
+  const narrow = window.innerWidth < 620, W = narrow ? 340 : 600, H = narrow ? 200 : 230, L = narrow ? 50 : 58, R = 14, T = 12, B = 26;
+  const x = i => L + (W - L - R) * (i / n), y = m => T + (H - T - B) * (m / top);
+  const svg = sv("svg", {viewBox:`0 0 ${W} ${H}`, role:"img", "aria-label": `Dive profile: depth after each of ${n} topics`});
+  for (let v = 0; v <= top + 0.001; v += step){
+    svg.appendChild(sv("line", {x1:L, x2:W - R, y1:y(v), y2:y(v), class:"gl"}));
+    const t = sv("text", {x:L - 8, y:y(v) + 3, "text-anchor":"end", class:"ax"}); t.textContent = v === 0 ? "0m" : Math.round(v).toLocaleString("en-US") + "m"; svg.appendChild(t);
+  }
+  const every = n <= 12 ? 1 : Math.ceil(n / 10);
+  for (let i = 1; i <= n; i++) if (i % every === 0 || i === n){ const t = sv("text", {x:x(i), y:H - 8, "text-anchor":"middle", class:"ax"}); t.textContent = i; svg.appendChild(t); }
+  const tip = document.createElement("div"); tip.className = "gtip"; tip.hidden = true;
+  const showTip = (p, pi)=>{
+    const r = p.r; tip.innerHTML = "";
+    const h = document.createElement("b"); h.textContent = (mode === "duel" ? PLAYERS[pi].name + " · " : "") + "TOPIC " + p.i;
+    const q = document.createElement("div"); q.textContent = r.q;
+    const a = document.createElement("div"); a.style.color = "#fff"; a.textContent = (r.display ? titleCase(r.display) : (r.input ? "“" + r.input + "” (miss)" : "No answer")) ;
+    const d = document.createElement("div"); d.style.color = "#a6cce3"; d.textContent = `+${r.dm * DEPTH_X}m · ${TIER_NAME[r.tier]} · ${p.m.toLocaleString("en-US")}m down`;
+    tip.append(h, q, a, d);
+    const box = svg.getBoundingClientRect(), sc = box.width / W;
+    tip.style.left = Math.min(Math.max(x(p.i) * sc + 10, 110), box.width - 100) + "px"; const py = y(p.m) * sc + 10; tip.hidden = false;
+    if (py < tip.offsetHeight + 24){ tip.style.transform = "translate(-50%, 14px)"; } else tip.style.transform = "";
+    tip.style.top = py + "px";
+  };
+  series.forEach(s=>{
+    const col = mode === "duel" ? PLAYERS[s.pi].col : "#5fe0f0";
+    let d = `M${x(0)},${y(0)}`;
+    s.pts.slice(1).forEach(p=>{ d += ` H${x(p.i)} V${y(p.m)}`; });
+    if (mode !== "duel"){ svg.appendChild(sv("path", {d: d + ` V${y(0)} Z`, class:"area", fill:col})); }
+    svg.appendChild(sv("path", {d, class:"path", stroke:col}));
+    s.pts.slice(1).forEach(p=>{
+      svg.appendChild(sv("circle", {cx:x(p.i), cy:y(p.m), r:5, class:"dot", fill:TIER_COL[p.r.tier]}));
+      const hit = sv("circle", {cx:x(p.i), cy:y(p.m), r:13, class:"hit", tabindex:0, "aria-label": `Topic ${p.i}: ${p.r.display || p.r.input || "no answer"}, ${p.m} metres`});
+      hit.addEventListener("pointerenter", ()=>showTip(p, s.pi)); hit.addEventListener("focus", ()=>showTip(p, s.pi));
+      hit.addEventListener("pointerleave", ()=>{ tip.hidden = true; }); hit.addEventListener("blur", ()=>{ tip.hidden = true; });
+      svg.appendChild(hit); svg.appendChild(sv("circle", {cx:x(p.i), cy:y(p.m), r:9, class:"ring"}));
+    });
+  });
+  const key = document.createElement("div"); key.className = "gkey";
+  if (mode === "duel") PLAYERS.forEach(pl=>{ const sp = document.createElement("span"); const i = document.createElement("i"); i.className = "ln"; i.style.background = pl.col; sp.append(i, pl.name); key.appendChild(sp); });
+  const used = [...new Set(results.map(r=>r.tier))].sort();
+  used.forEach(t=>{ const sp = document.createElement("span"); const i = document.createElement("i"); i.style.background = TIER_COL[t]; sp.append(i, t ? `${TIER_NAME[t]} +${DEPTH[t] * DEPTH_X}m` : "MISS"); key.appendChild(sp); });
+  wrap.append(svg, key, tip);
+  return wrap;
+}
+
+/* ---------- global leaderboard: everyone's deepest single run ----------
+   One shared document per signed-in player at leaderboard/<their id>; only they
+   write it. Everything read back is untrusted text/numbers from other viewers. */
+const LB = {db:null, uid:null, rows:[], ready:false, why:"", mine:null};
+const LB_MAX = 999999;
+function lbClean(d){
+  if (!d || typeof d !== "object") return null;
+  const best = Math.round(Number(d.best)); if (!Number.isFinite(best) || best < 0) return null;
+  const sea = WORLDS.find(w=>w.id === d.sea);
+  return {best: Math.min(best, LB_MAX), nick: cleanNick(d.nick) || "Diver", col: NICK_COLS.includes(d.col) ? d.col : "#cfd6e0",
+          sea: sea ? sea.name : "", mode: ["classic","blitz","survival","daily"].includes(d.mode) ? d.mode : "", at: Number(d.at) || 0};
+}
+async function lbInit(){
+  if (!(window.claude && typeof window.claude.use === "function")){ LB.why = "offline"; renderLeaderboards(); return; }
+  LB.why = "loading"; renderLeaderboards();
+  let db = null, user = null;
+  try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch(e){}
+  if (!db){ LB.why = "offline"; renderLeaderboards(); return; }
+  LB.db = db;
+  try { LB.uid = user ? await user.id() : null; } catch(e){ LB.uid = null; }
+  const timer = setTimeout(()=>{ if (!LB.ready){ LB.why = "slow"; renderLeaderboards(); } }, 10000);
+  try {
+    db.collection("leaderboard").orderBy("best", "desc").limit(50).onSnapshot(snap=>{
+      clearTimeout(timer);
+      LB.rows = snap.docs.map(d=>{ const c = lbClean(d.data()); return c ? {...c, id:d.id} : null; }).filter(Boolean);
+      LB.mine = LB.rows.find(r=>r.id === LB.uid) || LB.mine;
+      LB.ready = true; LB.why = ""; renderLeaderboards();
+    }, ()=>{ clearTimeout(timer); LB.why = "error"; renderLeaderboards(); });
+  } catch(e){ clearTimeout(timer); LB.why = "error"; renderLeaderboards(); }
+  if (LB.uid){ try { const me = await db.doc("leaderboard/" + LB.uid).get(); if (me.exists){ const c = lbClean(me.data()); if (c) LB.mine = {...c, id:LB.uid}; } } catch(e){} }
+}
+async function lbSubmit(pts, worldId, mode){
+  const m = Math.round(pts) * DEPTH_X;
+  if (!LB.db || !LB.uid || m <= 0) return {saved:false};
+  if (LB.mine && LB.mine.best >= m) return {saved:false, best:LB.mine.best};
+  const row = {nick: myNick, col: myCol, best: m, pts: Math.round(pts), sea: worldId, mode, at: Date.now()};
+  try { await LB.db.doc("leaderboard/" + LB.uid).set(row); LB.mine = {...lbClean(row), id:LB.uid}; return {saved:true, best:m}; }
+  catch(e){ return {saved:false, err:e && e.code}; }
+}
+function lbRankOf(m){ return LB.rows.filter(r=>r.best > m).length + 1; }
+function fillLeaderboard(ol, limit){
+  ol.innerHTML = "";
+  if (!LB.ready){
+    const li = document.createElement("li"); li.className = "empty";
+    li.textContent = LB.why === "loading" ? "Loading the deepest divers…" : LB.why === "slow" ? "The leaderboard is taking a while to load…" : LB.why === "error" ? "The leaderboard couldn't load right now." : "The shared leaderboard works on the game's claude.ai link while signed in.";
+    ol.appendChild(li); return;
+  }
+  if (!LB.rows.length){ const li = document.createElement("li"); li.className = "empty"; li.textContent = "No dives yet. Finish a run to claim first place!"; ol.appendChild(li); return; }
+  const meIdx = LB.rows.findIndex(r=>r.id === LB.uid);
+  LB.rows.slice(0, limit).concat(meIdx >= limit ? [LB.rows[meIdx]] : []).forEach((r)=>{
+    const pos = LB.rows.indexOf(r) + 1;
+    const li = document.createElement("li"); if (r.id === LB.uid) li.className = "me";
+    const a = document.createElement("span"); a.className = "pos"; a.textContent = "#" + pos;
+    const sw = document.createElement("span"); sw.className = "sw"; sw.style.background = r.col;
+    const who = document.createElement("span"); who.className = "who"; who.textContent = r.nick + (r.id === LB.uid ? " (you)" : "");
+    const sm = document.createElement("small"); sm.textContent = [r.sea, r.mode].filter(Boolean).join(" · "); who.appendChild(sm);
+    const mm = document.createElement("span"); mm.className = "mm"; mm.textContent = r.best.toLocaleString("en-US") + "m";
+    li.append(a, sw, who, mm); ol.appendChild(li);
+  });
+}
+function renderLeaderboards(){
+  const menu = $("lbMenu"); if (menu) fillLeaderboard(menu, 10);
+  const note = $("lbNote");
+  if (note) note.textContent = LB.ready ? (LB.uid ? (LB.mine ? `Your deepest: ${LB.mine.best.toLocaleString("en-US")}m (#${lbRankOf(LB.mine.best)}). Beat it to move up.` : "Finish a dive to get on the board. Your best run is kept.") : "Sign in on claude.ai to put your own dives on the board.") : "";
+  const end = $("lbEnd"); if (end) fillLeaderboard(end, 10);
+}
+
 function toMenu(){
   if (NET.room || NET.offline){ showLobby(); return; }
   showMenuScreen();
@@ -3398,7 +3579,7 @@ $("leaveRoomBtn").addEventListener("click", async ()=>{ await leaveRoom(); showM
 $("copyCodeBtn").addEventListener("click", ()=>{ const code = NET.code; try { navigator.clipboard.writeText(code).then(()=>toast("Code copied"), ()=>toast("Code: " + code)); } catch(e){ toast("Code: " + code); } });
 setInterval(()=>{ if (!$("lobby").hidden) renderLobby(); }, 2000);
 NET.checking = true;
-renderOnline();
+renderOnline(); lbInit();
 roomApi().then(api=>{ NET.api = api; NET.checking = false; renderOnline(); });
 renderLegend(); renderModes(); renderWorlds(); sizeScene();
 requestAnimationFrame(frame);
