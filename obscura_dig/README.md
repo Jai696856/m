@@ -68,7 +68,7 @@ that joining needs the claude.ai link.
 
 When a run ends, the results screen draws your **dive profile**: one line that steps down after each topic, with depth growing downward. Each dot is coloured by the tier that answer reached, and hovering or tapping a dot shows the topic, your answer and the metres it earned. In a duel both players get their own line.
 
-The **Deepest Divers** board on the menu (and on the results screen) lists every player's deepest single run, with the map and mode. Each signed-in player has one row and only their own best run is kept: a shallower dive doesn't replace it. It only works on the game's claude.ai link while signed in; elsewhere the board explains that instead. Scores are sent by each player's own browser, so they can't be fully trusted, and the artifact's owner can remove rows. Duels don't go on the board.
+The **Deepest Divers** board on the menu (and on the results screen) lists every player's deepest single run, with the map and mode. Each signed-in player has one row and only their own best run is kept: a shallower dive doesn't replace it. It only works on the game's claude.ai link while signed in; elsewhere the board explains that instead. People who open a public link from outside the owner's organisation can see the board but can't post to it unless the owner gives them edit access. Scores are sent by each player's own browser, so they can't be fully trusted, and the artifact's owner can remove rows. Duels don't go on the board.
 
 ## Maps
 

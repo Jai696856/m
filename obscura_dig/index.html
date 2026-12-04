@@ -2869,6 +2869,7 @@ function finish(){
         if (r.saved){ lbMsg.textContent = `New personal best: ${myM.toLocaleString("en-US")}m. You're #${lbRankOf(myM)} of everyone!`; lbMsg.style.color = "var(--gold)"; sfx.sparkle(); }
         else if (r.best){ lbMsg.textContent = `Your record is still ${r.best.toLocaleString("en-US")}m (#${lbRankOf(r.best)}). This dive: ${myM.toLocaleString("en-US")}m.`; }
         else if (myM <= 0) lbMsg.textContent = "Reach any depth to get on the board.";
+        else if (r.viewOnly) lbMsg.textContent = "Your account can see the board but can't post to it. The game's owner can give you edit access.";
         else lbMsg.textContent = "Couldn't save this dive to the leaderboard.";
         renderLeaderboards();
       });
@@ -2976,7 +2977,7 @@ function renderDiveGraph(results, mode){
 /* ---------- global leaderboard: everyone's deepest single run ----------
    One shared document per signed-in player at leaderboard/<their id>; only they
    write it. Everything read back is untrusted text/numbers from other viewers. */
-const LB = {db:null, uid:null, rows:[], ready:false, why:"", mine:null};
+const LB = {db:null, uid:null, rows:[], ready:false, why:"", mine:null, canWrite:null};
 const LB_MAX = 999999;
 function lbClean(d){
   if (!d || typeof d !== "object") return null;
@@ -2993,6 +2994,7 @@ async function lbInit(){
   if (!db){ LB.why = "offline"; renderLeaderboards(); return; }
   LB.db = db;
   try { LB.uid = user ? await user.id() : null; } catch(e){ LB.uid = null; }
+  try { if (user && typeof user.can === "function") LB.canWrite = await user.can("data.write"); } catch(e){ LB.canWrite = null; }
   const timer = setTimeout(()=>{ if (!LB.ready){ LB.why = "slow"; renderLeaderboards(); } }, 10000);
   try {
     db.collection("leaderboard").orderBy("best", "desc").limit(50).onSnapshot(snap=>{
@@ -3007,10 +3009,11 @@ async function lbInit(){
 async function lbSubmit(pts, worldId, mode){
   const m = Math.round(pts) * DEPTH_X;
   if (!LB.db || !LB.uid || m <= 0) return {saved:false};
+  if (LB.canWrite === false) return {saved:false, viewOnly:true};
   if (LB.mine && LB.mine.best >= m) return {saved:false, best:LB.mine.best};
   const row = {nick: myNick, col: myCol, best: m, pts: Math.round(pts), sea: worldId, mode, at: Date.now()};
   try { await LB.db.doc("leaderboard/" + LB.uid).set(row); LB.mine = {...lbClean(row), id:LB.uid}; return {saved:true, best:m}; }
-  catch(e){ return {saved:false, err:e && e.code}; }
+  catch(e){ if (e && e.code === "invalid_argument") LB.canWrite = false; return {saved:false, viewOnly: LB.canWrite === false, err:e && e.code}; }
 }
 function lbRankOf(m){ return LB.rows.filter(r=>r.best > m).length + 1; }
 function fillLeaderboard(ol, limit){
@@ -3036,7 +3039,7 @@ function fillLeaderboard(ol, limit){
 function renderLeaderboards(){
   const menu = $("lbMenu"); if (menu) fillLeaderboard(menu, 10);
   const note = $("lbNote");
-  if (note) note.textContent = LB.ready ? (LB.uid ? (LB.mine ? `Your deepest: ${LB.mine.best.toLocaleString("en-US")}m (#${lbRankOf(LB.mine.best)}). Beat it to move up.` : "Finish a dive to get on the board. Your best run is kept.") : "Sign in on claude.ai to put your own dives on the board.") : "";
+  if (note) note.textContent = LB.ready ? (LB.uid ? (LB.canWrite === false ? "You can watch the board, but your account can't post to it." : LB.mine ? `Your deepest: ${LB.mine.best.toLocaleString("en-US")}m (#${lbRankOf(LB.mine.best)}). Beat it to move up.` : "Finish a dive to get on the board. Your best run is kept.") : "Sign in on claude.ai to put your own dives on the board.") : "";
   const end = $("lbEnd"); if (end) fillLeaderboard(end, 10);
 }
 
