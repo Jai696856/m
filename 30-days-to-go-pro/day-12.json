@@ -1,0 +1,319 @@
+{
+ "day": 12,
+ "title": "Day 12: The Cage Cup",
+ "style": "comic",
+ "render3d": true,
+ "words_file": "audio/voicestudio/day-12-vs.wav.words.json",
+ "voices": {
+  "marcus": "narrator clone",
+  "dez": "designed",
+  "tasha": "designed"
+ },
+ "optionsTitle": [
+  "DAY 13:",
+  "THE FINAL?"
+ ],
+ "ctaComment": "A, B or the secret C? 🔒👇",
+ "teams": [
+  "TASHA'S",
+  "NIGHT OWLS"
+ ],
+ "statsBefore": [
+  [
+   "SPD",
+   33
+  ],
+  [
+   "SHO",
+   35
+  ],
+  [
+   "PAS",
+   37
+  ],
+  [
+   "DRI",
+   41
+  ],
+  [
+   "DEF",
+   24
+  ],
+  [
+   "PHY",
+   34
+  ]
+ ],
+ "statsAfter": [
+  [
+   "SPD",
+   33,
+   ""
+  ],
+  [
+   "SHO",
+   38,
+   "Shooting"
+  ],
+  [
+   "PAS",
+   37,
+   ""
+  ],
+  [
+   "DRI",
+   41,
+   ""
+  ],
+  [
+   "DEF",
+   24,
+   ""
+  ],
+  [
+   "PHY",
+   36,
+   "Physical"
+  ]
+ ],
+ "upBursts": [
+  [
+   "+3 SHO",
+   "Shooting",
+   "#e74c3c"
+  ],
+  [
+   "+2 PHY",
+   "Physical",
+   "#ff9800"
+  ]
+ ],
+ "ovrBefore": 36,
+ "ovrAfter": 37,
+ "chunks": [
+  {
+   "scene": "d12open",
+   "lines": [
+    [
+     "marcus",
+     "Day twelve. You voted B... the Cage Cup. Eight teams. Three wins. One thousand dollars."
+    ]
+   ],
+   "text": "Day twelve. You voted B... the Cage Cup. Eight teams. Three wins. One thousand dollars."
+  },
+  {
+   "scene": "cuptasha",
+   "lines": [
+    [
+     "tasha",
+     "Listen up, new guy. We talked. If we win this... the money's yours. That's your plane ticket."
+    ],
+    [
+     "marcus",
+     "I didn't know what to say."
+    ]
+   ],
+   "text": "Listen up, new guy. We talked. If we win this... the money's yours. That's your plane ticket. I didn't know what to say."
+  },
+  {
+   "scene": "cage",
+   "play": "cg2",
+   "view": "side",
+   "gapAfter": 3,
+   "score": [
+    1,
+    0
+   ],
+   "teams": [
+    "TASHA'S",
+    "IRON BOYS"
+   ],
+   "swap": {
+    "owl1": "iron1",
+    "owl2": "iron2",
+    "gkO": "gkI"
+   },
+   "stage": "QUARTER-FINAL",
+   "lines": [
+    [
+     "marcus",
+     "Quarter-final. Iron Boys. Tasha finished it off. Two-nil."
+    ]
+   ],
+   "text": "Quarter-final. Iron Boys. Tasha finished it off. Two-nil."
+  },
+  {
+   "scene": "semicard",
+   "lines": [
+    [
+     "marcus",
+     "Semi-final. The Night Owls again. And this time... they were ready for me."
+    ]
+   ],
+   "text": "Semi-final. The Night Owls again. And this time... they were ready for me."
+  },
+  {
+   "scene": "cage",
+   "play": "sf1",
+   "view": "drone",
+   "gapAfter": 3,
+   "score": [
+    0,
+    0
+   ],
+   "teams": [
+    "TASHA'S",
+    "NIGHT OWLS"
+   ],
+   "stage": "SEMI-FINAL",
+   "lines": [
+    [
+     "marcus",
+     "Then I saw the gap. Drag it back..."
+    ]
+   ],
+   "text": "Then I saw the gap. Drag it back..."
+  },
+  {
+   "scene": "cage",
+   "play": "sf1",
+   "view": "low",
+   "gapAfter": 3,
+   "score": [
+    0,
+    0
+   ],
+   "teams": [
+    "TASHA'S",
+    "NIGHT OWLS"
+   ],
+   "stage": "SEMI-FINAL",
+   "lines": [
+    [
+     "marcus",
+     "...spin away... and finish."
+    ]
+   ],
+   "text": "...spin away... and finish."
+  },
+  {
+   "scene": "cage",
+   "play": "sf1",
+   "view": "replay",
+   "gapAfter": 2,
+   "score": [
+    0,
+    0
+   ],
+   "teams": [
+    "TASHA'S",
+    "NIGHT OWLS"
+   ],
+   "stage": "SEMI-FINAL",
+   "lines": [
+    [
+     "marcus",
+     "The Dez Turn. In a real game."
+    ]
+   ],
+   "text": "The Dez Turn. In a real game."
+  },
+  {
+   "scene": "ankle",
+   "lines": [
+    [
+     "marcus",
+     "We won. But when I landed... something popped. My ankle."
+    ]
+   ],
+   "text": "We won. But when I landed... something popped. My ankle."
+  },
+  {
+   "scene": "kings",
+   "lines": [
+    [
+     "marcus",
+     "The final is tomorrow night. Against the Street Kings. Undefeated for three years."
+    ]
+   ],
+   "text": "The final is tomorrow night. Against the Street Kings. Undefeated for three years."
+  },
+  {
+   "scene": "dezankle",
+   "lines": [
+    [
+     "dez",
+     "It's swollen, kid. One bad step and you can forget the trial."
+    ],
+    [
+     "marcus",
+     "A thousand dollars... or my one chance."
+    ]
+   ],
+   "text": "It's swollen, kid. One bad step and you can forget the trial. A thousand dollars... or my one chance."
+  },
+  {
+   "scene": "upgradeG",
+   "lines": [
+    [
+     "marcus",
+     "Card check. Shooting: thirty-five to thirty-eight. Physical: thirty-four to thirty-six. Overall... thirty-seven!"
+    ]
+   ],
+   "text": "Card check. Shooting: thirty-five to thirty-eight. Physical: thirty-four to thirty-six. Overall... thirty-seven!"
+  },
+  {
+   "scene": "options",
+   "letter": "A",
+   "title": "PLAY HURT",
+   "sub": "Tape it · go for $1,000",
+   "icon": "playhurt",
+   "lines": [
+    [
+     "marcus",
+     "Option A: tape it up and play the final."
+    ]
+   ],
+   "text": "Option A: tape it up and play the final."
+  },
+  {
+   "scene": "options",
+   "letter": "B",
+   "title": "SIT OUT",
+   "sub": "Protect the trial",
+   "icon": "sitout",
+   "lines": [
+    [
+     "marcus",
+     "Option B: sit out and protect the trial."
+    ]
+   ],
+   "text": "Option B: sit out and protect the trial."
+  },
+  {
+   "scene": "options",
+   "letter": "C",
+   "title": "THE LOCKER",
+   "sub": "Dez's key · open it",
+   "icon": "locker",
+   "secret": true,
+   "lines": [
+    [
+     "marcus",
+     "And the secret option C... open Dez's locker."
+    ]
+   ],
+   "text": "And the secret option C... open Dez's locker."
+  },
+  {
+   "scene": "cta3",
+   "lines": [
+    [
+     "marcus",
+     "Comment A, B... or the secret C. Day thirteen."
+    ]
+   ],
+   "text": "Comment A, B... or the secret C. Day thirteen."
+  }
+ ]
+}

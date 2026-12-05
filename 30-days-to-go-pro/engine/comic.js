@@ -2127,15 +2127,15 @@ function sCage(t, seg) {
   for (const it of items) {
     if (it.ball) { s += view === 'drone' ? (() => { const q = PJ(ball[0], 0.1, ball[2]); return comicBall(q.x, q.y, Math.max(10, (q.ppmTrue || q.ppm) * 0.32), t * 700); })() : ball3(ball[0], ball[1], ball[2], t, 900); continue; }
     if (it.lana) { s += view === 'drone' ? dogTop(it.x, it.z, t) : dog3(it.x, it.z, t, 'sit', 1); continue; }
-    const { a, x, z, vx, vz } = it;
-    if (view === 'drone') { const mv = Math.hypot(vx, vz) > 0.01; s += topToken(x, z, LOOKS[a.who], t, mv ? -Math.atan2(vz, vx) * 57.3 - 90 : (a.face === -1 ? 90 : -90), mv, a.who === 'marcusK' ? 'YOU' : a.who === 'tashaK' ? 'T' : ''); continue; }
+    const { a, x, z, vx, vz } = it, who = (seg.swap || {})[a.who] || a.who;
+    if (view === 'drone') { const mv = Math.hypot(vx, vz) > 0.01; s += topToken(x, z, LOOKS[who], t, mv ? -Math.atan2(vz, vx) * 57.3 - 90 : (a.face === -1 ? 90 : -90), mv, a.who === 'marcusK' ? 'YOU' : a.who === 'tashaK' ? 'T' : ''); continue; }
     const q0 = PJ(x, 0, z), q1 = PJ(x + Math.sign(vx || 0.001) * 0.5, 0, z + vz * 10);
     let face = Math.abs(q1.x - q0.x) > 2 ? Math.sign(q1.x - q0.x) : (a.face || 1);
     let ps = a.pose ? a.pose(p, t) : pose('idle', t);
     let w0 = '', w1 = '';
     if (a.dive && p > a.dive[0]) { const f = clamp((p - a.dive[0]) / (a.dive[1] - a.dive[0]) * 2.2); ps = { ...pose('celebrate', t), expr: 'focus', hipY: 0 }; w0 = `<g transform="rotate(${a.dive[2] * 70 * eo(f)} ${q0.x} ${q0.y - 100})">`; w1 = '</g>'; }
     if (a.rot && p > a.rot[0]) { w0 = `<g transform="rotate(${a.rot[1] * eo(clamp((p - a.rot[0]) * 8))} ${q0.x} ${q0.y})">`; w1 = '</g>'; }
-    s += w0 + athlete3(x, z, a.who, ps, t, face, false, { max: view === 'goal' ? (a.who === 'gkO' ? 0.95 : 1.5) : 1.3 }) + w1;
+    s += w0 + athlete3(x, z, who, ps, t, face, false, { max: view === 'goal' ? (a.who === 'gkO' ? 0.95 : 1.5) : 1.3 }) + w1;
   }
   const scoredP = P_.goalAt[0];
   if (view === 'goal') s += goalNet2D(t, p > scoredP ? 40 * Math.max(0, 1 - (p - scoredP) * 5) : 0);
@@ -2143,7 +2143,8 @@ function sCage(t, seg) {
   let sc = [...seg.score];
   if (p > scoredP + 0.02) sc[P_.goalAt[1]]++;
   const m = Math.floor(lerp(P_.min[0], P_.min[1], p));
-  if (!seg.nohud) s += scoreboard(t, { ...seg, teams: EP.teams }, sc, `${m}'`, view !== 'replay');
+  if (!seg.nohud) s += scoreboard(t, { ...seg, teams: seg.teams || EP.teams }, sc, `${m}'`, view !== 'replay');
+  if (seg.stage) s += `<g transform="translate(850,400)" opacity="${eo((t - seg.t0) / 0.3)}"><rect x="-170" y="-30" width="340" height="60" rx="18" fill="#f4b41a" ${ink(5)}/>${ctext(0, 2, '🏆 ' + seg.stage, 28, '#111')}</g>`;
   const tags = { side: '📺 BROADCAST CAM', drone: '🚁 DRONE CAM', low: '🎥 GROUND CAM', goal: '🥅 GOAL CAM', replay: '⏪ REPLAY · SLOW-MO' };
   s += camTag((view !== 'side' && tags[view]) || seg.tag || tags.side, seg.t0, t, view === 'replay' ? '#c62828' : '#1a1d24');
   if (view !== 'replay') for (const [ep_, label, col, small] of P_.events) {
@@ -2495,5 +2496,148 @@ cam3d = function (t, seg) {
     case 'teach': return { cam: 'free', pos: [-88.6 + Math.sin(t * 0.25) * 1.0, 2.2, 12.5], look: [-88.6, 1.0, 2.4], fov: 50, night: true, t };
     case 'fund': return { cam: 'wide', t, blur: true };
     default: return _cam3d_d10(t, seg);
+  }
+};
+
+// ===================================================================== DAY 12: THE CAGE CUP (quarter, semi, the ankle)
+Object.assign(LOOKS, {
+  iron1: { top: '#78909c', topD: '#546e7a', pants: '#ff6d00', pantsD: '#e65100', skin: '#c68e6a', skinD: '#a8734f', hair: '#3b2416', shoe: '#111', num: 8 },
+  iron2: { top: '#78909c', topD: '#546e7a', pants: '#ff6d00', pantsD: '#e65100', skin: '#6a3f27', skinD: '#55311d', hair: '#140c08', shoe: '#111', num: 5 },
+  gkI: { top: '#ff6d00', topD: '#e65100', pants: '#111', pantsD: '#000', skin: '#f2c49b', skinD: '#d9a57b', hair: '#212121', shoe: '#111', num: 1 },
+  king1: { top: '#111', topD: '#000', pants: '#f4b41a', pantsD: '#c79100', skin: '#4a2c1a', skinD: '#3a2213', hair: '#0d0806', shoe: '#f4b41a', num: 10 },
+  king2: { top: '#111', topD: '#000', pants: '#f4b41a', pantsD: '#c79100', skin: '#c68e6a', skinD: '#a8734f', hair: '#3b2416', shoe: '#f4b41a', num: 9 },
+  king3: { top: '#111', topD: '#000', pants: '#f4b41a', pantsD: '#c79100', skin: '#7a4a30', skinD: '#5e3722', hair: '#1a0f0a', shoe: '#f4b41a', num: 4, curly: true },
+});
+CAGE.sf1 = { // the Dez Turn in a match vs the Night Owls
+  ball: [[0, -96, 0, -1], [0.3, -87.9, 0, -1], [0.36, -88.9, 0, -1], [0.44, -87.3, 0, 1.1], [0.58, -82.1, 0, 0.5], [0.6, -81.8, 0, 0.45], [0.7, -71.4, 1.2, -2.6], [1, -71, 0.2, -2.6]],
+  dribbler: [[0, 0.3, 'marcusK'], [0.45, 0.57, 'marcusK']],
+  actors: [
+    { who: 'owl2', keys: [[0, -86.4, -1], [0.3, -87.2, -1], [0.38, -87.6, -1.3], [0.5, -87.6, -1.5], [1, -87.3, -1.4]], face: -1, pose: (p, t) => p < 0.3 ? pose('run', t) : p < 0.42 ? pose('kick', t, (p - 0.3) / 0.12) : pose('sad', t) },
+    { who: 'tashaK', keys: [[0, -93, 4], [1, -82, 3]], pose: (p, t) => p > 0.72 ? pose('celebrate', t) : pose('run', t + .3) },
+    { who: 'marcusK', keys: [[0, -96.6, -1], [0.3, -88.6, -1], [0.36, -89.2, -1], [0.44, -88.3, 0.9], [0.58, -82.7, 0.4], [1, -82, 0.4]], pose: (p, t) => p < 0.3 ? pose('dribble', t) : p < 0.36 ? pose('stepover', t) : p < 0.44 ? pose('run', t) : p < 0.58 ? pose('dribble', t) : p < 0.68 ? pose('strike', t, (p - 0.58) / 0.1) : p > 0.72 ? pose('celebrate', t) : pose('idle', t) },
+    { who: 'gkO', keys: [[0, -73.4, -1], [0.6, -73.4, -1], [0.7, -73.4, -2.2], [1, -73.4, -2.2]], face: -1, dive: [0.6, 0.8, -1] },
+  ],
+  goalAt: [0.7, 0], min: [18, 20],
+  events: [[0.31, 'THE DEZ TURN ↩️', '#7c4dff', 1], [0.72, 'GOAL!! 1–0 🔥', '#2ecc71', 0]],
+};
+function bracket(t, t0, hl) {
+  const p = eo((t - t0) / 0.5), T = [["TASHA'S", '#00bfa5'], ['IRON BOYS', '#78909c'], ['NIGHT OWLS', '#6a1b9a'], ['BLOCK 9', '#1565c0'], ['STREET KINGS 👑', '#111'], ['RIVERSIDE', '#2e7d32'], ['EAST END', '#c62828'], ['THE DOCKS', '#5d4037']];
+  let s = `<g opacity="${p}" transform="translate(0,${(1 - p) * 60})">`;
+  T.forEach(([n, c], i) => {
+    const y = 620 + i * 105 + Math.floor(i / 4) * 40, on = hl && i === 0;
+    s += `<g transform="translate(60,${y})"><rect width="360" height="80" rx="16" fill="${c}" ${ink(on ? 7 : 5)}/><text x="22" y="42" font-family="${FONT}" font-size="30" font-weight="900" fill="#fff" dominant-baseline="central">${n}</text></g>`;
+    if (i % 2 === 0) s += `<path d="M420,${y + 40} H470 V${y + 145} H420 M470,${y + 92} H520" fill="none" stroke="#fff" stroke-width="6"/>`;
+  });
+  for (let k = 0; k < 4; k++) { const y = 672 + k * 210 + (k > 1 ? 40 : 0); s += `<rect x="520" y="${y - 30}" width="200" height="60" rx="14" fill="#1a1d24" opacity=".8" ${ink(4)}/>`; if (k % 2 === 0) s += `<path d="M720,${y} H760 V${y + 210} H720 M760,${y + 105} H800" fill="none" stroke="#fff" stroke-width="6"/>`; }
+  s += `<rect x="800" y="${672 + 105 - 30}" width="200" height="60" rx="14" fill="#1a1d24" opacity=".8" ${ink(4)}/><rect x="800" y="${672 + 525 - 30}" width="200" height="60" rx="14" fill="#1a1d24" opacity=".8" ${ink(4)}/>
+    <path d="M1000,${777} H1030 V${1197} H1000" fill="none" stroke="#fff" stroke-width="6"/>`;
+  return s + `<g transform="translate(900,1330)">${txt(0, 0, '🏆', 120, '#fff')}</g></g>`;
+}
+function sD12open(t, seg) {
+  let s = COMIC_DEFS + `<rect width="${W}" height="${H}" fill="#05070f" opacity=".45"/>`;
+  s += burst(540, 280, 'DAY 12', 130, Y, seg.t0, t, -5);
+  const tB = kw(seg, 'voted');
+  if (t > tB) s += `<g transform="translate(540,470) scale(${eb((t - tB) / 0.4)})" filter="url(#dsh)"><rect x="-300" y="-56" width="600" height="112" rx="56" fill="#e74c3c" ${ink(8)}/>${ctext(0, 4, 'B: CAGE CUP ✓', 54, '#fff')}</g>`;
+  s += bracket(t, kw(seg, 'Eight') - 0.2, true);
+  if (t > kw(seg, 'thousand') - 0.2) s += burst(760, 1560, '$1,000 💵', 80, '#2e7d32', kw(seg, 'thousand') - 0.2, t, 5);
+  s += burst(300, 1560, '3 WINS', 66, RED, kwN(seg, 'three'), t, -5);
+  return s;
+}
+function sCupTasha(t, seg) {
+  const tY = kw(seg, 'yours'), tI = kw(seg, 'didn');
+  let s = COMIC_DEFS;
+  s += athlete3(-90.5, 3.2, 'marcusK', { ...pose(t > tY ? 'sad' : 'idle', t), expr: t > tY ? 'happy' : 'focus' }, t, 1, blinking(t), { max: 1.3 });
+  s += athlete3(-87.2, 2.6, 'tashaK', pose(t < tY ? 'point' : 'arms', t), t, -1, blinking(t, 1), { max: 1.3 });
+  s += athlete3(-85.4, 1.4, 'gkT', pose('arms', t), t, -1, false, { max: 1.3 });
+  s += dog3(-92.4, 4.4, t, 'sit', 1);
+  s += bubble(540, 330, '"WE TALKED."', kw(seg, 'talked') - 0.2, t, 60);
+  if (t > tY - 0.1) s += bubble(540, 560, '"THE MONEY\'S YOURS."', tY - 0.1, t, 54);
+  if (t > kw(seg, 'plane') - 0.1) s += burst(540, 790, '✈️ PLANE TICKET', 56, '#1565c0', kw(seg, 'plane') - 0.1, t, -4);
+  if (t > tI) s += burst(780, 1000, '🥹', 90, '#ff8a65', tI, t, 6);
+  return s;
+}
+function sSemiCard(t, seg) {
+  let s = COMIC_DEFS + `<rect width="${W}" height="${H}" fill="#05070f" opacity=".35"/>`;
+  s += `<g transform="translate(540,330)" filter="url(#dsh)"><rect x="-260" y="-56" width="520" height="112" rx="24" fill="#f4b41a" ${ink(6)}/>${ctext(0, 2, '🏆 SEMI-FINAL', 56, '#111')}</g>`;
+  const tV = kw(seg, 'Owls');
+  if (t > tV - 0.3) s += `<g transform="translate(540,620) scale(${eb((t - tV + 0.3) / 0.45)})" filter="url(#dsh)"><rect x="-470" y="-120" width="940" height="240" rx="40" fill="#1a1d24" ${ink(9)}/>
+    <rect x="-450" y="-100" width="420" height="200" rx="28" fill="#00bfa5"/><rect x="30" y="-100" width="420" height="200" rx="28" fill="#6a1b9a"/>
+    ${ctext(-250, 2, "TASHA'S", 52, '#fff')}${ctext(240, 2, 'OWLS 🦉', 52, '#fff')}<circle cx="0" cy="0" r="44" fill="#f4b41a" ${ink(6)}/>${ctext(0, 2, 'VS', 38, '#111')}</g>`;
+  s += burst(540, 880, 'REMATCH 😤', 60, RED, kw(seg, 'again'), t, -4);
+  const tR = kw(seg, 'ready');
+  s += athlete3(-91, 3, 'marcusK', pose('idle', t), t, 1, blinking(t), { max: 1.2 });
+  s += athlete3(-86, 2.8, 'owl1', pose(t > tR ? 'point' : 'arms', t), t, -1, false, { max: 1.2 });
+  s += athlete3(-84.2, 2.2, 'owl2', pose('arms', t), t, -1, false, { max: 1.2 });
+  s += athlete3(-87.6, 1.6, 'owl1', pose('arms', t + 1), t, -1, false, { max: 1.2 });
+  if (t > tR) s += burst(760, 1050, '2 ON HIM 👀', 46, '#6a1b9a', tR, t, 5);
+  return s;
+}
+function sAnkle(t, seg) {
+  const tP = kw(seg, 'popped'), tA = kw(seg, 'ankle');
+  let s = COMIC_DEFS;
+  const down = t > tP;
+  s += athlete3(-86, 2.2, 'tashaK', pose(down ? 'point' : 'celebrate', t), t, -1, false, { max: 1.3 });
+  if (!down) s += athlete3(-88.5, 2.8, 'marcusK', pose('celebrate', t), t, 1, false, { max: 1.3 });
+  else { const q = PJ(-88.5, 0, 2.8); s += `<g transform="rotate(-78 ${q.x} ${q.y - 20})">${athlete3(-88.5, 2.8, 'marcusK', { ...pose('sad', t), expr: 'tired' }, t, 1, false, { max: 1.3 })}</g>`; }
+  s += dog3(-91.5, 4, t, down ? 'run' : 'sit', 1);
+  s += burst(540, 400, 'WE WON! 2–0 🎉', 66, '#2ecc71', seg.t0 + 0.2, t, -4);
+  if (down) s += `<g transform="translate(${PJ(-88.5, 0, 2.8).x + 120},${PJ(-88.5, 0, 2.8).y - 60})">${burst(0, 0, 'POP!', 64, RED, tP, t, 8)}</g>`;
+  if (t > tA - 0.1) s += `<g transform="translate(540,700) scale(${eb((t - tA + 0.1) / 0.4)})" filter="url(#dsh)"><rect x="-300" y="-70" width="600" height="140" rx="30" fill="#c62828" ${ink(8)}/>${ctext(0, 4, '🦶 ANKLE ⚠️', 64, '#fff')}</g>`;
+  return s;
+}
+function sKings(t, seg) {
+  let s = COMIC_DEFS + `<rect width="${W}" height="${H}" fill="#05070f" opacity=".55"/>`;
+  s += `<g transform="translate(540,300)" filter="url(#dsh)"><rect x="-260" y="-56" width="520" height="112" rx="24" fill="#f4b41a" ${ink(6)}/>${ctext(0, 2, '🏆 THE FINAL', 58, '#111')}</g>`;
+  const tK = kw(seg, 'Kings');
+  [[-89.5, 2.4, 'king3'], [-86.5, 2.4, 'king2'], [-88, 1.4, 'king1']].forEach(([x, z, w], i) => {
+    const ap = eo((t - tK + 0.4 - i * 0.15) / 0.5);
+    if (ap <= 0) return;
+    const q = PJ(x, 0, z);
+    s += `<g opacity="${ap}">${athlete3(x, z, w, pose('arms', t + i), t, i ? -1 : 1, false, { max: 1.25 })}<g transform="translate(${q.x},${q.y - q.ppm * 1.75 * EXAG * 1.02})">${txt(0, 0, '👑', 54 * Math.min(1.25, q.ppm * 1.75 * EXAG / 520), '#fff')}</g></g>`;
+  });
+  if (t > tK - 0.2) s += `<g transform="translate(540,560) scale(${eb((t - tK + 0.2) / 0.4)}) rotate(-2)" filter="url(#dsh)"><rect x="-390" y="-80" width="780" height="160" rx="30" fill="#111" ${ink(9)}/>${ctext(0, 4, '👑 STREET KINGS', 70, '#f4b41a')}</g>`;
+  s += burst(540, 790, 'UNDEFEATED · 3 YEARS', 48, RED, kw(seg, 'Undefeated'), t, 4);
+  s += `<g transform="translate(870,400)">${captionBox(0, 0, '🌙 TOMORROW', seg.t0 + 0.3, t, '#1a1d24', '#c9ced9', 34)}</g>`;
+  return s;
+}
+function sDezAnkle(t, seg) {
+  const tF = kw(seg, 'forget'), tM = kw(seg, 'thousand');
+  let s = COMIC_DEFS + `<rect width="${W}" height="${H}" fill="#0a1030" opacity=".45"/>` + shedBG();
+  s += athlete(760, 1790, 1.1, 'dez', pose(t < tF ? 'point' : 'arms', t), t, -1, blinking(t, .5));
+  // Marcus sitting on a bench, ice on ankle
+  s += `<rect x="90" y="1660" width="420" height="40" rx="10" fill="#8d6e63" ${ink(6)}/><rect x="120" y="1700" width="24" height="100" fill="#5d4037"/><rect x="456" y="1700" width="24" height="100" fill="#5d4037"/>`;
+  s += athlete(300, 1780, 0.9, 'marcusK', { ...pose('tired', t), expr: t > tM ? 'sad' : 'tired' }, t, 1, blinking(t));
+  s += `<g transform="translate(400,1770)"><rect x="-40" y="-26" width="80" height="52" rx="16" fill="#81d4fa" ${ink(5)}/>${txt(0, 0, '🧊', 34, '#fff')}</g>`;
+  s += dog(620, 1810, 0.75, t, 'sad', -1);
+  s += bubble(540, 330, '"IT\'S SWOLLEN, KID."', seg.t0 + 0.1, t, 56);
+  if (t > tF - 0.2) s += bubble(540, 560, '"ONE BAD STEP…"', tF - 0.6, t, 52);
+  if (t > tM - 0.2) {
+    const p = eb((t - tM + 0.2) / 0.4);
+    s += `<g transform="translate(540,900) scale(${p})" filter="url(#dsh)"><rect x="-470" y="-110" width="440" height="220" rx="30" fill="#2e7d32" ${ink(8)}/>${ctext(-250, -20, '$1,000', 64, '#fff')}${ctext(-250, 50, 'THE FINAL', 36, '#c8e6c9')}
+      <rect x="30" y="-110" width="440" height="220" rx="30" fill="#a50044" ${ink(8)}/>${ctext(250, -20, 'THE TRIAL', 56, '#fff')}${ctext(250, 50, 'ONE CHANCE', 36, '#f8bbd0')}
+      <circle cx="0" cy="0" r="50" fill="#f4b41a" ${ink(6)}/>${ctext(0, 2, 'OR', 40, '#111')}</g>`;
+  }
+  return s;
+}
+function artPlayHurt(t) {
+  let s = `<rect width="420" height="392" fill="#0b1630"/><rect y="290" width="420" height="102" fill="#1b8a44"/>`;
+  for (let i = 0; i < 14; i++) s += `<path d="M${i * 32},0 L${i * 32 + 60},290 M${i * 32 + 60},0 L${i * 32},290" stroke="#5c6b8a" stroke-width="3" opacity=".6"/>`;
+  return s + `${athlete(150, 385, 0.4, 'marcusK', pose('arms', t), t, 1)}<rect x="120" y="355" width="40" height="22" fill="#fff" stroke="#111" stroke-width="4"/>${txt(320, 120, '🩹', 80, '#fff')}${txt(320, 230, '$1,000', 46, '#ffd60a')}`;
+}
+function artSitOut(t) {
+  return `<rect width="420" height="392" fill="#1b2a4a"/><rect y="290" width="420" height="102" fill="#1b8a44"/><rect x="40" y="300" width="250" height="24" rx="6" fill="#8d6e63" stroke="#111" stroke-width="4"/>
+  ${athlete(160, 385, 0.36, 'marcusK', pose('tired', t), t, 1)}${txt(320, 110, '🧊', 70, '#fff')}${txt(320, 220, 'TRIAL ✈️', 40, '#fff')}`;
+}
+Object.assign(OPT_ART, { playhurt: artPlayHurt, sitout: artSitOut });
+Object.assign(SCENES, { d12open: sD12open, cuptasha: sCupTasha, semicard: sSemiCard, ankle: sAnkle, kings: sKings, dezankle: sDezAnkle });
+const _cam3d_d11 = cam3d;
+cam3d = function (t, seg) {
+  switch (seg.scene) {
+    case 'd12open': return { cam: 'free', pos: [-90 + Math.sin(t * 0.2) * 3, 6, 16], look: [-89, 0.5, 0], fov: 55, night: true, t, blur: true };
+    case 'cuptasha': return { cam: 'free', pos: [-88.6, 2.0, 11.5], look: [-88.6, 1.0, 2.2], fov: 50, night: true, t };
+    case 'semicard': case 'kings': return { cam: 'free', pos: [-88 + Math.sin(t * 0.2) * 1.5, 2.6, 10.5], look: [-87.8, 1.0, 1.5], fov: 50, night: true, t };
+    case 'ankle': return { cam: 'free', pos: [-87.8, 1.8, 10.5], look: [-87.8, 0.8, 2.4], fov: 50, night: true, t };
+    case 'dezankle': return { cam: 'juggle', x: 40, t, k: 0.7, blur: true, night: true };
+    default: return _cam3d_d11(t, seg);
   }
 };

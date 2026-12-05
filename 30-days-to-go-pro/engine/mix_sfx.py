@@ -12,6 +12,7 @@ CAGE_SFX = {
     'cg2': [(0.3, 'kick'), (0.56, 'kick'), (0.67, 'roar')],
     'cg3': [(0.5, 'kick'), (0.66, 'roar')],
     'cg4': [(0.3, 'kick'), (0.5, 'kick'), (0.64, 'roar'), (0.92, 'whistle3')],
+    'sf1': [(0.02, 'whistle'), (0.4, 'kick'), (0.6, 'kick'), (0.71, 'roar')],
     'dz1': [(0.5, 'kick'), (0.56, 'kick')],
     'dz2': [(0.4, 'kick'), (0.6, 'kick'), (0.71, 'net')],
 }
@@ -37,7 +38,7 @@ def main(ep_path, voice, out):
                 f = (p - 0.22) / 0.5 if c.get("view") == "replay" else p
                 if 0 <= f <= 1 and not (c.get("view") == "replay" and kind.startswith("whistle")):
                     events.append((T0 + f * (T1 - T0), kind))
-        if c["scene"] in ("cage", "cagecard", "cagewon") and not c.get("nohud"):
+        if c["scene"] in ("cage", "cagecard", "cagewon", "semicard", "ankle", "cuptasha", "d12open") and not c.get("nohud"):
             beds.append((T0, T1, "anoisesrc=c=pink:a=0.12,lowpass=f=1500,tremolo=f=0.35:d=0.35"))
         if c.get("nohud") or c["scene"] == "teach":
             beds.append((T0, T1, "anoisesrc=c=brown:a=0.05,lowpass=f=400"))
