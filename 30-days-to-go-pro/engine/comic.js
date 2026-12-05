@@ -2144,7 +2144,7 @@ function sCage(t, seg) {
   if (p > scoredP + 0.02) sc[P_.goalAt[1]]++;
   const m = Math.floor(lerp(P_.min[0], P_.min[1], p));
   if (!seg.nohud) s += scoreboard(t, { ...seg, teams: seg.teams || EP.teams }, sc, `${m}'`, view !== 'replay');
-  if (seg.stage) s += `<g transform="translate(850,400)" opacity="${eo((t - seg.t0) / 0.3)}"><rect x="-170" y="-30" width="340" height="60" rx="18" fill="#f4b41a" ${ink(5)}/>${ctext(0, 2, '🏆 ' + seg.stage, 28, '#111')}</g>`;
+  if (seg.stage) s += `<g transform="translate(850,400)" opacity="${eo((t - seg.t0) / 0.3)}"><rect x="-180" y="-32" width="360" height="64" rx="18" fill="#f4b41a" ${ink(5)}/>${txt(0, 2, '🏆 ' + seg.stage, 32, '#111')}</g>`;
   const tags = { side: '📺 BROADCAST CAM', drone: '🚁 DRONE CAM', low: '🎥 GROUND CAM', goal: '🥅 GOAL CAM', replay: '⏪ REPLAY · SLOW-MO' };
   s += camTag((view !== 'side' && tags[view]) || seg.tag || tags.side, seg.t0, t, view === 'replay' ? '#c62828' : '#1a1d24');
   if (view !== 'replay') for (const [ep_, label, col, small] of P_.events) {
@@ -2546,9 +2546,9 @@ function sD12open(t, seg) {
 function sCupTasha(t, seg) {
   const tY = kw(seg, 'yours'), tI = kw(seg, 'didn');
   let s = COMIC_DEFS;
-  s += athlete3(-90.5, 3.2, 'marcusK', { ...pose(t > tY ? 'sad' : 'idle', t), expr: t > tY ? 'happy' : 'focus' }, t, 1, blinking(t), { max: 1.3 });
-  s += athlete3(-87.2, 2.6, 'tashaK', pose(t < tY ? 'point' : 'arms', t), t, -1, blinking(t, 1), { max: 1.3 });
-  s += athlete3(-85.4, 1.4, 'gkT', pose('arms', t), t, -1, false, { max: 1.3 });
+  s += athlete3(-90.1, 3.2, 'marcusK', { ...pose(t > tY ? 'sad' : 'idle', t), expr: t > tY ? 'happy' : 'focus' }, t, 1, blinking(t), { max: 1.0 });
+  s += athlete3(-87.2, 2.6, 'tashaK', pose(t < tY ? 'point' : 'arms', t), t, -1, blinking(t, 1), { max: 1.0 });
+  s += athlete3(-85.4, 1.4, 'gkT', pose('arms', t), t, -1, false, { max: 1.0 });
   s += dog3(-92.4, 4.4, t, 'sit', 1);
   s += bubble(540, 330, '"WE TALKED."', kw(seg, 'talked') - 0.2, t, 60);
   if (t > tY - 0.1) s += bubble(540, 560, '"THE MONEY\'S YOURS."', tY - 0.1, t, 54);
@@ -2565,10 +2565,10 @@ function sSemiCard(t, seg) {
     ${ctext(-250, 2, "TASHA'S", 52, '#fff')}${ctext(240, 2, 'OWLS 🦉', 52, '#fff')}<circle cx="0" cy="0" r="44" fill="#f4b41a" ${ink(6)}/>${ctext(0, 2, 'VS', 38, '#111')}</g>`;
   s += burst(540, 880, 'REMATCH 😤', 60, RED, kw(seg, 'again'), t, -4);
   const tR = kw(seg, 'ready');
-  s += athlete3(-91, 3, 'marcusK', pose('idle', t), t, 1, blinking(t), { max: 1.2 });
-  s += athlete3(-86, 2.8, 'owl1', pose(t > tR ? 'point' : 'arms', t), t, -1, false, { max: 1.2 });
-  s += athlete3(-84.2, 2.2, 'owl2', pose('arms', t), t, -1, false, { max: 1.2 });
-  s += athlete3(-87.6, 1.6, 'owl1', pose('arms', t + 1), t, -1, false, { max: 1.2 });
+  s += athlete3(-89.7, 3.2, 'marcusK', pose('idle', t), t, 1, blinking(t), { max: 1.0 });
+  s += athlete3(-86, 2.8, 'owl1', pose(t > tR ? 'point' : 'arms', t), t, -1, false, { max: 1.0 });
+  s += athlete3(-84.2, 2.2, 'owl2', pose('arms', t), t, -1, false, { max: 1.0 });
+  s += athlete3(-87.6, 1.6, 'owl1', pose('arms', t + 1), t, -1, false, { max: 1.0 });
   if (t > tR) s += burst(760, 1050, '2 ON HIM 👀', 46, '#6a1b9a', tR, t, 5);
   return s;
 }
@@ -2576,9 +2576,9 @@ function sAnkle(t, seg) {
   const tP = kw(seg, 'popped'), tA = kw(seg, 'ankle');
   let s = COMIC_DEFS;
   const down = t > tP;
-  s += athlete3(-86, 2.2, 'tashaK', pose(down ? 'point' : 'celebrate', t), t, -1, false, { max: 1.3 });
-  if (!down) s += athlete3(-88.5, 2.8, 'marcusK', pose('celebrate', t), t, 1, false, { max: 1.3 });
-  else { const q = PJ(-88.5, 0, 2.8); s += `<g transform="rotate(-78 ${q.x} ${q.y - 20})">${athlete3(-88.5, 2.8, 'marcusK', { ...pose('sad', t), expr: 'tired' }, t, 1, false, { max: 1.3 })}</g>`; }
+  s += athlete3(-86, 2.2, 'tashaK', pose(down ? 'point' : 'celebrate', t), t, -1, false, { max: 1.0 });
+  if (!down) s += athlete3(-88.5, 2.8, 'marcusK', pose('celebrate', t), t, 1, false, { max: 1.0 });
+  else { const q = PJ(-88.5, 0, 2.8); s += `<g transform="rotate(-78 ${q.x} ${q.y - 20})">${athlete3(-88.5, 2.8, 'marcusK', { ...pose('sad', t), expr: 'tired' }, t, 1, false, { max: 1.0 })}</g>`; }
   s += dog3(-91.5, 4, t, down ? 'run' : 'sit', 1);
   s += burst(540, 400, 'WE WON! 2–0 🎉', 66, '#2ecc71', seg.t0 + 0.2, t, -4);
   if (down) s += `<g transform="translate(${PJ(-88.5, 0, 2.8).x + 120},${PJ(-88.5, 0, 2.8).y - 60})">${burst(0, 0, 'POP!', 64, RED, tP, t, 8)}</g>`;
@@ -2593,7 +2593,7 @@ function sKings(t, seg) {
     const ap = eo((t - tK + 0.4 - i * 0.15) / 0.5);
     if (ap <= 0) return;
     const q = PJ(x, 0, z);
-    s += `<g opacity="${ap}">${athlete3(x, z, w, pose('arms', t + i), t, i ? -1 : 1, false, { max: 1.25 })}<g transform="translate(${q.x},${q.y - q.ppm * 1.75 * EXAG * 1.02})">${txt(0, 0, '👑', 54 * Math.min(1.25, q.ppm * 1.75 * EXAG / 520), '#fff')}</g></g>`;
+    s += `<g opacity="${ap}">${athlete3(x, z, w, pose('arms', t + i), t, i ? -1 : 1, false, { max: 1.0 })}<g transform="translate(${q.x},${q.y - 580 * Math.min(1.0, q.ppm * 1.75 * EXAG / 520)})">${txt(0, 0, '👑', 90 * Math.min(1.0, q.ppm * 1.75 * EXAG / 520), '#fff')}</g></g>`;
   });
   if (t > tK - 0.2) s += `<g transform="translate(540,560) scale(${eb((t - tK + 0.2) / 0.4)}) rotate(-2)" filter="url(#dsh)"><rect x="-390" y="-80" width="780" height="160" rx="30" fill="#111" ${ink(9)}/>${ctext(0, 4, '👑 STREET KINGS', 70, '#f4b41a')}</g>`;
   s += burst(540, 790, 'UNDEFEATED · 3 YEARS', 48, RED, kw(seg, 'Undefeated'), t, 4);
@@ -2634,9 +2634,9 @@ const _cam3d_d11 = cam3d;
 cam3d = function (t, seg) {
   switch (seg.scene) {
     case 'd12open': return { cam: 'free', pos: [-90 + Math.sin(t * 0.2) * 3, 6, 16], look: [-89, 0.5, 0], fov: 55, night: true, t, blur: true };
-    case 'cuptasha': return { cam: 'free', pos: [-88.6, 2.0, 11.5], look: [-88.6, 1.0, 2.2], fov: 50, night: true, t };
-    case 'semicard': case 'kings': return { cam: 'free', pos: [-88 + Math.sin(t * 0.2) * 1.5, 2.6, 10.5], look: [-87.8, 1.0, 1.5], fov: 50, night: true, t };
-    case 'ankle': return { cam: 'free', pos: [-87.8, 1.8, 10.5], look: [-87.8, 0.8, 2.4], fov: 50, night: true, t };
+    case 'cuptasha': return { cam: 'free', pos: [-88.6, 2.0, 11.5], look: [-88.6, 2.3, 2.2], fov: 50, night: true, t };
+    case 'semicard': case 'kings': return { cam: 'free', pos: [-88 + Math.sin(t * 0.2) * 1.5, 2.6, 10.5], look: [-87.8, 2.3, 1.5], fov: 50, night: true, t };
+    case 'ankle': return { cam: 'free', pos: [-87.8, 1.8, 10.5], look: [-87.8, 2.1, 2.4], fov: 50, night: true, t };
     case 'dezankle': return { cam: 'juggle', x: 40, t, k: 0.7, blur: true, night: true };
     default: return _cam3d_d11(t, seg);
   }
