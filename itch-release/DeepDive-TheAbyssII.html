@@ -271,6 +271,13 @@ button.arr{padding:.6em .7em}button.arr img.ic{margin:0}
 (function(){
 var C=window.DD_FB;
 if(!C||!C.apiKey||!C.databaseURL||typeof firebase=='undefined')return;
+function why(e){var c=String(e&&e.code||''),m=String(e&&e.message||e||'');
+ if(/operation-not-allowed|admin-restricted/.test(c))return 'Anonymous sign-in is switched off in Firebase (Authentication > Sign-in method > Anonymous).';
+ if(/api-key|invalid-api-key/.test(c+m))return 'Firebase rejected the apiKey in the game file.';
+ if(/network-request-failed/.test(c))return 'Could not reach Firebase. Check the internet connection.';
+ if(/permission/i.test(c+m))return 'The database rules refused it. Publish the rules again.';
+ return (c?c+': ':'')+m.slice(0,140)}
+function note(e){C.err=why(e);try{console.error('[Deep Dive online]',e)}catch(x){}}
 var app,auth,rdb,uidP,tab=Math.random().toString(36).slice(2,8);
 function init(){
  if(uidP)return uidP;
@@ -280,17 +287,17 @@ function init(){
    var fresh=!auth;auth=app.auth();rdb=app.database();
    if(C.emu&&fresh){auth.useEmulator(C.emu.auth);rdb.useEmulator(C.emu.host,C.emu.db)}
    var done=0,stop=auth.onAuthStateChanged(function(u){
-    if(u){if(!done){done=1;stop();res(u.uid)}}
-    else auth.signInAnonymously().catch(function(e){if(!done){done=1;rej(e)}})
+    if(u){if(!done){done=1;stop();C.err='';res(u.uid)}}
+    else auth.signInAnonymously().catch(function(e){note(e);if(!done){done=1;rej(e)}})
    });
-  }catch(e){rej(e)}
+  }catch(e){note(e);rej(e)}
  });
  uidP.catch(function(){uidP=null});
  return uidP;
 }
 function pack(v){return {v:JSON.stringify(v),t:firebase.database.ServerValue.TIMESTAMP}}
 function unpack(s){var o=s&&s.val();if(!o||typeof o.v!='string')return undefined;try{return JSON.parse(o.v)}catch(e){return undefined}}
-function err(e){var c=String(e&&e.code||'').toLowerCase();return {code:c.indexOf('permission')>=0?'invalid_argument':'unavailable',message:String(e&&e.message||e)}}
+function err(e){note(e);var c=String(e&&e.code||'').toLowerCase();return {code:c.indexOf('permission')>=0?'invalid_argument':'unavailable',message:String(e&&e.message||e)}}
 function snapDoc(id,v){return {id:id,exists:v!==undefined,data:function(){return v},metadata:{fromCache:false,hasPendingWrites:false}}}
 function doc(p){
  var id=p.split('/').pop();
@@ -324,7 +331,8 @@ function room(uid){
  all.on('child_changed',function(s){var o=s.val();if(!o||typeof o.v!='string')return;peers[s.key]=ent(s.key,o);emit(null,null,[peers[s.key]])});
  all.on('child_removed',function(s){var p=peers[s.key];delete peers[s.key];if(p)emit(null,[p])});
  function write(){wT=0;if(!wQ)return;var v=wQ;wQ=null;last=Date.now();mine.set({by:uid,v:JSON.stringify(v),t:firebase.database.ServerValue.TIMESTAMP}).catch(function(){})}
- rdb.ref('.info/connected').on('value',function(s){con=!!s.val();if(con){mine.onDisconnect().remove();if(Object.keys(myP).length){wQ=myP;write()}}cl.forEach(function(f){try{f(con)}catch(e){}})});
+ setTimeout(function(){if(!con&&!C.err)C.err='Signed in, but the Realtime Database did not answer. Check databaseURL in the game file, and that the database exists.'},9000);
+ rdb.ref('.info/connected').on('value',function(s){con=!!s.val();if(con&&/Realtime Database did not/.test(C.err||''))C.err='';if(con){mine.onDisconnect().remove();if(Object.keys(myP).length){wQ=myP;write()}}cl.forEach(function(f){try{f(con)}catch(e){}})});
  ROOM={
   presence:function(p){for(var k in p){if(p[k]===null)delete myP[k];else myP[k]=p[k]}
    wQ=JSON.parse(JSON.stringify(myP));
@@ -2115,7 +2123,7 @@ function rSrv(st){NET.sst=st;const c=svCounts(),live=!!(NET.room&&NET.con);NET.s
  if(st=='new')h+='<p class="acc">Pick the name other divers will see.</p><div class="orow"><span class="lab2">DIVER NAME</span><input id="snick" maxlength="16" autocomplete="off"><button data-a="snew" class="main">CREATE DIVER</button></div>'+(ACC.u?'':'<div class="bar"><button data-a="signin">SIGN IN WITH CLAUDE</button></div>');
  else h+='<div class="orow" style="justify-content:center"><span class="lab2">DIVING AS</span><span id="snm" class="snm"></span><button data-a="sren">CHANGE NAME</button>'+(ACC.u?'':'<button data-a="signin">SIGN IN</button>')+'</div><div class="sgrid">'+SRV.map(([id,n,d])=>{const k=c[id]||0,full=k>=SVCAP&&NET.sv!=id;return `<button class="scard${NET.sv==id?' on2':S.sv==id?' last':''}" data-a="sjoin" data-v="${id}"${full?' disabled':''}><b>${n}</b><span>${live?k+'/'+SVCAP+' DIVERS':'-- DIVERS'}</span><i>${full?'FULL':NET.sv==id?'YOU ARE HERE':S.sv==id?'LAST PLAYED':d}</i></button>`}).join('')+'</div><div class="bar"><button data-a="sjoin" data-v="off">PLAY OFFLINE</button><button data-a="sback">BACK</button></div>';
  $('#srv').innerHTML=h+'</div>';const ni=$('#snick');if(ni)ni.value=cln(S.nick,16);const nm=$('#snm');if(nm)nm.textContent=nick();
- $('#sacc').textContent=ACC.st=='wait'?'Signing in...':!ACC.u?'Not signed in. You can still play, but sign in to keep a cloud save, chat and see other divers.':(ACC.name?'Signed in as '+ACC.name+'. ':'Signed in. ')+(live?'Live servers are up.':NET.room?'Connecting to the servers...':'Live servers are not available for this account, so you will dive solo. The leaderboard still works.');
+ $('#sacc').textContent=ACC.st=='wait'?'Signing in...':!ACC.u?'Not signed in. You can still play, but sign in to keep a cloud save, chat and see other divers.':(ACC.name?'Signed in as '+ACC.name+'. ':'Signed in. ')+(live?'Live servers are up.':NET.room?'Connecting to the servers...':'Live servers are not available right now, so you will dive solo.'+(window.DD_FB&&DD_FB.err?' PROBLEM: '+DD_FB.err:''));
  if(ni)setTimeout(()=>ni.focus(),0)}
 
 function rOnl(){$('#online').innerHTML=`<div class="box"><h2>ONLINE</h2><p class="acc" id="oacc"></p>
@@ -2128,8 +2136,8 @@ const oRow=(a,b,cls)=>{const d=document.createElement('div');if(cls)d.className=
 const oNote=t=>{const d=document.createElement('p');d.className='dim';d.textContent=t;return d};
 function admBtn(id){const b=document.createElement('button'),on=NET.admins.has(id);b.textContent=on?'ADMIN -':'ADMIN +';b.title=on?'Take admin away':'Make admin';b.className='ox oa'+(on?' on':'');b.dataset.a='oadm';b.dataset.v=id;return b}
 function onlRender(){const ac=$('#oacc');if(!ac)return;
- ac.textContent=ACC.st=='wait'?'Signing in...':!ACC.u?'Not connected to the game server. Check your internet, then press SIGN IN. Signing in turns on cloud saves, the leaderboard, live divers and chat.':
-  'Signed in'+(ACC.name?' as '+ACC.name:'')+'. Your player ID: '+ACC.id+'. '+(ACC.st=='cloud'?'Cloud save on. ':'Progress saves on this device. ')+(NET.room?(NET.con?'Live room connected. ':'Connecting to the live room... '):'Live room not available for this visitor. ')+(NET.canW===false||NET.lbNo||NET.chNo?'Your scores and saved chat are not posted: the game server turned them down.':'');
+ ac.textContent=ACC.st=='wait'?'Signing in...':!ACC.u?'Not connected to the game server. Check your internet, then press SIGN IN. Signing in turns on cloud saves, the leaderboard, live divers and chat.'+(window.DD_FB&&DD_FB.err?' PROBLEM: '+DD_FB.err:''):
+  'Signed in'+(ACC.name?' as '+ACC.name:'')+'. Your player ID: '+ACC.id+'. '+(ACC.st=='cloud'?'Cloud save on. ':'Progress saves on this device. ')+(NET.room?(NET.con?'Live room connected. ':'Connecting to the live room... '):'Live room not available for this visitor. ')+(NET.canW===false||NET.lbNo||NET.chNo?'Your scores and saved chat are not posted: the game server turned them down.':'')+(window.DD_FB&&DD_FB.err?' PROBLEM: '+DD_FB.err:'');
  const pl=$('#oppl'),ps=peerList();pl.textContent='';$('#ophd').textContent='DIVERS ON SERVER'+(NET.room&&svOn()?' ('+ps.length+')':'');const so=$('#osv');if(so)so.textContent=svName(NET.sv);
  if(!svOn())pl.appendChild(oNote('You are playing offline. Switch to a server to see other divers.'));else if(!NET.room){pl.appendChild(oNote('Live divers show up when you are connected to the live room.'));const rec=NET.lb.filter(e=>Date.now()-e.ts<5*60000);if(rec.length){pl.appendChild(oNote('Recently active:'));for(const e of rec)pl.appendChild(oRow(e.nm,'LV '+e.lv))}}
  else for(const p of ps){const q=p.presence||{},me=p.isMe&&p.sameTab||(ACC.id&&p.by===ACC.id),own=p.by&&p.by===NET.ownerId,d=pNum(q.d),zz=d!=null?ZONES[zoneOf(d)].n:'';{const r=oRow((me?nick()+' (you)':cln(q.nm,16)||'Diver')+(own?' (OWNER)':p.by&&NET.admins.has(p.by)?' (ADMIN)':''),q.m=='dive'?(d||0)+'m':q.m=='dock'?'On the dock':'Title screen',me?'me':own?'adm':'');if(ACC.own&&p.by&&!me&&p.by!==ACC.id)r.appendChild(admBtn(p.by));pl.appendChild(r)}}
