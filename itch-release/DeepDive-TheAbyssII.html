@@ -415,7 +415,7 @@ const FISH=[
 ['Ghost Shark',1600,5,'bite',7,0,0,{L:36,H:11,top:5,a:.9,b:.6,tail:'shark',tl:10,th:8,dor:['tri',.45,.62,6],ana:['tri',.15,.22,2],pec:2,gills:3,es:1,mo:3,teeth:1,col:C('#5a6474','#9aa4b4','#e8ecf2','#6a7484','#c8d0dc')}],
 ['Goblin Shark',2000,5,'bite',8,0,0,{L:34,H:10,top:5,a:.9,b:.55,tail:'shark',tl:10,th:7,dor:['tri',.42,.56,4],ana:['tri',.18,.25,2],pec:2,gills:3,es:1,mo:3,teeth:1,snout:7,col:C('#b07080','#e0a0b0','#f4d0d8','#c08090','#f8d8e0')}],
 ['The Maw',25000,5,'boss',9,1,'#ff3344',{L:52,H:26,top:12,a:.7,b:.22,tail:'shark',tl:14,th:13,dor:['spiky',.15,.75,8],ana:['tri',.2,.35,4],pec:2,es:3,eyeGlow:1,mouthBig:[13,5],teeth:1,mo:3,col:C('#1e080c','#3a1218','#5a2028','#2a0c12','#5a2a30',{x:'#ff3344',m:'#7a1020',t:'#140406',s:'#b89a88'})}]];
-const SECN=["Mermaid's Grotto","Smuggler's Hollow",'Glowworm Grotto','Sunken Chapel','Crystal Vault','Bone Garden','Whisper Den',"Maw's Larder"],SECM=[1520,2040,2480,3000,3600,4200,4900,5600];
+const SECN=["Mermaid's Grotto","Smuggler's Hollow",'Glowworm Grotto','Sunken Chapel','Crystal Vault','Bone Garden','Whisper Den',"Maw's Larder",'Atlantean Passage',"Leviathan's Rest"],SECM=[1520,2040,2480,3000,3600,4200,4900,5600,4380,5470];
 {const maw=FISH.pop();let sd=4242;const rn=()=>(sd=sd*16807%2147483647)/2147483647,pk=a=>a[rn()*a.length|0],ri=(a,b)=>a+Math.floor(rn()*(b-a+1)),used=new Set(FISH.map(f=>f[0]));
  const cs=(h,s,l,x)=>C(hsl(h,s,l-26),hsl(h,s,l),hsl(h,s-12,l+22),hsl(h+pk([0,25,-25,180]),s,l-10),hsl(h,s-25,l+34),Object.assign({s:hsl(h+pk([180,40,0]),55,86),t:hsl(h,40,14)},x||{}));
  const PAT=o=>{const r=rn();if(r<.15)o.stripes=[.3+rn()*.1,.6+rn()*.1];else if(r<.27)o.spots=ri(3,7);else if(r<.36)o.bars=[.3,.55,.8];else if(r<.46)o.rowSpots=1;else if(r<.54)o.eyebar=1;else if(r<.62)o.scales=1;else if(r<.68)o.darkSpots=1;else if(r<.74)o.swoosh=1;return o};
@@ -520,7 +520,12 @@ const sqDone=()=>SQ.filter(q=>S.sq[q.id]&&S.sq[q.id].c).length;
 const ENCH={swift:['Swift','Catch progress +25%','#7fe9ff',{sp:.25},10],steady:['Steady','Catch bar 15% wider','#7dff8a',{bar:.15},10],hefty:['Hefty','Fish weigh 30% more','#ffb04a',{wt:.3},10],
  wealthy:['Wealthy','Fish sell for 30% more','#ffd54a',{val:.3},10],lucky:['Lucky','15% extra mutation chance','#ff8ad8',{luck:.15},8],sturdy:['Sturdy','Fish escape 40% slower','#c8c8d4',{res:.4},8],
  abyssal:['Abyssal','+60% value, +15% catch progress','#ff4d5e',{val:.6,sp:.15},3],starborn:['Starborn','10% chance of a star mutation, +20% value','#fff0a0',{luck:.1,star:1,val:.2},1.5],
- mythical:['Mythical','+20% progress, +10% bar, +25% value, +10% mutations','#ff3355',{sp:.2,bar:.1,val:.25,luck:.1},.6]};
+ mythical:['Mythical','+20% progress, +10% bar, +25% value, +10% mutations','#ff3355',{sp:.2,bar:.1,val:.25,luck:.1},.6],
+ emperor:["Emperor's",'+40% progress, +20% bar, +50% value, +15% mutations','#ffcf3a',{sp:.4,bar:.2,val:.5,luck:.15},0,1],
+ sovereign:['Sovereign','Fish weigh 80% more and sell for 60% more','#ffe9a0',{wt:.8,val:.6},0,1],
+ imperial:['Imperial','Fish escape 70% slower, +30% progress, 10% star mutations','#ff9a3a',{res:.7,sp:.3,luck:.1,star:1},0,1]};
+const ENK=()=>Object.keys(ENCH).filter(k=>!ENCH[k][5]),EMK=()=>Object.keys(ENCH).filter(k=>ENCH[k][5]);
+function enRoll(t){const ks=ENK(),w=ks.map(k=>enW(k,t)),tw=w.reduce((a,b)=>a+b,0);let r=Math.random()*tw;for(let j=0;j<ks.length;j++)if((r-=w[j])<0)return ks[j];return ks[0]}
 const EN=()=>(ENCH[(S.ench||{})[S.he]]||[])[3]||{};
 function enW(k,t){const b=ENCH[k][4];return b>=8?b:b*(1+t*.9)}
 const MLK={shiny:['shine','spark'],albino:['pale','spark'],frozen:['frost','snow'],shadow:['dark','smoke'],golden:['gold','spark'],abyssal:['dark','ember'],gloom:['dark','smoke'],sorrow:['grad','snow'],despair:['void','smoke'],hollow:['pale','smoke'],void:['void','smoke'],oblivion:['pale','star'],
@@ -626,7 +631,7 @@ const WL0=WL.slice(),WR0=WR.slice(),CAVES=[];
   const fl=(cy+hh+1)*4,back=side<0?WL[cy+hh]:WR[cy+hh],mouth=side<0?WL0[cy+hh]:WR0[cy+hh];
   CAVES.push({side,top:(cy-hh)*4,fl,m:fl/PX,back,mouth,i0:cy-hh,i1:cy+hh,k})}}}
 const SECRETS=[];let NPCX=[];
-SECN.forEach((n,k)=>{const col=['#ff9ad0','#ffd54a','#9aff7a','#ffe8a0','#7fe9ff','#e8e0d0','#c07aff','#ff4d5e'][k],mat=['shell','gold','coral','scrap','crystal','bone','crystal','gold'][k];
+SECN.forEach((n,k)=>{const col=['#ff9ad0','#ffd54a','#9aff7a','#ffe8a0','#7fe9ff','#e8e0d0','#c07aff','#ff4d5e','#5affd0','#3affd0'][k],mat=['shell','gold','coral','scrap','crystal','bone','crystal','gold','crystal','bone'][k];
  let best=null;for(let dm=-24;dm<=24;dm+=2){const cy=Math.round((SECM[k]+dm)*PX/4),hh=5;
   for(const side of[-1,1]){let ok=cy-hh-2>0&&cy+hh+2<NR;for(let i=cy-hh-2;ok&&i<=cy+hh+2;i++)if(side<0?WL[i]<WL0[i]-1:WR[i]>WR0[i]+1)ok=0;if(!ok)continue;
    let room=1e9;for(let i=cy-hh;i<=cy+hh;i++)room=Math.min(room,side<0?WL0[i]-10:WW-10-WR0[i]);if(room<26)continue;const sc=Math.min(room,46)-Math.abs(dm)*.7;if(!best||sc>best.sc)best={sc,cy,hh,side,room}}}
@@ -688,7 +693,7 @@ function icon(s,k){const key=s.i+':'+k;if(IC[key])return IC[key];const sp=sprite
 
 /* ---------- screens ---------- */
 function rMenu(){setTimeout(acctLine);const going=S.money||S.stats.dives;$('#menu').innerHTML=`<h1 class="logo"><span class="l1">DEEP DIVE</span><span class="l2">THE ABYSS II</span></h1>
- <div class="mbox"><button class="main" data-a="start">${going?'CONTINUE':'START'}</button><button data-a="how">HOW TO PLAY</button><button data-a="onl">ONLINE &amp; LEADERBOARD</button>${ACC.st=='local'&&!ACC.u?'<button data-a="signin">SIGN IN</button>':''}<button data-a="snd">SOUND: ${S.snd?'ON':'OFF'}</button>${going?'<button data-a="reset">NEW GAME</button>':''}${isAdm()?'<button data-a="admin">ADMIN PANEL</button>':''}
+ <div class="mbox"><button class="main" data-a="start">${going?'CONTINUE':'START'}</button><button data-a="how">HOW TO PLAY</button><button data-a="onl">ONLINE &amp; LEADERBOARD</button>${ACC.st=='local'&&!ACC.u?'<button data-a="signin">SIGN IN</button>':''}<button data-a="snd">SOUND: ${S.snd?'ON':'OFF'}</button><button data-a="codes">CODES</button>${going?'<button data-a="reset">NEW GAME</button>':''}${isAdm()?'<button data-a="admin">ADMIN PANEL</button>':''}
  ${going?`<div class="save">LV ${RO[lv()-1]} · ${fmt(S.money)} · ${S.stats.maxM}m DEEP<br>${S.debt>0?'LOAN LEFT '+fmt(S.debt):'BOAT PAID OFF'}</div>`:''}</div>
  <p id="acct" class="acct"></p><p class="foot">Javi owes the bank ${fmt(30000)} for the boat.<br>The sea pays. The sea also bites.</p>`}
 function sellTotal(){return Math.round(S.bag.filter(f=>!f.fav).reduce((a,f)=>a+f.v,0)*(1+(lv()-1)*.05))}const sellN=()=>S.bag.filter(f=>!f.fav).length;
@@ -719,10 +724,12 @@ function rTravel(){const dv=mode=='paused'||mode=='dive',L=ftList();$('#liftp').
 function tpTo(x,y){J.x=x;J.y=y;J.vx=J.vy=0;fillBand(0);cam.x=cl(J.x-W/2,0,WW-W);cam.y=cl(J.y-H*.45,-70,BOT+40-H);zSeen=zoneOf(J.y/PX);flash();SFX.bub()}
 function rLift(){const L=SHOPS.filter(x=>(S.lift||[]).includes(x.id)&&x.m<=uv('suit')).sort((a,b)=>a.m-b.m);$('#liftp').innerHTML=`<div class="box"><h2>TAKE THE LIFT?</h2><p class="say">The lift drops you at any station you have visited.</p><div class="list"><button data-a="dgo" data-v="">${ic('go')}START AT THE SURFACE · 0m</button>${L.map(x=>`<button data-a="dgo" data-v="${x.id}">${x.n} · ${x.m}m</button>`).join('')}</div><button data-a="close">CANCEL</button></div>`}
 const toShop=o=>{J.x=o.x+(o.x<WW/2?26:-26);J.y=o.y+10;J.vx=J.vy=0;J.o2=uv('tank');fillBand(0);cam.x=cl(J.x-W/2,0,WW-W);cam.y=cl(J.y-H*.45,-70,BOT+40-H);zSeen=zoneOf(J.y/PX);flash()};
-function rUshop(){const o=ushop;if(!o)return;const L=HARPS.filter(x=>x.src==o.id).sort(byT),sv=Math.round(sellTotal()*.8),n=HD().sp;
+let usTab='here';
+function rUshop(){const o=ushop;if(!o)return;const mk=usTab=='mkt',L=HARPS.filter(x=>mk?x.src=='market':x.src==o.id).sort(byT),sv=Math.round(sellTotal()*.8),n=HD().sp;
  $('#ushop').innerHTML=`<div class="box"><h2>${o.n} · ${o.m}m</h2><p class="say">"${o.line}"</p><div class="bar"><span class="badge">${ic('coin')}${fmt(S.money)}</span><span class="badge">${ic('air')}<span class="ok">AIR REFILLED</span></span><span class="badge">${ic('inv')}SPEARS ∞</span><span class="badge">${ic('bag')}BAG ∞</span></div>
+ <div class="bar"><button data-a="ustab" data-v="here" class="${mk?'':'sel'}">${o.n.split(' ')[0]} RODS</button><button data-a="ustab" data-v="mkt" class="${mk?'sel':''}">MARKET RODS</button></div>
  <div class="ush">
- <div class="list hs" style="flex:1 1 auto;min-width:0;padding:0 .4em">${L.map(h=>hcard(h,o.id)).join('')}</div></div>
+ <div class="list hs" style="flex:1 1 auto;min-width:0;padding:0 .4em">${L.map(h=>hcard(h,mk?'market':o.id)).join('')}</div></div>
  <div class="bar">${scr()}${liftBtns()}<button class="buy" data-a="usell" ${S.bag.length?'':'disabled'}>${ic('coin')}SELL ${S.bag.length} FISH ${fmt(sv)}</button><button data-a="close">${ic('go')}BACK TO THE DIVE</button></div></div>`}
 function qText(){const q=S.q;if(!q)return'';return q.k=='catch'?`Catch ${q.n} ${F[q.sp].n} (${Math.min(q.h,q.n)}/${q.n})`:q.k=='chest'?`Open ${q.n} treasure chests (${Math.min(q.h,q.n)}/${q.n})`:`Reach ${q.n}m deep`}
 const qDone=()=>S.q&&S.q.h>=S.q.n;
@@ -803,7 +810,7 @@ function rDet(){const d=$('#idet');if(!d)return;const x=invItems().find(q=>q.key
  else{t=`<span style="color:${MAT[x.mk][2]}">${x.n}</span> · x${x.cnt}<br><span class="dim">${MAT[x.mk][1]}. Used for crafting.</span>`;a='<button data-a="it" data-v="harp">CRAFT HARPOONS</button>'}
  d.innerHTML=`<img src="${x.img}" alt=""><span class="f">${t}</span>${a}`}
 function invAll(){const v=invV,q=invQ;invV={fish:1,item:1,rod:1,fav:0};invQ='';const L=invItems();invV=v;invQ=q;return L}
-function rEnch(){const h=HD(),hb=HARPS.find(x=>x.id==S.he)||h,e=S.ench[S.he],tot=k=>{const ks=Object.keys(ENCH);return ks.map(q=>enW(q,k))},odds=t=>{const w=tot(t),s2=w.reduce((a,b)=>a+b,0);return Object.keys(ENCH).map((k,i)=>[k,w[i]/s2])};
+function rEnch(){const h=HD(),hb=HARPS.find(x=>x.id==S.he)||h,e=S.ench[S.he],tot=k=>{const ks=ENK();return ks.map(q=>enW(q,k))},odds=t=>{const w=tot(t),s2=w.reduce((a,b)=>a+b,0);return ENK().map((k,i)=>[k,w[i]/s2])};
  const have=RELICS.map((r,i)=>[r,i]).filter(([r,i])=>S.relc[i]>0);
  return`<div class="box ench"><h2>ENCHANT ROD</h2><div class="cur"><img src="${harpImg(hb)}" alt="" style="height:3em;vertical-align:middle;image-rendering:pixelated"> <span style="color:${RT[hb.r][1]}">${hb.n}</span><br>${e?'Current: <span style="color:'+ENCH[e][2]+'">'+ENCH[e][0]+'</span> · '+ENCH[e][1]:'<span class="dim">No enchant. Spend one relic to roll one.</span>'}</div>
  ${enRes?`<div class="got" style="color:${ENCH[enRes][2]}">+ ${ENCH[enRes][0].toUpperCase()} +<br><span class="dim" style="font-size:.6em">${ENCH[enRes][1]}</span></div>`:''}
@@ -831,7 +838,7 @@ function rAdmin(){const dv=mode=='dive'||mode=='paused',b=(a,v,t,on)=>`<button d
  $('#admin').innerHTML=`<div class="box"><h2>ADMIN PANEL</h2><div class="bar"><span class="badge">${ic('coin')}${fmt(S.money)}</span><span class="dim" id="admWho"></span></div><div class="grid">
  <h3>MONEY</h3>${b('ad','m1','+$10,000')}${b('ad','m2','+$100,000')}${b('ad','m3','+$1,000,000')}${b('ad','loan','PAY OFF LOAN')}
  <h3>GEAR</h3>${b('ad','up','MAX ALL UPGRADES')}${b('ad','gad','ALL GADGETS + 3 SLOTS')}${b('ad','harp','ALL HARPOONS')}${b('ad','dep','EQUIP DEPPRESSOR')}${b('ad','mat','+50 EVERY MATERIAL')}${b('ad','xp','+1 LEVEL')}
- <h3>WORLD</h3>${b('ad','sec','REVEAL ALL SECRETS')}${b('ad','sq','SECRET JOBS READY')}${b('ad','npc','HIDDEN JOBS READY')}${b('ad','idx','FILL JOURNAL')}${b('ad','rel','ALL RELICS')}${b('ad','god','GOD MODE: '+(ADM.god?'ON':'OFF'),ADM.god)}${b('ad','mut','ALL FISH MUTATED: '+(ADM.mut?'ON':'OFF'),ADM.mut)}
+ <h3>WORLD</h3>${b('ad','sec','REVEAL ALL SECRETS')}${b('ad','sq','SECRET JOBS READY')}${b('ad','npc','HIDDEN JOBS READY')}${b('ad','idx','FILL JOURNAL')}${b('ad','rel','ALL RELICS')}${b('ad','rele','+5 ENCHANT RELICS')}${b('ad','relx','+2 EMPEROR RELICS')}${b('ad','god','GOD MODE: '+(ADM.god?'ON':'OFF'),ADM.god)}${b('ad','mut','ALL FISH MUTATED: '+(ADM.mut?'ON':'OFF'),ADM.mut)}
  ${dv?`<h3>DIVE</h3>${[500,1200,2200,3000,4000,4400,5000,5900].map(m=>b('ad','tp'+m,'TELEPORT '+m+'m')).join('')}${Object.keys(MUT).map(k=>b('ad','sp_'+k,'SPAWN '+MUT[k][0].toUpperCase()+' FISH')).join('')}${b('ad','maw','SPAWN THE MAW HERE')}`:''}
  <h3>THE LEVIATHAN</h3><span class="badge">PROGRESS PENALTY -${Math.round(levPen()*100)}%</span>${b('ad','lp-','-10% (EASIER)')}${b('ad','lp+','+10% (HARDER)')}${b('ad','lp0','RESET TO -90%')}${dv?b('ad','lev','SPAWN THE LEVIATHAN HERE'):''}${b('ad','lwin','MARK LEVIATHAN BEATEN')}
  <h3>ADMIN ROD (OWNER ONLY)</h3>${b('ad','arod','GET + EQUIP ADMIN ROD',S.he=='admin')}${b('ad','aauto','ABILITIES: '+(S.admAuto?'AUTO':'MANUAL'),S.admAuto)}
@@ -847,7 +854,7 @@ function admDo(v,btn){if(!isAdm())return;const all=k=>k;
  else if(v=='mat'){for(const k of MATK)S.mat[k]=(S.mat[k]||0)+50}
  else if(v=='xp'){const l=lv();S.xp=Math.max(S.xp,l*l*300)}
  else if(v=='npc'){S.npc=S.npc||{};for(const n of NPCS)S.npc[n.id]=Object.assign(S.npc[n.id]||{d:0},{a:1,h:n.k,h2:n.k2||0,r:1})}
- else if(v=='sec'){S.sec=SECRETS.map(a=>a.k)}
+ else if(v=='sec'){S.sec=SECRETS.map(a=>a.k)}  else if(v=='rele'){S.relE=(S.relE||0)+5}  else if(v=='relx'){S.relX=(S.relX||0)+2}
  else if(v=='sq'){for(const q of SQ){const st=S.sq[q.id]||(S.sq[q.id]={h:0,c:0});if(!st.c)st.h=q.k}const b=hbS();if(b.st<3)b.st=3}
  else if(v=='idx'){for(const f of F)if(!S.idx[f.n])S.idx[f.n]={n:1,big:1}}
  else if(v=='rel'){S.rel=[0,1,2,3,4,5]}
@@ -863,7 +870,7 @@ function admDo(v,btn){if(!isAdm())return;const all=k=>k;
  else if(v=='lev'&&J){const f=mkFish(LEV,J.x+J.dir*90,J.y);f.sz=1;fish.push(f);mode='dive';show('');say('The Leviathan rises.');return}
  else if(v=='maw'&&J){const f=mkFish(MAW,J.x+J.dir*70,J.y);f.sz=1;fish.push(f);mode='dive';show('');say('Here comes the Maw.');return}
  SFX.coin();save();rAdmin()}
-function rPause(){$('#pause').innerHTML=`<div class="box"><h2>${mode=='paused'?'PAUSED':'MENU'}</h2><div class="bar">${mode=='paused'?'<button data-a="close">RESUME</button>':'<button data-a="close">BACK</button>'}${mode=='paused'?'<button data-a="trav">FAST TRAVEL [T]</button><button data-a="inv">INVENTORY [I]</button><button data-a="ebag">EQUIPMENT BAG [B]</button>':''}<button data-a="how">HOW TO PLAY</button><button data-a="onl">ONLINE [O]</button><button data-a="snd">SOUND: ${S.snd?'ON':'OFF'}</button>${isAdm()?'<button data-a="admin">ADMIN</button>':''}${mode=='dock'?'<button data-a="menu">TITLE SCREEN</button>':''}</div>${HD().modes?`<p class="dim" style="margin:.6em 0 0;font-size:.6em">LULLABY SONG</p><div class="modes">${Object.entries(HD().modes).map(([k,m])=>`<button data-a="hmode" data-v="${k}" class="${(S.hm||'fortune')==k?'sel':''}" style="color:${m.c}">${m.n.toUpperCase()}</button>`).join('')}</div>`:''}</div>`}
+function rPause(){$('#pause').innerHTML=`<div class="box"><h2>${mode=='paused'?'PAUSED':'MENU'}</h2><div class="bar">${mode=='paused'?'<button data-a="close">RESUME</button>':'<button data-a="close">BACK</button>'}${mode=='paused'?'<button data-a="trav">FAST TRAVEL [T]</button><button data-a="inv">INVENTORY [I]</button><button data-a="ebag">EQUIPMENT BAG [B]</button>':''}<button data-a="how">HOW TO PLAY</button><button data-a="onl">ONLINE [O]</button><button data-a="snd">SOUND: ${S.snd?'ON':'OFF'}</button><button data-a="codes">CODES</button>${isAdm()?'<button data-a="admin">ADMIN</button>':''}${mode=='dock'?'<button data-a="menu">TITLE SCREEN</button>':''}</div>${HD().modes?`<p class="dim" style="margin:.6em 0 0;font-size:.6em">LULLABY SONG</p><div class="modes">${Object.entries(HD().modes).map(([k,m])=>`<button data-a="hmode" data-v="${k}" class="${(S.hm||'fortune')==k?'sel':''}" style="color:${m.c}">${m.n.toUpperCase()}</button>`).join('')}</div>`:''}</div>`}
 function rEnd(k){const st=S.stats;$('#end').innerHTML=k=='debt'?`<div class="box"><h2>THE MARISOL IS YOURS</h2><p class="say">Javi paid the bank every cent. Old Salt opens a bottle on the dock.<br><br>"Now," he says, "about that thing at the bottom of the trench..."</p><p class="dim">${st.dives} dives · ${st.caught} fish · ${fmt(st.earned)} earned</p><button data-a="cont">KEEP DIVING</button></div>`
  :`<div class="box"><h2>YOU CAUGHT THE MAW</h2><p class="say">The thing that ate the light is hanging off the Marisol's stern. The whole harbor came out to look. Javi's name is on the bar wall now.</p><p class="ok">+${fmt(MAW.v)}</p><p class="dim">${st.dives} dives · ${st.caught} fish · ${S.rel.length}/6 relics</p><button data-a="cont">KEEP DIVING</button></div>`}
 function rFull(){$('#full').innerHTML=`<div class="box"><h2>BAG FULL</h2><p>You caught a ${F[pend.i].n} worth ${fmt(pend.v)}. Release something to make room?</p><div class="list">${S.bag.map((f,i)=>`<div class="row"><img src="${icon(F[f.i],1)}" alt=""><span class="f">${F[f.i].n}</span><button data-a="swap" data-v="${i}">RELEASE ${fmt(f.v)}</button></div>`).join('')}</div><button data-a="drop">LET THE ${F[pend.i].n.toUpperCase()} GO</button></div>`}
@@ -874,7 +881,15 @@ const A={
  menu(){mode='menu';rMenu();show('menu');acctLine()},how(){from=cur;show('how')},
  back(){if(from=='menu')rMenu();if(from=='pause')rPause();show(from)},
  snd(){S.snd=S.snd?0:1;save();if(cur=='menu')rMenu();else rPause()},
- close(){if(cur=='talk')return A.tkx();if(mode=='paused'||cur=='ushop'||cur=='npc'){mode='dive';ushop=null;npcO=null}show('')},
+ close(){if(cur=='talk')return A.tkx();if(mode=='paused'||cur=='ushop'||cur=='npc'||cur=='altar'){mode='dive';ushop=null;npcO=null}show('')},
+ ustab(v){usTab=v=='mkt'?'mkt':'here';SFX.click();rUshop()},
+ alt(v){let k=null;if(v=='e'){if(!(S.relE>0))return;S.relE--;k=enRoll(3)}else if(v=='x'){if(!(S.relX>0))return;S.relX--;const L=EMK();k=L[Math.random()*L.length|0]}else{const i=+v;if(!(S.relc[i]>0))return;S.relc[i]--;k=enRoll(i)}
+  S.ench[S.he]=k;altRes=k;save();const big=ENCH[k][5]||ENCH[k][4]<8;(big?SFX.perfect:SFX.star)();if(big)banner('ENCHANTED: '+ENCH[k][0].toUpperCase(),HD().n);flash();rAltar()},
+ codes(){codeFrom=cur||'pause';codeMsg='';rCodes();show('codes')},
+ cback(){if(codeFrom=='menu'){rMenu();show('menu')}else{rPause();show('pause')}},
+ credeem(){const i=$('#cin');if(!i)return;const v=i.value.trim().toUpperCase().replace(/\s+/g,''),c=CODES[v];S.codes=S.codes||[];
+  if(!v)codeMsg='Type a code first.';else if(!c)codeMsg='That code does not work.';else if(S.codes.includes(v))codeMsg='You already used that code.';else{c[1]();S.codes.push(v);save();SFX.chest();codeMsg='Code redeemed! You got '+c[0]+'.';if(mode=='dock')hubHud();else if(J)hud()}
+  rCodes()},
  tko(v){if(!TK||TK.busy)return;const o=TK.opts[+v];if(!o)return;TK.opts=[];const log=$('#talk .tlog'),d=document.createElement('div');d.className='bub p';d.textContent=o[0];log.appendChild(d);log.scrollTop=1e9;$('#talk .topts').innerHTML='';SFX.click();TK.tmr=setTimeout(()=>tkGo(o[1]),280)},
  tkx(){const n=TK&&TK.npc;tkStop();TK=null;if(n){mode='dive';npcO=null}show('')},
  npca(){const st=npcO&&npcSt(npcO.id);if(!st||st.a)return;st.a=1;save();SFX.click();rNpc()},
@@ -923,10 +938,10 @@ const A={
   if(Math.random()<.14){const ks=['shiny','albino','frozen','shadow','golden','abyssal','stardust','nebula'],k=ks[Math.random()*ks.length|0];if(!it.mu||MUT[k][1]>MUT[it.mu][1])it.mu=k}
   it.v=Math.round(base*(.6+.4*it.sz*it.sz)*(it.mu?MUT[it.mu][1]:1));it.ap=(it.ap||0)+1;save();
   if(it.kg!=null&&it.kg!==-1&&sz0)it.kg=kgS(Math.max(1,it.kg*Math.pow(it.sz/sz0,3)));const up=it.sz>sz0,nm=it.mu&&it.mu!=mu0;if(nm){SFX.perfect();banner('APPRAISED: '+MUT[it.mu][0].toUpperCase(),s.n+' · '+fmt(it.v))}else{(up?SFX.coin:SFX.click)();say(`Appraised: ${sizeW(sz0)} → ${sizeW(it.sz)} · now ${fmt(it.v)}`,2200)}rInv()},
- ench(v){const i=+v;if(!(S.relc[i]>0))return;S.relc[i]--;const ks=Object.keys(ENCH),w=ks.map(k=>enW(k,i)),tw=w.reduce((a,b)=>a+b,0);let r=Math.random()*tw,k=ks[0];for(let j=0;j<ks.length;j++)if((r-=w[j])<0){k=ks[j];break}
+ ench(v){const i=+v;if(!(S.relc[i]>0))return;S.relc[i]--;const k=enRoll(i);
   S.ench[S.he]=k;enRes=k;save();const big=ENCH[k][4]<8;(big?SFX.perfect:SFX.star)();if(big)banner('ENCHANTED: '+ENCH[k][0].toUpperCase(),HD().n);flash();$('#inv').innerHTML=rEnch()},hf(v){iF=v;rInv()},
  craft(id){const h=HARPS.find(x=>x.id==id);if(!h||h.src!='craft'||S.hs.includes(id)||!canCraft(h))return;S.money-=h.p;for(const[k,n]of Object.entries(h.rec))S.mat[k]-=n;S.hs.push(id);S.he=id;save();SFX.chest();say(h.n+' crafted and equipped!');rerender()},
- hbuy(id){const h=HARPS.find(x=>x.id==id);if(!h||S.hs.includes(id)||S.money<h.p||(h.npc&&!ulk(id)))return;if(!((h.src=='market'&&cur=='market')||(cur=='ushop'&&ushop&&ushop.id==h.src)))return;S.money-=h.p;S.hs.push(id);S.he=id;if(J&&cur=='ushop')spears=HD().sp;save();SFX.chest();say(h.n+' bought and equipped!');rerender()},
+ hbuy(id){const h=HARPS.find(x=>x.id==id);if(!h||S.hs.includes(id)||S.money<h.p||(h.npc&&!ulk(id)))return;if(!((h.src=='market'&&cur=='market')||(cur=='ushop'&&ushop&&(ushop.id==h.src||h.src=='market'))))return;S.money-=h.p;S.hs.push(id);S.he=id;if(J&&cur=='ushop')spears=HD().sp;save();SFX.chest();say(h.n+' bought and equipped!');rerender()},
  hmode(v){const h=HARPS.find(x=>x.modes);if(!h||!h.modes[v])return;S.hm=v;save();SFX.click();say('Lullaby plays '+h.modes[v].n+' · '+h.modes[v].d,1800);if(cur=='pause')rPause();else rerender()},
  hbr(){const b=hbS();if(b.st!=0||(b.cd&&S.stats.dives<b.cd))return;HR=mkRiddle();SFX.click();rSalt()},hbx(){HR=null;rSalt()},
  hba(v){if(!HR)return;const q=HR.qs[HR.i];if(q.o[+v]!==q.a){HR=null;hbS().cd=S.stats.dives+1;save();SFX.lose();sline="Wrong! Go dive and think it over. Ask me again after.";rSalt();return}SFX.coin();HR.i++;if(HR.i>=3){HR=null;hbS().st=1;save();SFX.perfect();sline="Ha! Sharp as a hook. Now bring me Pufferfish.";banner('RIDDLE SOLVED','Halibut job part 2 · Old Salt');}rSalt()},
@@ -1090,6 +1105,7 @@ function dive(){au();mode='dive';S.stats.dives++;J={x:110,y:6,vx:0,vy:0,dir:1,o2
  RELICS.forEach((r,i)=>{if(S.rel.includes(i)&&Math.random()>.4)return;if(i==5){tre.push({x:WW/2+70,y:BOT-8,v:r[3],rel:i,got:0});return}
   const cv=CAVES.filter(q=>!used.has(q)&&Math.abs(q.m-r[1])<16).sort((a,b)=>Math.abs(a.m-r[1])-Math.abs(b.m-r[1]))[0];
   if(cv){used.add(cv);tre.push({x:cv.back+cv.side*-10,y:cv.fl-8,v:r[3],rel:i,got:0,cave:cv})}else{const y=r[1]*PX;tre.push({x:i%2?wr(y)-10:wl(y)+10,y,v:r[3],rel:i,got:0})}});
+ spawnRelics();
  for(const hc of HARPS.filter(x=>x.src=='cache'&&x.sec==null&&!S.hs.includes(x.id))){const cv=CAVES.filter(q=>!used.has(q)&&!q.npc).sort((a,b)=>Math.abs(a.m-hc.cm)-Math.abs(b.m-hc.cm))[0];if(cv){used.add(cv);tre.push({x:cv.back-cv.side*14,y:cv.fl-5,v:0,got:0,cache:hc.id,cave:cv})}}
  for(const a of SECRETS){const sp=Math.abs(a.mouth-a.back),hc=HARPS.find(x=>x.sec===a.k),at=u=>a.back-a.side*(7+Math.max(6,sp-14)*u);if(hc&&!S.hs.includes(hc.id))tre.push({x:at(0),y:a.fl-5,v:0,got:0,cache:hc.id});
   tre.push({x:at(.35),y:a.fl-5,v:Math.round(300+a.m*1.4+Math.random()*a.m*.6),got:0,big:1});const nn=sp<40?2+(Math.random()*2|0):3+(Math.random()*3|0);for(let j=0;j<nn;j++)tre.push({x:at(.18+.8*j/(nn-1))+(Math.random()-.5)*4,y:a.fl-4,mat:j%2?MZ[zoneOf(a.m)]:a.mat,n:1+(Math.random()*3|0),got:0})}
@@ -1108,10 +1124,45 @@ const catchT=hd=>Math.round(cl(10-(hd.rs-.85)/1.25*5,hd.rs>2.85?Math.max(1.5,5-(
 function barS(f){return Math.min(.85,barS0(f)*(1+(EN().bar||0))*(RL&&RL.f===f&&(RL.mets||RL.mb>0)?.6:1)*(RL&&RL.f===f&&RL.chomp>0?.62:1))}function barS0(f){const hd=HD(),xb=hd.bar||0;return Math.min(.7+xb,(hd.ctl+.05+uv('rod')-.24)*(f.s.b=='boss'?.8:1)+Math.max(0,6-f.s.diff)*.04+xb)}
 function sonar(){if(mode!='dive')return;if(!has('sonar'))return say('Equip a Sonar Pinger to use this.',1200);if(pingCd>0)return;ping=2.5;pingCd=12;SFX.ping()}
 function flare(){if(mode!='dive')return;if(!has('flare'))return say('Equip a Flare Pouch to use this.',1200);if(flareN<=0)return say('Out of flares.',900);flareN--;flares.push({x:J.x,y:J.y,t:9});SFX.hook()}
-const BCH=.35,BRT=1/60;let mawRe=0,PFL=0,npcO=null,sls=[],PF=0,EX=null,ushop=null,BELL=null,rings=[],hstop=0;
+const BCH=.35,BRT=1/60;
+/* ---------- relic altar, enchant + emperor relics, codes ---------- */
+const ALTAR=(()=>{const a=SECRETS.find(q=>q.k==8);return a?{x:Math.round(a.back-a.side*Math.min(18,Math.abs(a.mouth-a.back)*.35)),y:a.fl,a}:null})(),LREST=SECRETS.find(q=>q.k==9);
+const nearAltar=()=>mode=='dive'&&J&&ALTAR&&S.sec.includes(8)&&Math.hypot(J.x-ALTAR.x,J.y-(ALTAR.y-8))<28?ALTAR:null;
+let altRes=null;
+function openAltar(){if(RL||hp)return;mode='modal';J.o2=uv('tank');J.vx=J.vy=0;altRes=null;SFX.chest();rAltar();show('altar')}
+function rAltar(){const hb=HARPS.find(x=>x.id==S.he)||HARPS[0],e=S.ench[S.he],nE=S.relE||0,nX=S.relX||0,old=RELICS.map((r,i)=>[r,i]).filter(([r,i])=>S.relc[i]>0),en=k=>`<span style="color:${ENCH[k][2]}">${ENCH[k][0]}</span>`;
+ $('#altar').innerHTML=`<div class="box ench"><h2>RELIC ALTAR</h2><p class="say">"Lay a relic on the stone. The deep remembers your rod."</p>
+ <div class="cur"><img src="${harpImg(hb)}" alt="" style="height:3em;vertical-align:middle;image-rendering:pixelated"> <span style="color:${RT[hb.r][1]}">${hb.n}</span><br>${e?'Current: '+en(e)+' · '+ENCH[e][1]:'<span class="dim">No enchant yet.</span>'}</div>
+ ${altRes?`<div class="got" style="color:${ENCH[altRes][2]}">+ ${ENCH[altRes][0].toUpperCase()} +<br><span class="dim" style="font-size:.6em">${ENCH[altRes][1]}</span></div>`:''}
+ <div class="rel"><button data-a="alt" data-v="e" ${nE?'':'disabled'}><img src="${relSprUrl(1)}" alt=""><span>ENCHANT RELIC<br><span class="dim">x${nE} · a normal enchant, good odds</span></span></button>
+ <button data-a="alt" data-v="x" ${nX?'':'disabled'}><img src="${relSprUrl(2)}" alt=""><span>EMPEROR RELIC<br><span class="dim">x${nX} · an Emperor enchant</span></span></button>
+ ${old.map(([r,i])=>`<button data-a="alt" data-v="${i}"><img src="${relIc(i)}" alt=""><span>${r[0]}<br><span class="dim">x${S.relc[i]} · tier ${i+1}</span></span></button>`).join('')}</div>
+ <p class="dim" style="font-size:.55em">A new enchant replaces the old one on the rod you hold. Emperor enchants: ${EMK().map(k=>en(k)+' ('+ENCH[k][1]+')').join(' · ')}</p>
+ <p class="dim" style="font-size:.55em">Enchant Relics wash up all over the sea. Emperor Relics only lie below 3,900m, and sometimes in the Leviathan's Rest.</p>
+ <div class="bar"><button data-a="close">${ic('go')}BACK TO THE DIVE</button></div></div>`}
+function relDraw(g,x,y,k,sc){const R2=(a,b,w,h,col)=>{g.fillStyle=col;g.fillRect(x+a*sc,y+b*sc,w*sc,h*sc)};
+ if(k==2){R2(-4,-1,9,6,'#2a1a06');R2(-3,0,7,4,'#ffcf3a');R2(-3,0,7,1,'#fff0a0');R2(-4,-4,1,4,'#ffcf3a');R2(4,-4,1,4,'#ffcf3a');R2(0,-5,1,5,'#ffcf3a');R2(-2,-3,1,3,'#ffcf3a');R2(2,-3,1,3,'#ffcf3a');R2(-1,1,3,2,'#ff3355');R2(0,1,1,1,'#ffb0c0');R2(-4,-5,1,1,'#fff6c0');R2(4,-5,1,1,'#fff6c0');R2(0,-6,1,1,'#fff6c0')}
+ else{R2(-1,-6,3,1,'#2a0a3a');R2(-2,-5,5,1,'#2a0a3a');R2(-3,-4,7,7,'#2a0a3a');R2(-2,-4,5,6,'#a05aff');R2(-1,-5,3,1,'#c08aff');R2(-1,-3,2,3,'#e8d0ff');R2(1,-2,1,3,'#7a3ad0');R2(-2,2,5,1,'#7a3ad0');R2(-1,3,3,1,'#2a0a3a');R2(0,-1,1,1,'#ffffff')}}
+const RSU={};function relSprUrl(k){if(RSU[k])return RSU[k];const q=document.createElement('canvas');q.width=q.height=48;const g=q.getContext('2d');relDraw(g,24,26,k,4);return RSU[k]=q.toDataURL()}
+function spawnRelics(){const ok=(x,y)=>!(Math.hypot(x-ATL.x,y-ATL.y)<ATL.r+24)&&!(VLT&&Math.hypot(x-VLT.x,y-VLT.y)<70),at=(m0,m1)=>{for(let t=0;t<12;t++){const m=m0+Math.random()*(m1-m0),y=m*PX,l=wl(y),r=wr(y);if(r-l<60)continue;const x=l+24+Math.random()*(r-l-48);if(ok(x,y))return[x,y]}return null};
+ for(let i=0;i<6;i++){const p=at(i<2?200:900,MAXM-80);if(p)tre.push({x:p[0],y:p[1],v:0,er:1,got:0})}
+ if(Math.random()<.3){const p=at(3900,MAXM-80);if(p)tre.push({x:p[0],y:p[1],v:0,er:2,got:0})}
+ if(LREST&&Math.random()<.5)tre.push({x:Math.round(LREST.back-LREST.side*Math.min(16,Math.abs(LREST.mouth-LREST.back)*.3)),y:LREST.fl-9,v:0,er:2,got:0})}
+function drawAltar(){if(!ALTAR||ALTAR.y<cam.y-60||ALTAR.y>cam.y+H+60)return;const x=ALTAR.x,y=ALTAR.y,p=.6+.4*Math.sin(T*2.2);
+ R(x-12,y-4,25,4,'#2a3a44');R(x-12,y-4,25,1,'#5a7a84');R(x-8,y-14,17,10,'#3a5058');R(x-8,y-14,17,1,'#7aa0a8');R(x-10,y-17,21,3,'#4a6a74');R(x-10,y-17,21,1,'#9ac8d0');
+ for(let i=0;i<3;i++){c.globalAlpha=p;R(x-6+i*5,y-11,2,4,'#5affd0');c.globalAlpha=1}
+ c.save();c.globalCompositeOperation='lighter';glow(x,y-20,'#5affd0',18,.35*p);c.restore();
+ if(nearAltar()){const b=Math.round(Math.sin(T*6)*2);R(x-5,y-32+b,11,6,BK);R(x-4,y-31+b,9,2,'#5affd0');R(x-3,y-29+b,7,2,'#5affd0');R(x-1,y-27+b,3,1,'#5affd0')}}
+const CODES={DEEPDIVE:['$5,000',()=>{S.money+=5000}],RELICS:['3 Enchant Relics',()=>{S.relE=(S.relE||0)+3}],EMPEROR:['1 Emperor Relic',()=>{S.relX=(S.relX||0)+1}],ABYSS:['$2,500 and 2 Enchant Relics',()=>{S.money+=2500;S.relE=(S.relE||0)+2}],LEVIATHAN:['$25,000',()=>{S.money+=25000}]};
+let codeFrom='menu',codeMsg='';
+function rCodes(){$('#codes').innerHTML=`<div class="box"><h2>CODES</h2><p class="dim" style="font-size:.6em">Got a code? Type it in. Each code works once per save.</p>
+ <div class="orow"><input id="cin" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="ENTER CODE"><button class="buy" data-a="credeem">REDEEM</button></div><p class="say" id="cmsg">${codeMsg}</p>
+ <div class="bar"><button data-a="cback">BACK</button></div></div>`;setTimeout(()=>{const i=$('#cin');if(i&&!touch)i.focus()},0)}
+
+let mawRe=0,PFL=0,npcO=null,sls=[],PF=0,EX=null,ushop=null,BELL=null,rings=[],hstop=0;
 const nearShop=()=>J&&SHOPS.find(o=>Math.hypot(J.x-o.x,J.y-(o.y+6))<42);
 function openShop(o){if(RL||hp)return;ushop=o;S.lift=S.lift||[];if(!S.lift.includes(o.id))S.lift.push(o.id);mode='modal';J.o2=uv('tank');J.vx=J.vy=0;SFX.coin();rUshop();show('ushop')}
-function act(){const o=nearShop();if(o)return openShop(o);const nn=nearNpc();if(nn)return openNpc(nn);shoot()}
+function act(){const o=nearShop();if(o)return openShop(o);const al=nearAltar();if(al)return openAltar();const nn=nearNpc();if(nn)return openNpc(nn);shoot()}
 function aimT(){const hd=HD();let b=null,bd=1e9;for(const f of fish){if(f.esc>0||f.amb||hidAt(f.x,f.y))continue;const dx=(f.x-J.x)*J.dir;if(dx<8||dx>hd.rg+14)continue;const hh=f.s.b=='boss'?24:Math.max(5,(f.s.P.H||6)*f.sz*.7);if(Math.abs(f.y-(J.y+3))<hh+2&&dx<bd){bd=dx;b=f}}return b}
 function flash(){const f=$('#fade');if(!f)return;f.style.transition='none';f.style.opacity=1;void f.offsetWidth;f.style.transition='opacity .45s';f.style.opacity=0}
 function buildBell(){return layer(48,44,(r)=>{r(21,0,6,4,'#6a4a18');r(22,1,4,2,'#120a18');
@@ -1293,7 +1344,7 @@ function updDive(dt){diveT+=dt;
  {const a=secAt(J.x,J.y);if(a&&!S.sec.includes(a.k)){S.sec.push(a.k);banner('SECRET AREA',a.n+' · '+S.sec.length+'/'+SECRETS.length+' found');SFX.chest();SFX.perfect();flash();burst(J.x,J.y,a.col,34);rings.push({x:J.x,y:J.y,t:.5,c:a.col});sqCheck();save()}}
  spT-=dt;if(spT<=0){spT=1;if(mawRe>0)mawRe--;else if(!fish.some(f=>f.s===MAW)&&Math.random()<BRT){const m=mkFish(MAW,WW/2,BOT-44);m.sz=1;fish.push(m);if(J.y>BOT-500)say('The water shakes. The Maw is here.',2200)}npcSeek();fillBand(1);for(const b of BOSSES)if(b!==MAW&&!b.atl){if(bRe[b.i]>0){bRe[b.i]--;continue}if(!fish.some(f=>f.s===b)&&Math.random()<BRT){spawnBoss(b);if(Math.abs(J.y-b.ly)<150*PX)say('Something huge is stirring near '+Math.round(b.ly/PX)+'m...',2400)}}}
  for(const j of jel){j.cd-=dt;j.y+=Math.sin(T*.8+j.ph)*6*dt;j.x+=Math.sin(T*.3+j.ph)*4*dt;const d=Math.hypot(J.x-j.x,J.y-j.y);if(d<10&&j.cd<=0){hit(5,'Jellyfish sting!');j.cd=1.5;J.vx=(J.x-j.x)/d*60;J.vy=(J.y-j.y)/d*60}}
- for(const h of tre)if(!h.got&&Math.hypot(J.x-h.x,J.y-h.y)<15){if(h.mat){h.got=1;h.op=1.2;S.mat[h.mat]=(S.mat[h.mat]||0)+h.n;say('+'+h.n+' '+MAT[h.mat][0]+' (you have '+S.mat[h.mat]+')');burst(h.x,h.y,MAT[h.mat][2],16);rings.push({x:h.x,y:h.y,t:.4,c:MAT[h.mat][2]});SFX.coin();save();continue}if(h.cache){h.got=1;h.op=1.2;if(!S.hs.includes(h.cache))S.hs.push(h.cache);banner('HARPOON FOUND',HARPS.find(x=>x.id==h.cache).n+' · equip it in your Inventory');burst(h.x,h.y,'#5ff0ff',30);rings.push({x:h.x,y:h.y,t:.5,c:'#5ff0ff'});SFX.chest();save();continue}h.got=1;h.op=1.2;S.money+=h.v;S.stats.chests++;S.stats.earned+=h.v;if(S.q&&S.q.k=='chest')S.q.h++;burst(h.x,h.y,'#ffd54a',24);SFX.chest();
+ for(const h of tre)if(!h.got&&Math.hypot(J.x-h.x,J.y-h.y)<15){if(h.er){if(hidAt(h.x,h.y))continue;h.got=1;h.op=1.2;if(h.er==2){S.relX=(S.relX||0)+1;banner('EMPEROR RELIC','Place it on the Relic Altar in the Atlantean Passage')}else{S.relE=(S.relE||0)+1;banner('ENCHANT RELIC','You have '+S.relE+' · place them on the Relic Altar')}burst(h.x,h.y,h.er==2?'#ffcf3a':'#a05aff',30);rings.push({x:h.x,y:h.y,t:.5,c:h.er==2?'#ffcf3a':'#a05aff'});SFX.chest();if(h.er==2)SFX.perfect();save();continue}if(h.mat){h.got=1;h.op=1.2;S.mat[h.mat]=(S.mat[h.mat]||0)+h.n;say('+'+h.n+' '+MAT[h.mat][0]+' (you have '+S.mat[h.mat]+')');burst(h.x,h.y,MAT[h.mat][2],16);rings.push({x:h.x,y:h.y,t:.4,c:MAT[h.mat][2]});SFX.coin();save();continue}if(h.cache){h.got=1;h.op=1.2;if(!S.hs.includes(h.cache))S.hs.push(h.cache);banner('HARPOON FOUND',HARPS.find(x=>x.id==h.cache).n+' · equip it in your Inventory');burst(h.x,h.y,'#5ff0ff',30);rings.push({x:h.x,y:h.y,t:.5,c:'#5ff0ff'});SFX.chest();save();continue}h.got=1;h.op=1.2;S.money+=h.v;S.stats.chests++;S.stats.earned+=h.v;if(S.q&&S.q.k=='chest')S.q.h++;burst(h.x,h.y,'#ffd54a',24);SFX.chest();
   if(h.rel!=null){const nw=!S.rel.includes(h.rel);if(nw)S.rel.push(h.rel);S.relc[h.rel]=(S.relc[h.rel]||0)+1;banner(nw?'RELIC FOUND':'RELIC COPY',RELICS[h.rel][0]+' · '+fmt(h.v)+' · use it to enchant a rod')}else{const mk=MZ[zoneOf(h.y/PX)],n=1+(Math.random()*2|0)+(h.big?3:0);S.mat[mk]=(S.mat[mk]||0)+n;say('TREASURE! +'+fmt(h.v)+' · +'+n+' '+MAT[mk][0])}save()}
  if(EX)EX.t+=dt;if(PF>0)PF-=dt;
  if(RL){RL.t=(RL.t||0)+dt;RL._p0=RL.pr;const f=RL.f,df=f.s.diff,bs=barS(f),hold=K[' ']||K.hook||K.mouse,hd=HD();
@@ -1915,9 +1966,10 @@ function drawDive(){const tcx=cl((CS?CS.cx:J.x)-W/2,0,WW-W),tcy=cl((CS?CS.cy:J.y
  for(const o of SHOPS){if(o.y<cam.y-60||o.y>cam.y+H+60)continue;if(!BELL)BELL=buildBell();for(let yy=o.y-22;yy>cam.y-8;yy-=4){R(o.x-2,yy-4,4,5,BK);R(o.x-1,yy-3,2,3,(yy/4|0)%2?'#5a5a64':'#9a9aa4')}
   const by=Math.round(o.y-24+Math.sin(T*.8)*1.5);c.drawImage(BELL,Math.round(o.x-BELL.width/2),by);if(Math.random()<.04)bubs.push({x:o.x-14+Math.random()*28,y:o.y+16,s:14,ph:Math.random()*6});
   if(mode=='dive'&&nearShop()===o){const b=Math.round(Math.sin(T*6)*2);R(o.x-5,by-14+b,11,6,BK);R(o.x-4,by-13+b,9,2,'#ffd54a');R(o.x-3,by-11+b,7,2,'#ffd54a');R(o.x-1,by-9+b,3,1,'#ffd54a')}}
- drawNpcs();
+ drawNpcs();drawAltar();
  for(const h of tre){if((h.got&&!(h.op>0))||!onScr(h))continue;const op=h.got;
   if(h.mat){if(op)continue;const d=ICO[h.mat],sp=art('ico_'+h.mat,d[0],d[1]),b=Math.round(Math.sin(T*2.5+h.x));c.drawImage(sp.r,Math.round(h.x-sp.w/2),Math.round(h.y-sp.h+4)+b);if(Math.sin(T*4+h.x)>.6){R(h.x+3,h.y-8,1,3,'#fff');R(h.x+2,h.y-7,3,1,'#fff')}continue}
+  if(h.er){if(op)continue;const b=Math.round(Math.sin(T*3+h.x)*1.5);c.save();c.globalCompositeOperation='lighter';glow(h.x,h.y-2+b,h.er==2?'#ffcf3a':'#a05aff',12,.45+.2*Math.sin(T*4));c.restore();relDraw(c,Math.round(h.x),Math.round(h.y)+b,h.er,1);if(Math.sin(T*5+h.x)>.6){R(h.x+5,h.y-7+b,1,3,'#fff');R(h.x+4,h.y-6+b,3,1,'#fff')}continue}
   if(h.cache){if(op)continue;const sp=art('ico_cache',ICO.cache[0],ICO.cache[1]),b=Math.round(Math.sin(T*2)*1);c.drawImage(sp.r,Math.round(h.x-sp.w/2),Math.round(h.y-sp.h+5)+b);if(Math.sin(T*4)>.5){R(h.x+4,h.y-9,1,3,'#fff');R(h.x+3,h.y-8,3,1,'#fff')}continue}
   if(h.rel!=null){if(op)continue;const b=Math.round(Math.sin(T*3)*1.5),sp=art('rel'+h.rel,ARTS.relic[h.rel],RPAL[h.rel]);c.drawImage(sp.r,Math.round(h.x-sp.w/2),Math.round(h.y-sp.h/2)+b);if(Math.sin(T*5)>.6){R(h.x+5,h.y-7+b,1,3,'#fff');R(h.x+4,h.y-6+b,3,1,'#fff')}}
   else{const sp=op?art('chestO',ARTS.chestO,{L:'#d8a040',w:'#b8862b',d:'#6a4a18',g:'#ffd54a',y:'#ffe27a',Y:'#fff8c0'}):art('chest',ARTS.chest,{L:'#d8a040',w:'#b8862b',d:'#6a4a18',g:'#ffd54a',y:'#fff1a0'});
@@ -1944,7 +1996,7 @@ function drawDive(){const tcx=cl((CS?CS.cx:J.x)-W/2,0,WW-W),tcy=cl((CS?CS.cy:J.y
  const dark=Math.min(.97,Math.max(0,(md-8)/1100)),lights=[],P=(x,y,r,s)=>lights.push([x-cam.x+sx,y-cam.y+sy,r,s]);
  if(dark>.01){P(J.x,J.y,lamp*.55,1);P(J.x+J.dir*lamp*.55,J.y,lamp*.85,.9);for(const f of flares)P(f.x,f.y,72+Math.sin(T*25)*4,Math.min(1,f.t/1.5));
   for(const f of fish)if(f.s.g&&onScr(f)&&!hidAt(f.x,f.y)){const[x,y]=gp(f);P(x,y,f.s.lev?100:f.s.b=='boss'?30:14,.75)}for(const j of jel)if(onScr(j))P(j.x,j.y,15,.6);
-  for(const o of deco)if(o.z>=3&&o.z<5&&onScr(o))P(o.x+o.s*1,o.y-5,11,.55);for(const h of tre)if(!h.got&&h.rel!=null&&onScr(h))P(h.x,h.y,18,.7);for(const h of tre)if(!h.got&&h.cache&&onScr(h)&&!hidAt(h.x,h.y))P(h.x,h.y-3,24,.85);for(const h of tre)if(!h.got&&h.mat&&onScr(h)&&!hidAt(h.x,h.y))P(h.x,h.y-3,15,.7);for(const a of SECRETS)if(S.sec.includes(a.k)&&Math.abs((a.top+a.fl)/2-cam.y-H/2)<160)P((a.back+a.mouth)/2,(a.top+a.fl)/2,44,.5);for(const o of SHOPS)if(Math.abs(o.y-cam.y-H/2)<200)P(o.x,o.y+4,74+Math.sin(T*2)*3,.95);if(Math.abs(ATL.y-cam.y-H/2)<420)P(ATL.x,ATL.y,190+Math.sin(T*1.5)*6,.9);if(Math.abs(VLT.y-cam.y-H/2)<260)P(VLT.x,VLT.y,90,.9);for(const b of bsh)if(onScr(b))P(b.x,b.y,10,.8);for(const n of NPCS)if(n.x!=null&&npcSt(n.id)&&!hidAt(n.x,n.y-4)&&Math.abs(n.y-cam.y-H/2)<200)P(n.x,n.y-6,30+Math.sin(T*2)*2,.8);for(const h of tre)if(!h.got&&h.rel==null&&onScr(h)&&Math.sin(T*2.5+h.x)>.2)P(h.x,h.y-2,9,.35);
+  for(const o of deco)if(o.z>=3&&o.z<5&&onScr(o))P(o.x+o.s*1,o.y-5,11,.55);for(const h of tre)if(!h.got&&h.rel!=null&&onScr(h))P(h.x,h.y,18,.7);for(const h of tre)if(!h.got&&h.er&&onScr(h)&&!hidAt(h.x,h.y))P(h.x,h.y-2,26,.85);if(ALTAR&&S.sec.includes(8)&&Math.abs(ALTAR.y-cam.y-H/2)<200)P(ALTAR.x,ALTAR.y-12,40,.8);for(const h of tre)if(!h.got&&h.cache&&onScr(h)&&!hidAt(h.x,h.y))P(h.x,h.y-3,24,.85);for(const h of tre)if(!h.got&&h.mat&&onScr(h)&&!hidAt(h.x,h.y))P(h.x,h.y-3,15,.7);for(const a of SECRETS)if(S.sec.includes(a.k)&&Math.abs((a.top+a.fl)/2-cam.y-H/2)<160)P((a.back+a.mouth)/2,(a.top+a.fl)/2,44,.5);for(const o of SHOPS)if(Math.abs(o.y-cam.y-H/2)<200)P(o.x,o.y+4,74+Math.sin(T*2)*3,.95);if(Math.abs(ATL.y-cam.y-H/2)<420)P(ATL.x,ATL.y,190+Math.sin(T*1.5)*6,.9);if(Math.abs(VLT.y-cam.y-H/2)<260)P(VLT.x,VLT.y,90,.9);for(const b of bsh)if(onScr(b))P(b.x,b.y,10,.8);for(const n of NPCS)if(n.x!=null&&npcSt(n.id)&&!hidAt(n.x,n.y-4)&&Math.abs(n.y-cam.y-H/2)<200)P(n.x,n.y-6,30+Math.sin(T*2)*2,.8);for(const h of tre)if(!h.got&&h.rel==null&&onScr(h)&&Math.sin(T*2.5+h.x)>.2)P(h.x,h.y-2,9,.35);
   dc.globalCompositeOperation='source-over';dc.clearRect(0,0,W,H);dc.fillStyle=`rgba(1,3,12,${dark})`;dc.fillRect(0,0,W,H);dc.globalCompositeOperation='destination-out';
   for(const[x,y,r,s]of lights){if(x<-r||x>W+r||y<-r||y>H+r)continue;const q=dc.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(0,0,0,${s})`);q.addColorStop(.55,`rgba(0,0,0,${s*.7})`);q.addColorStop(1,'rgba(0,0,0,0)');dc.fillStyle=q;dc.fillRect(x-r,y-r,r*2,r*2)}
   if(ping>0){dc.fillStyle=`rgba(0,0,0,${Math.min(1,ping/1.2)*.85})`;dc.fillRect(0,0,W,H)}dc.globalCompositeOperation='source-over';c.drawImage(dk,0,0)}
@@ -2024,8 +2076,8 @@ function hud(){if(!J)return;admBar();const m=J.y/PX|0,z=zoneOf(m),fr=cl(J.o2/uv(
  $('#hq').textContent=S.q?'JOB: '+qText()+(qDone()?' DONE! See Old Salt.':''):'';
  $('#hg').innerHTML=[`<span>${ic('inv')}SPEARS <b>∞</b>${touch?'':' <span class="dim">[SPACE]</span>'}</span>`,has('sonar')?'<span>SONAR '+(pingCd>0?Math.ceil(pingCd)+'s':'<span class="ok">READY</span>')+(touch?'':' <span class="dim">[Q]</span>')+'</span>':'',has('flare')?'<span>FLARES '+flareN+(touch?'':' <span class="dim">[F]</span>')+'</span>':''].filter(Boolean).join('');
  $('#warn').textContent=fr<.25?'LOW AIR! SWIM UP!':S.bag.length>=uv('bag')?'BAG FULL. Surface to sell.':'';
- const t=RL?null:aimT(),sh=RL?null:nearShop(),nn=RL||sh?null:nearNpc();$('#hint').textContent=nn&&!t?`${touch?'ENTER':'SPACE'}: talk to ${nn.n}`:RL?`HOLD ${touch?'SHOOT':'SPACE or CLICK'} to push the bar right. Keep the fish line inside it.`:sh?`${touch?'ENTER':'SPACE'}: visit the ${sh.n}`:t?`${touch?'SHOOT':'CLICK'}: harpoon the ${t.s.n}`:diveT<8&&!touch?'[WASD] swim  [CLICK / SPACE] harpoon':'';
- {const want=sh?'enter':'shoot',bh=$('#bh');if(bh.dataset.m!=want){bh.dataset.m=want;bh.innerHTML=sh?ic('go')+'<br>ENTER':ic('inv')+'<br>SHOOT'}}
+ const t=RL?null:aimT(),sh=RL?null:nearShop(),al=RL||sh?null:nearAltar(),nn=RL||sh||al?null:nearNpc();$('#hint').textContent=al?`${touch?'ENTER':'SPACE'}: use the Relic Altar`:nn&&!t?`${touch?'ENTER':'SPACE'}: talk to ${nn.n}`:RL?`HOLD ${touch?'SHOOT':'SPACE or CLICK'} to push the bar right. Keep the fish line inside it.`:sh?`${touch?'ENTER':'SPACE'}: visit the ${sh.n}`:t?`${touch?'SHOOT':'CLICK'}: harpoon the ${t.s.n}`:diveT<8&&!touch?'[WASD] swim  [CLICK / SPACE] harpoon':'';
+ {const want=sh||al?'enter':'shoot',bh=$('#bh');if(bh.dataset.m!=want){bh.dataset.m=want;bh.innerHTML=sh?ic('go')+'<br>ENTER':ic('inv')+'<br>SHOOT'}}
  $('#bq').style.display=has('sonar')?'':'none';$('#bf').style.display=has('flare')?'':'none';
  beepT-=.1;if(fr<.25&&beepT<=0&&mode=='dive'){beepT=1;SFX.warn()}}
 function hubHud(){if(mode!='dock')return;const l=lv(),a=(l-1)**2*300,b=l*l*300;
@@ -2100,7 +2152,7 @@ function chatSend(t){t=cln(t,90);if(!t)return;const now=Date.now();if(now-(NET.l
  if(NET.db&&ACC.id&&NET.canW!==false&&!NET.chNo){NET.my.push({t,ts:now,sv:NET.sv});NET.my=NET.my.slice(-10);const body={nm:nick(),msgs:NET.my.slice(),ts:now},ref=NET.db.doc('chat/'+ACC.id);NET.cq=NET.cq.then(()=>ref.set(body)).catch(e=>{if(e&&e.code=='invalid_argument'){NET.chNo=1;NET.dirty=1}})}}
 function chOpen(){if(!netCanChat()){A.onl();return}const e=$('#chov'),i=$('#chin');if(!e||!i)return;NET.chOpen=1;e.classList.add('op');NET.chk='';chovUpd();for(const k in K)delete K[k];i.focus();setTimeout(()=>i.focus(),0)}
 function chClose(){const e=$('#chov'),i=$('#chin');NET.chOpen=0;if(e)e.classList.remove('op');if(i){i.value='';i.blur()}NET.chk='';chovUpd()}
-function netKey(e){const t=e.target;if(!t||t.tagName!='INPUT')return false;if(t.id=='chin'){if(e.key=='Enter'){chatSend(t.value);chClose()}else if(e.key=='Escape')chClose();return true}if(t.id=='ocin'&&e.key=='Enter'){A.osend();return true}if(t.id=='onick'&&e.key=='Enter'){A.onick();return true}if(t.id=='snick'&&e.key=='Enter'){A.snew();return true}return e.key!='Escape'}
+function netKey(e){const t=e.target;if(!t||t.tagName!='INPUT')return false;if(t.id=='chin'){if(e.key=='Enter'){chatSend(t.value);chClose()}else if(e.key=='Escape')chClose();return true}if(t.id=='ocin'&&e.key=='Enter'){A.osend();return true}if(t.id=='onick'&&e.key=='Enter'){A.onick();return true}if(t.id=='snick'&&e.key=='Enter'){A.snew();return true}if(t.id=='cin'&&e.key=='Enter'){A.credeem();return true}return e.key!='Escape'}
 function chovUpd(){const e=$('#chov');if(!e)return;const now=Date.now(),op=NET.chOpen,vis=mode!='menu'&&cur!='online',L=NET.chat.filter(m=>m.sv===NET.sv&&(op||now-m.rt<15000)).slice(-6),key=vis+'|'+op+'|'+L.map(m=>m.k).join(',');if(key==NET.chk)return;NET.chk=key;
  e.style.display=vis&&(L.length||op)?'block':'none';e.style.bottom=mode=='dock'?'7.6em':'';const box=e.querySelector('.cl');box.textContent='';for(const m of L){const d=document.createElement('div'),b=document.createElement('b');b.textContent=m.nm+': ';if(m.own)b.className='own';else if(m.id&&m.id===NET.ownerId)b.className='adm';d.append(b,document.createTextNode(m.t));box.appendChild(d)}}
 function bubble(t,x,y){if(t.length>22)t=t.slice(0,21)+'…';c.font='8px "Press Start 2P",monospace';const w=Math.ceil(c.measureText(t).width)+6;R(Math.round(x-w/2),Math.round(y-10),w,12,'rgba(250,250,255,.92)');R(Math.round(x-1),Math.round(y+2),3,2,'rgba(250,250,255,.92)');c.textAlign='center';c.fillStyle='#12101e';c.fillText(t,Math.round(x),Math.round(y));c.textAlign='left'}
