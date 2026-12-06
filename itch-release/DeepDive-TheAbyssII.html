@@ -239,6 +239,8 @@ button.arr{padding:.6em .7em}button.arr img.ic{margin:0}
 .trd input{font:inherit;width:7em;background:#0f0c20;color:var(--ink);border:.2em solid #4a3a66;padding:.4em}.trd input:focus{outline:none;border-color:var(--gold)}
 .trd .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2em,1fr));grid-auto-rows:max-content;gap:.3em;margin:.3em 0}.trd .tgrid .tile:disabled{opacity:1;cursor:default}
 @media (max-width:700px){.trd .tcols{grid-template-columns:1fr}}
+#admin .apl{grid-column:1/-1;display:flex;flex-direction:column;gap:.3em;background:#14111f;border:.2em solid #2a2440;padding:.5em}#admin .apl h3{margin:0}
+#admin .aprow{display:flex;flex-wrap:wrap;gap:.3em;align-items:center}#admin .aprow button{font-size:.5em;padding:.5em .55em}#admin .apn{font-size:.55em;color:var(--ink);min-width:9em}
 #oacc{user-select:text;-webkit-user-select:text}#oamsg{font-size:.5em;margin:.3em 0;line-height:1.6}</style></head><body>
 <div id="stage"><canvas id="cv"></canvas>
 <div id="hud"><div id="h1" class="hb"></div><div id="h2" class="hb"></div><div id="hq" class="hb"></div><div id="warn"></div><div id="hg" class="hb"></div><div id="hint" class="hb"></div><div id="adb"></div></div>
@@ -867,7 +869,7 @@ function rInv0(){const tb=(v,n)=>`<button data-a="it" data-v="${v}" class="${iTa
  $('#inv').innerHTML=`<div class="box"><h2>INVENTORY</h2><div class="bar"><span class="badge">${ic('coin')}${fmt(S.money)}</span><span class="dim">Equipped: <span style="color:${RT[cur0.r][1]}">${cur0.n}</span></span></div><div class="bar tabs">${tb('harp','HARPOONS '+S.hs.length)}${tb('mat','MATERIALS')}${tb('bag','FISH BAG '+S.bag.length)}</div>${b}<div class="bar">${iTab=='harp'?scr():''}<button data-a="ebag">${ic('bag')}EQUIPMENT BAG</button><button data-a="close">CLOSE</button><button data-a="go">${ic('go')}DIVE</button></div></div>`}
 let admFrom='';
 function rAdmin(){const dv=mode=='dive'||mode=='paused',b=(a,v,t,on)=>`<button data-a="${a}" data-v="${v}" class="${on?'on2':''}">${t}</button>`;
- $('#admin').innerHTML=`<div class="box"><h2>ADMIN PANEL</h2><div class="bar"><span class="badge">${ic('coin')}${fmt(S.money)}</span><span class="dim" id="admWho"></span></div><div class="grid">
+ $('#admin').innerHTML=`<div class="box"><h2>ADMIN PANEL</h2><div class="bar"><span class="badge">${ic('coin')}${fmt(S.money)}</span><span class="dim" id="admWho"></span></div><div class="grid"><div id="admPl" class="apl">${admPlayers()}</div>
  <h3>MONEY</h3>${b('ad','m1','+$10,000')}${b('ad','m2','+$100,000')}${b('ad','m3','+$1,000,000')}${b('ad','loan','PAY OFF LOAN')}
  <h3>GEAR</h3>${b('ad','up','MAX ALL UPGRADES')}${b('ad','gad','ALL GADGETS + 3 SLOTS')}${b('ad','harp','ALL HARPOONS')}${b('ad','dep','EQUIP DEPPRESSOR')}${b('ad','mat','+50 EVERY MATERIAL')}${b('ad','xp','+1 LEVEL')}
  <h3>WORLD</h3>${b('ad','sec','REVEAL ALL SECRETS')}${b('ad','sq','SECRET JOBS READY')}${b('ad','npc','HIDDEN JOBS READY')}${b('ad','idx','FILL JOURNAL')}${b('ad','rel','ALL RELICS')}${b('ad','rele','+5 ENCHANT RELICS')}${b('ad','relx','+2 EMPEROR RELICS')}${b('ad','god','GOD MODE: '+(ADM.god?'ON':'OFF'),ADM.god)}${b('ad','mut','ALL FISH MUTATED: '+(ADM.mut?'ON':'OFF'),ADM.mut)}
@@ -875,7 +877,7 @@ function rAdmin(){const dv=mode=='dive'||mode=='paused',b=(a,v,t,on)=>`<button d
  <h3>THE LEVIATHAN</h3><span class="badge">PROGRESS PENALTY -${Math.round(levPen()*100)}%</span>${b('ad','lp-','-10% (EASIER)')}${b('ad','lp+','+10% (HARDER)')}${b('ad','lp0','RESET TO -90%')}${dv?b('ad','lev','SPAWN THE LEVIATHAN HERE'):''}${b('ad','lwin','MARK LEVIATHAN BEATEN')}
  <h3>ADMIN ROD (OWNER ONLY)</h3>${b('ad','arod','GET + EQUIP ADMIN ROD',S.he=='admin')}${b('ad','aauto','ABILITIES: '+(S.admAuto?'AUTO':'MANUAL'),S.admAuto)}
  <h3>SAVE</h3>${b('ad','wipe','RESET SAVE')}</div><button data-a="admback">BACK</button></div>`;
- const w=$('#admWho');if(w)w.textContent=ACC.name?'Owner: '+ACC.name:'Owner'}
+ const w=$('#admWho');if(w)w.textContent=ACC.own?(ACC.name?'Owner: '+ACC.name:'Owner'):'Admin';admNames();NET.apk=''}
 function admDo(v,btn){if(!isAdm())return;const all=k=>k;
  if(v=='m1'||v=='m2'||v=='m3'){S.money+=({m1:1e4,m2:1e5,m3:1e6})[v]}
  else if(v=='loan'){S.debt=0;S.free=1}
@@ -917,6 +919,8 @@ const A={
  ustab(v){usTab=v=='mkt'?'mkt':'here';SFX.click();rUshop()},
  alt(v){let k=null;if(v=='e'){if(!(S.relE>0))return;S.relE--;k=enRoll(3)}else if(v=='x'){if(!(S.relX>0))return;S.relX--;const L=EMK();k=L[Math.random()*L.length|0]}else{const i=+v;if(!(S.relc[i]>0))return;S.relc[i]--;k=enRoll(i)}
   S.ench[S.he]=k;altRes=k;save();const big=ENCH[k][5]||ENCH[k][4]<8;(big?SFX.perfect:SFX.star)();if(big)banner('ENCHANTED: '+ENCH[k][0].toUpperCase(),HD().n);flash();rAltar()},
+ gfa(v){if(typeof v!='string')return;const i=v.lastIndexOf(':');gfSend(v.slice(0,i),v.slice(i+1))},
+ gfadm(v){A.oadm(v);setTimeout(admPlR,50)},
  trq(v){if(!NET.room||!NET.con||!svOn()||TR)return;const p=trPeer(v);if(!p)return say('That diver left.');TR={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),w:v,st:'ask',m:0,fi:[],hi:[],e:0,x:0,ok:0,sn:''};trMsg='';NET.lp='';trOpen()},
  tyes(){const inv=$('#trinv'),k=inv&&inv.dataset.k,pk=inv&&inv.dataset.p,p=pk&&trPeer(pk),t=p&&(p.presence||{}).tr;if(!t||t.id!==k||TR)return;TR={id:k,w:pk,st:'open',m:0,fi:[],hi:[],e:0,x:0,ok:0,sn:''};trMsg='';NET.lp='';inv.style.display='none';trOpen()},
  tno(){const inv=$('#trinv');if(!inv)return;const k=inv.dataset.k,pk=inv.dataset.p;trDis.add(k);inv.style.display='none';inv.dataset.k='';if(!TR&&k&&pk){TR={id:k,w:pk,st:'no',m:0,fi:[],hi:[],e:0,x:0,ok:0,sn:''};NET.lp='';setTimeout(()=>{if(TR&&TR.id===k&&TR.st=='no'){TR=null;NET.lp=''}},3000)}},
@@ -2213,9 +2217,9 @@ function hubGhosts(){if(!NET.room)return;for(const p of NET.peers){if(p.sameTab|
 function netTick(dt){ghLabels();NET.pt-=dt;NET.lt-=dt;NET.rt-=dt;
  if(NET.room&&NET.pt<=0){const dv=!!J&&['dive','modal','paused'].includes(mode);NET.pt=dv||mode=='dock'?.1:.5;const p={sv:NET.sv||'off',nm:nick(),m:dv?'dive':mode=='dock'?'dock':'menu',lv:lv(),he:String(S.he||'').slice(0,20),x:null,y:null,d:null,hx:null,dr:1,mv:0};
   if(dv){p.x=J.x|0;p.y=J.y|0;p.dr=J.dir>0?1:-1;p.d=J.y/PX|0;p.mv=Math.hypot(J.vx,J.vy)>6?1:0}else if(mode=='dock'){p.hx=hx|0;p.dr=hdir>0?1:-1;p.mv=hw>0?1:0}
-  p.tr=trPub();const k=JSON.stringify(p)+S.look.skin+S.look.tee+S.look.pants+S.look.head+S.look.hair;if(k!=NET.lp){NET.lp=k;p.lk=Object.assign({},S.look);p.tr=trPub();p.ts=Date.now();NET.room.presence(p).catch(()=>{})}}
+  p.tr=trPub();p.gf=gfPub();const k=JSON.stringify(p)+S.look.skin+S.look.tee+S.look.pants+S.look.head+S.look.hair;if(k!=NET.lp){NET.lp=k;p.lk=Object.assign({},S.look);p.tr=trPub();p.gf=gfPub();p.ts=Date.now();NET.room.presence(p).catch(()=>{})}}
  if(NET.lt<=0){NET.lt=15;lbPush()}
- if(NET.rt<=0){NET.rt=.4;chovUpd();try{trTick()}catch(e){}const ob=$('#onl');if(ob){const n=peerList().length,t=!svOn()?'OFFLINE':NET.room&&NET.con?svName(NET.sv)+' · '+n+' ONLINE':NET.db?svName(NET.sv)+' · SOLO':'';ob.textContent=t?t+(touch?'':' [O]'):'';ob.style.display=t&&mode!='menu'&&!cur?'block':'none'}if(NET.dirty&&cur=='online'){NET.dirty=0;onlRender()}if(cur=='srv'&&NET.sst=='pick'&&JSON.stringify(svCounts())+!!(NET.room&&NET.con)!=NET.svk)rSrv('pick')}}
+ if(NET.rt<=0){NET.rt=.4;chovUpd();try{trTick()}catch(e){}try{gfTick()}catch(e){}if(cur=='admin'){const k=peerList().map(p=>p.peer+(p.by&&NET.admins.has(p.by)?1:0)).join()+svOn();if(k!==NET.apk){NET.apk=k;admPlR()}}const ob=$('#onl');if(ob){const n=peerList().length,t=!svOn()?'OFFLINE':NET.room&&NET.con?svName(NET.sv)+' · '+n+' ONLINE':NET.db?svName(NET.sv)+' · SOLO':'';ob.textContent=t?t+(touch?'':' [O]'):'';ob.style.display=t&&mode!='menu'&&!cur?'block':'none'}if(NET.dirty&&cur=='online'){NET.dirty=0;onlRender()}if(cur=='srv'&&NET.sst=='pick'&&JSON.stringify(svCounts())+!!(NET.room&&NET.con)!=NET.svk)rSrv('pick')}}
 const SRV=[['shallows','SUNLIT SHALLOWS','Chill. New divers welcome.'],['reef','CORAL REEF','Busy and friendly.'],['twilight','TWILIGHT ZONE','For explorers.'],['midnight','MIDNIGHT TRENCH','Serious hunters.'],['abyss','THE ABYSS','Boss hunters.'],['hadal','HADAL DEEP','Leviathan raids.']],SVCAP=20;
 const svName=id=>(SRV.find(x=>x[0]==id)||[0,'OFFLINE'])[1],svOn=()=>!!NET.sv&&NET.sv!='off',sameSv=q=>svOn()&&q&&q.sv===NET.sv;
 function svCounts(){const c={},seen=new Set();for(const p of NET.peers){if(p.kind!='viewer')continue;const k=p.by||p.peer;if(seen.has(k))continue;seen.add(k);const v=p.sameTab?NET.sv:(p.presence||{}).sv;if(typeof v=='string')c[v]=(c[v]||0)+1}return c}
@@ -2288,6 +2292,32 @@ function rTrade(){const el=$('#trade');if(!el)return;if(!TR){el.innerHTML='';ret
  <div class="bar"><button data-a="tok" class="main"${TR.ok?' disabled':''}>${TR.ok?'ACCEPTED':'ACCEPT'}</button><button data-a="tx">CANCEL</button></div></div>`;
  const sc=el.querySelector('.tcols'),top=sc?sc.scrollTop:0,ti=$('#tmon'),tf=ti&&document.activeElement===ti,tv=ti&&ti.value;el.innerHTML=h;const sc2=el.querySelector('.tcols');if(sc2)sc2.scrollTop=top;if(tf){const n=$('#tmon');if(n){n.value=tv;n.focus()}}}
 function trChg(){if(!TR||TR.st!='open')return;if(TR.ok){TR.ok=0;TR.sn=''}TR.ok=0;TR.sn='';trMsg='';NET.lp='';rTrade()}
+
+/* ===== ADMIN GIFTS: owner/admins send money, relics, rods (and kicks) to divers on their server ===== */
+let GF=[];
+const GFK={m:['+$100K',()=>{S.money+=1e5},'$100,000'],mm:['+$1M',()=>{S.money+=1e6},'$1,000,000'],e:['+5 ENCHANT',()=>{S.relE=(S.relE|0)+5},'5 Enchant relics'],x:['+2 EMPEROR',()=>{S.relX=(S.relX|0)+2},'2 Emperor relics'],
+ h:['ALL RODS',()=>{for(const h of HARPS)if(h.id!='admin'&&!S.hs.includes(h.id))S.hs.push(h.id)},'every rod'],u:['MAX GEAR',()=>{for(const k in UPG)S.up[k]=UPG[k][3].length},'max upgrades'],l:['PAY LOAN',()=>{S.debt=0;S.free=1},'their loan paid off']};
+const isOwnId=by=>!!by&&(by===NET.ownerId||!!(window.DD_FB&&String(DD_FB.ownerUid||'').split(',').map(x=>x.trim()).includes(by)));
+const gfTrust=by=>!!by&&(isOwnId(by)||NET.admins.has(by));
+function gfPub(){const now=Date.now();GF=GF.filter(g=>now-g.t<40000);return GF.length?GF.map(g=>({id:g.id,w:g.w,k:g.k})):null}
+function gfSend(w,k){if(!isAdm()||!NET.room||!svOn())return say('Join a server first.');if(k=='kick'&&!ACC.own)return;if(k!='kick'&&!GFK[k])return;GF.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),w,k,t:Date.now()});if(GF.length>12)GF.shift();NET.lp='';SFX.coin();
+ const nm=w=='*'?'everyone on the server':trName(w);say(k=='kick'?'Kicked '+nm+'.':'Sent '+GFK[k][2]+' to '+nm+'.',2200)}
+function gfTick(){const me=myPeer();if(!me||!svOn())return;S.gfd=S.gfd||[];let got=0;
+ for(const p of peerList()){if(p.sameTab||!gfTrust(p.by))continue;const L=(p.presence||{}).gf;if(!Array.isArray(L))continue;
+  for(const g of L.slice(0,12)){if(!g||typeof g.id!='string'||S.gfd.includes(g.id))continue;if(g.w!==me&&!(g.w==='*'&&g.k!='kick'))continue;S.gfd.push(g.id);if(S.gfd.length>80)S.gfd=S.gfd.slice(-80);
+   const who=cln((p.presence||{}).nm,16)||'The owner';
+   if(g.k=='kick'){if(isOwnId(p.by)){save();try{A.sjoin('off')}catch(e){}say('You were kicked from the server by '+who+'.',4000);return}continue}
+   if(GFK[g.k]){GFK[g.k][1]();got=1;banner('GIFT!',who+' gave you '+GFK[g.k][2])}}}
+ if(got){SFX.chest();save();if(mode=='dock')hubHud();else if(J)hud()}}
+function admPlayers(){const ps=peerList().filter(p=>!p.sameTab&&!(ACC.id&&p.by===ACC.id));const b=(a,v,t,on)=>`<button data-a="${a}" data-v="${v}" class="${on?'on2':''}">${t}</button>`;
+ let h='<h3>PLAYERS ON YOUR SERVER</h3>';
+ if(!svOn()||!NET.room)return h+'<p class="dim apn">Join a server to see players here.</p>';
+ h+=`<div class="aprow"><span class="apn">EVERYONE</span>${['m','e','x'].map(k=>b('gfa','*:'+k,GFK[k][0])).join('')}</div>`;
+ if(!ps.length)return h+'<p class="dim apn">Nobody else is on this server right now.</p>';
+ for(const p of ps){const adm=p.by&&NET.admins.has(p.by);h+=`<div class="aprow"><span class="apn" data-nm="${p.peer}"></span>${ACC.own&&p.by?b('gfadm',p.by,adm?'ADMIN -':'MAKE ADMIN',adm):''}${Object.keys(GFK).map(k=>b('gfa',p.peer+':'+k,GFK[k][0])).join('')}${ACC.own?b('gfa',p.peer+':kick','KICK'):''}</div>`}
+ return h}
+function admNames(){for(const e of $$('#admin [data-nm]')){const p=trPeer(e.dataset.nm);const q=p&&p.presence||{};e.textContent=(cln(q.nm,16)||'Diver')+(p&&p.by&&NET.admins.has(p.by)?' (ADMIN)':'')+' · LV '+(pNum(q.lv)||1)}}
+function admPlR(){const e=$('#admPl');if(e){e.innerHTML=admPlayers();admNames()}}
 
 function accRow(){const e=DD_FB.acct.email();if(e)setTimeout(()=>{const x=$('#oaem');if(x)x.textContent=e},0);return e?'<div class="orow"><span class="lab2">ACCOUNT</span><span class="snm" id="oaem"></span><button data-a="aout">LOG OUT</button></div><p class="dim" id="oamsg">Logged in. Log in with the same email on any device to be the same diver.</p>':'<div class="orow"><span class="lab2">ACCOUNT</span><input id="oaem" type="email" maxlength="80" placeholder="Email" autocomplete="username"><input id="oapw" type="password" maxlength="64" placeholder="Password (6+ letters)" autocomplete="current-password"></div><div class="orow"><button data-a="anew" class="main">CREATE ACCOUNT</button><button data-a="alog">LOG IN</button><button data-a="arst">FORGOT PASSWORD</button></div><p class="dim" id="oamsg">Make an account so your player ID never changes. On other devices, press LOG IN.</p>'}
 function accDo(k){const m=$('#oamsg'),em=(($('#oaem')||{}).value||'').trim(),pw=($('#oapw')||{}).value||'';const show=t=>{const g=$('#oamsg');if(g)g.textContent=t};
