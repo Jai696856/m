@@ -3,14 +3,14 @@
     "lb": {
       ".read": true,
       "$id": {
-        ".write": "auth != null && ($id == auth.uid || (auth.uid == 'S7d6S7UhUeO5XNmJ9YhubrcOj9F2' || auth.uid == 'hS7DvIzYI9dHPWI8KPNz3ngYra63'))",
+        ".write": "auth != null && ($id == auth.uid || (auth.uid == 'S7d6S7UhUeO5XNmJ9YhubrcOj9F2' || auth.uid == 'hS7DvIzYI9dHPWI8KPNz3ngYra63' || auth.uid == 'N2FCEqCQmAY9DRQnktcZBAxdL893'))",
         ".validate": "!newData.exists() || (newData.child('v').isString() && newData.child('v').val().length < 3000)"
       }
     },
     "chat": {
       ".read": true,
       "$id": {
-        ".write": "auth != null && ($id == auth.uid || ((auth.uid == 'S7d6S7UhUeO5XNmJ9YhubrcOj9F2' || auth.uid == 'hS7DvIzYI9dHPWI8KPNz3ngYra63') && !newData.exists()))",
+        ".write": "auth != null && ($id == auth.uid || ((auth.uid == 'S7d6S7UhUeO5XNmJ9YhubrcOj9F2' || auth.uid == 'hS7DvIzYI9dHPWI8KPNz3ngYra63' || auth.uid == 'N2FCEqCQmAY9DRQnktcZBAxdL893') && !newData.exists()))",
         ".validate": "!newData.exists() || (newData.child('v').isString() && newData.child('v').val().length < 6000)"
       }
     },
