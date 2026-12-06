@@ -340,8 +340,8 @@ function room(uid){
  ROOM={
   presence:function(p){for(var k in p){if(p[k]===null)delete myP[k];else myP[k]=p[k]}
    wQ=JSON.parse(JSON.stringify(myP));
-   /* at most about 4 writes a second, to stay well inside the free plan */
-   var gap=250-(Date.now()-last);if(gap<=0){if(wT){clearTimeout(wT)}write()}else if(!wT)wT=setTimeout(write,gap);
+   /* at most about 8 writes a second, to stay well inside the free plan */
+   var gap=120-(Date.now()-last);if(gap<=0){if(wT){clearTimeout(wT)}write()}else if(!wT)wT=setTimeout(write,gap);
    return Promise.resolve()},
   onPeers:function(f){pl.push(f);setTimeout(function(){emit()},0);return function(){pl=pl.filter(function(x){return x!==f})}},
   onConnection:function(f){cl.push(f);setTimeout(function(){f(con)},0);return function(){cl=cl.filter(function(x){return x!==f})}},
@@ -2162,14 +2162,19 @@ function chovUpd(){const e=$('#chov');if(!e)return;const now=Date.now(),op=NET.c
 function bubble(t,x,y){if(t.length>22)t=t.slice(0,21)+'…';c.font='8px "Press Start 2P",monospace';const w=Math.ceil(c.measureText(t).width)+6;R(Math.round(x-w/2),Math.round(y-10),w,12,'rgba(250,250,255,.92)');R(Math.round(x-1),Math.round(y+2),3,2,'rgba(250,250,255,.92)');c.textAlign='center';c.fillStyle='#12101e';c.fillText(t,Math.round(x),Math.round(y));c.textAlign='left'}
 function ghTag(p,q,x,y){const b=NET.bub.get(p.peer);NET.lab.push({k:p.peer,x,y,nm:(cln(q.nm,16)||'Diver')+(p.by&&p.by===NET.ownerId?' (OWNER)':p.by&&NET.admins.has(p.by)?' (ADMIN)':''),own:!!(p.by&&p.by===NET.ownerId),bub:b&&Date.now()-b.at<7000?b.t:''})}
 function ghLabels(){const box=$('#ghl');if(!box)return;const used=new Set();for(const l of NET.lab){used.add(l.k);let e=NET.labE.get(l.k);if(!e){e=document.createElement('div');e.className='gl';e.innerHTML='<i></i><b></b>';box.appendChild(e);NET.labE.set(l.k,e)}const[bi,nb]=e.children;if(nb.textContent!=l.nm)nb.textContent=l.nm;nb.className=l.own?'adm':'';if(bi.textContent!=l.bub)bi.textContent=l.bub;bi.style.display=l.bub?'block':'none';e.style.left=(l.x/W*100).toFixed(2)+'%';e.style.top=(l.y/H*100).toFixed(2)+'%';e.style.display='block'}for(const[k,e]of NET.labE)if(!used.has(k)){if(NET.peers.some(p=>p.peer==k))e.style.display='none';else{e.remove();NET.labE.delete(k)}}NET.lab=[]}
-function drawGhosts(){if(!NET.room||!J)return;for(const p of NET.peers){if(p.sameTab||p.kind!='viewer')continue;const q=p.presence||{},x=pNum(q.x),y=pNum(q.y);if(!sameSv(q)||q.m!='dive'||x==null||y==null)continue;let g=NET.gh.get(p.peer);if(!g){g={};NET.gh.set(p.peer,g)}if(g.x==null||Math.hypot(x-g.x,y-g.y)>400){g.x=x;g.y=y}g.x+=(x-g.x)*.22;g.y+=(y-g.y)*.22;
+function ghStep(g,x,y,ts){const now=performance.now(),st=pNum(ts)||Date.now(),b=g.b||(g.b=[]),L=b[b.length-1];
+ if(!L||(st>L.t&&(L.x!==x||L.y!==y))){if(L&&Math.hypot(x-L.x,y-L.y)>400)b.length=0;b.push({t:st,x,y});if(b.length>24)b.shift();const off=now-st;g.off=g.off==null?off:Math.min(off,g.off+3)}
+ const rt=now-g.off-200;let px=b[0].x,py=b[0].y;
+ if(rt>=b[b.length-1].t){px=b[b.length-1].x;py=b[b.length-1].y}else for(let k=b.length-1;k>0;k--){const a=b[k-1],c=b[k];if(rt>=a.t){const u=(rt-a.t)/Math.max(1,c.t-a.t);px=a.x+(c.x-a.x)*u;py=a.y+(c.y-a.y)*u;break}}
+ if(g.x==null||Math.hypot(px-g.x,py-g.y)>400){g.x=px;g.y=py}else{g.x+=(px-g.x)*.6;g.y+=(py-g.y)*.6}}
+function drawGhosts(){if(!NET.room||!J)return;for(const p of NET.peers){if(p.sameTab||p.kind!='viewer')continue;const q=p.presence||{},x=pNum(q.x),y=pNum(q.y);if(!sameSv(q)||q.m!='dive'||x==null||y==null)continue;let g=NET.gh.get(p.peer);if(!g){g={};NET.gh.set(p.peer,g)}ghStep(g,x,y,q.ts);
  if(Math.abs(g.x-J.x)>W||Math.abs(g.y-J.y)>H)continue;const sp=diverSpr(ghLook(q.lk),q.mv?((T*5|0)&1):0),b=q.mv?0:Math.round(Math.sin(T*2+g.x));c.globalAlpha=.72;c.drawImage(q.dr<0?sp.l:sp.r,Math.round(g.x-17),Math.round(g.y-6+b));c.globalAlpha=1;ghTag(p,q,g.x-cam.x,g.y-cam.y-8)}}
-function hubGhosts(){if(!NET.room)return;for(const p of NET.peers){if(p.sameTab||p.kind!='viewer')continue;const q=p.presence||{},x=pNum(q.hx);if(!sameSv(q)||q.m!='dock'||x==null)continue;let g=NET.gh.get(p.peer);if(!g){g={};NET.gh.set(p.peer,g)}if(g.hx==null)g.hx=x;g.hx+=(x-g.hx)*.2;
+function hubGhosts(){if(!NET.room)return;for(const p of NET.peers){if(p.sameTab||p.kind!='viewer')continue;const q=p.presence||{},x=pNum(q.hx);if(!sameSv(q)||q.m!='dock'||x==null)continue;let g=NET.gh.get(p.peer);if(!g){g={};NET.gh.set(p.peer,g)}{const h=g.hub||(g.hub={});ghStep(h,x,0,q.ts);g.hx=h.x}
  const sp=javiSpr(ghLook(q.lk),q.mv?((T*6|0)&1):0,0,false);c.globalAlpha=.68;c.drawImage(q.dr<0?sp.l:sp.r,Math.round(g.hx-9),122);c.globalAlpha=1;ghTag(p,q,g.hx,121)}}
 function netTick(dt){ghLabels();NET.pt-=dt;NET.lt-=dt;NET.rt-=dt;
- if(NET.room&&NET.pt<=0){const dv=!!J&&['dive','modal','paused'].includes(mode);NET.pt=dv?.1:.5;const p={sv:NET.sv||'off',nm:nick(),m:dv?'dive':mode=='dock'?'dock':'menu',lv:lv(),he:String(S.he||'').slice(0,20),x:null,y:null,d:null,hx:null,dr:1,mv:0};
+ if(NET.room&&NET.pt<=0){const dv=!!J&&['dive','modal','paused'].includes(mode);NET.pt=dv||mode=='dock'?.1:.5;const p={sv:NET.sv||'off',nm:nick(),m:dv?'dive':mode=='dock'?'dock':'menu',lv:lv(),he:String(S.he||'').slice(0,20),x:null,y:null,d:null,hx:null,dr:1,mv:0};
   if(dv){p.x=J.x|0;p.y=J.y|0;p.dr=J.dir>0?1:-1;p.d=J.y/PX|0;p.mv=Math.hypot(J.vx,J.vy)>6?1:0}else if(mode=='dock'){p.hx=hx|0;p.dr=hdir>0?1:-1;p.mv=hw>0?1:0}
-  const k=JSON.stringify(p)+S.look.skin+S.look.tee+S.look.pants+S.look.head+S.look.hair;if(k!=NET.lp){NET.lp=k;p.lk=Object.assign({},S.look);NET.room.presence(p).catch(()=>{})}}
+  const k=JSON.stringify(p)+S.look.skin+S.look.tee+S.look.pants+S.look.head+S.look.hair;if(k!=NET.lp){NET.lp=k;p.lk=Object.assign({},S.look);p.ts=Date.now();NET.room.presence(p).catch(()=>{})}}
  if(NET.lt<=0){NET.lt=15;lbPush()}
  if(NET.rt<=0){NET.rt=.4;chovUpd();const ob=$('#onl');if(ob){const n=peerList().length,t=!svOn()?'OFFLINE':NET.room&&NET.con?svName(NET.sv)+' · '+n+' ONLINE':NET.db?svName(NET.sv)+' · SOLO':'';ob.textContent=t?t+(touch?'':' [O]'):'';ob.style.display=t&&mode!='menu'&&!cur?'block':'none'}if(NET.dirty&&cur=='online'){NET.dirty=0;onlRender()}if(cur=='srv'&&NET.sst=='pick'&&JSON.stringify(svCounts())+!!(NET.room&&NET.con)!=NET.svk)rSrv('pick')}}
 const SRV=[['shallows','SUNLIT SHALLOWS','Chill. New divers welcome.'],['reef','CORAL REEF','Busy and friendly.'],['twilight','TWILIGHT ZONE','For explorers.'],['midnight','MIDNIGHT TRENCH','Serious hunters.'],['abyss','THE ABYSS','Boss hunters.'],['hadal','HADAL DEEP','Leviathan raids.']],SVCAP=20;
