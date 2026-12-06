@@ -330,9 +330,13 @@ function room(uid){
  all.on('child_added',function(s){var o=s.val();if(!o||typeof o.v!='string')return;peers[s.key]=ent(s.key,o);emit([peers[s.key]])});
  all.on('child_changed',function(s){var o=s.val();if(!o||typeof o.v!='string')return;peers[s.key]=ent(s.key,o);emit(null,null,[peers[s.key]])});
  all.on('child_removed',function(s){var p=peers[s.key];delete peers[s.key];if(p)emit(null,[p])});
- function write(){wT=0;if(!wQ)return;var v=wQ;wQ=null;last=Date.now();mine.set({by:uid,v:JSON.stringify(v),t:firebase.database.ServerValue.TIMESTAMP}).catch(function(){})}
+ function write(){wT=0;if(!wQ)return;var v=wQ;wQ=null;last=Date.now();mine.set({by:uid,v:JSON.stringify(v),t:firebase.database.ServerValue.TIMESTAMP}).catch(note)}
+ function again(){if(con&&Object.keys(myP).length){wQ=JSON.parse(JSON.stringify(myP));if(wT){clearTimeout(wT);wT=0}write()}}
+ setInterval(again,15000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(again,300)});
+ window.addEventListener('pageshow',function(){setTimeout(again,300)});
  setTimeout(function(){if(!con&&!C.err)C.err='Signed in, but the Realtime Database did not answer. Check databaseURL in the game file, and that the database exists.'},9000);
- rdb.ref('.info/connected').on('value',function(s){con=!!s.val();if(con&&/Realtime Database did not/.test(C.err||''))C.err='';if(con){mine.onDisconnect().remove();if(Object.keys(myP).length){wQ=myP;write()}}cl.forEach(function(f){try{f(con)}catch(e){}})});
+ rdb.ref('.info/connected').on('value',function(s){con=!!s.val();if(con&&/Realtime Database did not/.test(C.err||''))C.err='';if(con){mine.onDisconnect().remove();again()}cl.forEach(function(f){try{f(con)}catch(e){}})});
  ROOM={
   presence:function(p){for(var k in p){if(p[k]===null)delete myP[k];else myP[k]=p[k]}
    wQ=JSON.parse(JSON.stringify(myP));
