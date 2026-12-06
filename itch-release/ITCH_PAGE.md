@@ -97,7 +97,7 @@ Your progress saves automatically in your browser.
 ## 5. Things that work differently on itch.io
 
 - **No online features.** Sign-in, the server picker, live divers, chat and the shared leaderboard all run on Claude's platform, so the itch build hides them. Saves stay in each player's browser.
-- **The Admin Panel is on for everyone.** You asked for admin for everyone, and the itch build keeps that, so any player can give themselves money and gear. To turn it off for itch only, ask me for a build with admin off.
+- **No admin on itch.** Admin is owner-only, and itch has no Claude owner, so nobody on itch gets the Admin Panel or Admin Rod.
 - **The Leviathan art comes from the picture you supplied.** Make sure you own it, or have permission to use it, before you publish publicly.
 
 ## 6. Launch-day post (Devlog, or itch's "Announce")
