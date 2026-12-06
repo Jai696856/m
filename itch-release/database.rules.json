@@ -3,14 +3,14 @@
     "lb": {
       ".read": true,
       "$id": {
-        ".write": "auth != null && ($id == auth.uid || (auth.uid == 'PASTE_YOUR_PLAYER_ID'))",
+        ".write": "auth != null && ($id == auth.uid || (auth.uid == 'hS7DvIzYI9dHPWI8KPNz3ngYra63'))",
         ".validate": "!newData.exists() || (newData.child('v').isString() && newData.child('v').val().length < 3000)"
       }
     },
     "chat": {
       ".read": true,
       "$id": {
-        ".write": "auth != null && ($id == auth.uid || (auth.uid == 'PASTE_YOUR_PLAYER_ID' && !newData.exists()))",
+        ".write": "auth != null && ($id == auth.uid || (auth.uid == 'hS7DvIzYI9dHPWI8KPNz3ngYra63' && !newData.exists()))",
         ".validate": "!newData.exists() || (newData.child('v').isString() && newData.child('v').val().length < 6000)"
       }
     },
