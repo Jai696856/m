@@ -90,5 +90,6 @@ Firebase's free Spark plan allows **100 players connected at once**, 1 GB of sto
 
 - **Online panel says "Not connected to the game server"**: check that Anonymous sign-in is turned on (step 2) and that `apiKey` and `databaseURL` are copied exactly, with the quotes kept.
 - **Scores or chat don't save ("the game server turned them down")**: the rules weren't published, or they have a typo. Paste them again (step 6).
+- **A diver stays on screen after they left**: the game hides divers who haven't checked in for 45 seconds. With the current rules it also deletes their leftover entry after 90 seconds. If old divers pile up, publish the rules again (step 6).
 - **No ADMIN buttons for you**: `ownerUid` in the file and the ID in the rules must both be the ID shown in your Online panel.
 - Press F12 and open **Console** to see Firebase's error message.

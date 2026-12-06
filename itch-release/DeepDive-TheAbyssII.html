@@ -334,17 +334,24 @@ var ROOM=null;
 function room(uid){
  if(ROOM)return ROOM;
  var me=uid+'_'+tab,mine=rdb.ref('presence/'+me),all=rdb.ref('presence'),peers={},pl=[],cl=[],myP={},con=false,wT=0,wQ=null,last=0;
- function ent(k,o){var p={};try{p=JSON.parse(o.v)||{}}catch(e){}return {peer:k,by:o.by,presence:p,isMe:o.by==uid,sameTab:k==me,kind:'viewer',guest:false,updatedAt:o.t||Date.now()}}
- function emit(j,l,u){var arr=[];for(var k in peers)arr.push(peers[k]);if(!peers[me])arr.unshift({peer:me,by:uid,presence:myP,isMe:true,sameTab:true,kind:'viewer',guest:false,updatedAt:Date.now()});
+ function ent(k,o){var p={};try{p=JSON.parse(o.v)||{}}catch(e){}return {peer:k,by:o.by,presence:p,isMe:o.by==uid,sameTab:k==me,kind:'viewer',guest:false,updatedAt:typeof o.t=='number'?o.t:Date.now()}}
+ /* a diver whose phone went to sleep or lost signal can leave its entry behind; hide anyone who has not checked in lately, and tidy it away */
+ var off=0,STALE=45000,hid={};rdb.ref('.info/serverTimeOffset').on('value',function(s){off=+s.val()||0});
+ function live(p){return p.sameTab||Date.now()+off-p.updatedAt<STALE}
+ setInterval(function(){var gone=[];for(var k in peers){var p=peers[k];if(!live(p)){if(!hid[k]){hid[k]=1;gone.push(p)}if(Date.now()+off-p.updatedAt>90000&&con){try{rdb.ref('presence/'+k).remove().catch(function(){})}catch(e){}}}else if(hid[k])delete hid[k]}if(gone.length)emit(null,gone)},5000);
+ function emit(j,l,u){var arr=[];for(var k in peers)if(live(peers[k]))arr.push(peers[k]);if(!peers[me])arr.unshift({peer:me,by:uid,presence:myP,isMe:true,sameTab:true,kind:'viewer',guest:false,updatedAt:Date.now()});
   pl.forEach(function(f){try{f({peers:arr,joined:j||[],left:l||[],updated:u||[]})}catch(e){}})}
  all.on('child_added',function(s){var o=s.val();if(!o||typeof o.v!='string')return;peers[s.key]=ent(s.key,o);emit([peers[s.key]])});
  all.on('child_changed',function(s){var o=s.val();if(!o||typeof o.v!='string')return;peers[s.key]=ent(s.key,o);emit(null,null,[peers[s.key]])});
  all.on('child_removed',function(s){var p=peers[s.key];delete peers[s.key];if(p)emit(null,[p])});
  function write(){wT=0;if(!wQ)return;var v=wQ;wQ=null;last=Date.now();mine.set({by:uid,v:JSON.stringify(v),t:firebase.database.ServerValue.TIMESTAMP}).catch(note)}
  function again(){if(con&&Object.keys(myP).length){wQ=JSON.parse(JSON.stringify(myP));if(wT){clearTimeout(wT);wT=0}write()}}
- setInterval(again,15000);
- document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(again,300)});
- window.addEventListener('pageshow',function(){setTimeout(again,300)});
+ setInterval(again,10000);
+ function kick(){if(!con){try{rdb.goOffline();rdb.goOnline()}catch(e){}}}
+ document.addEventListener('visibilitychange',function(){if(!document.hidden){kick();setTimeout(again,300)}});
+ window.addEventListener('online',function(){kick();setTimeout(again,800)});
+ var downAt=0;setInterval(function(){if(con||document.hidden){downAt=0;return}if(!downAt)downAt=Date.now();else if(Date.now()-downAt>20000){downAt=Date.now();kick()}},5000);
+ window.addEventListener('pageshow',function(){kick();setTimeout(again,300)});
  setTimeout(function(){if(!con&&!C.err)C.err='Signed in, but the Realtime Database did not answer. Check databaseURL in the game file, and that the database exists.'},9000);
  rdb.ref('.info/connected').on('value',function(s){con=!!s.val();if(con&&/Realtime Database did not/.test(C.err||''))C.err='';if(con){mine.onDisconnect().remove();again()}cl.forEach(function(f){try{f(con)}catch(e){}})});
  ROOM={
@@ -356,7 +363,7 @@ function room(uid){
   onPeers:function(f){pl.push(f);setTimeout(function(){emit()},0);return function(){pl=pl.filter(function(x){return x!==f})}},
   onConnection:function(f){cl.push(f);setTimeout(function(){f(con)},0);return function(){cl=cl.filter(function(x){return x!==f})}},
   emit:function(){return Promise.resolve()},on:function(){return function(){}},
-  peers:function(){var a=[];for(var k in peers)a.push(peers[k]);return a}
+  peers:function(){var a=[];for(var k in peers)if(live(peers[k]))a.push(peers[k]);return a}
  };
  window.addEventListener('pagehide',function(){try{mine.remove()}catch(e){}});
  return ROOM;

@@ -17,7 +17,7 @@
     "presence": {
       ".read": true,
       "$peer": {
-        ".write": "auth != null && $peer.beginsWith(auth.uid + '_')",
+        ".write": "auth != null && ($peer.beginsWith(auth.uid + '_') || (!newData.exists() && data.child('t').val() < now - 90000))",
         ".validate": "!newData.exists() || (newData.child('by').val() == auth.uid && newData.child('v').isString() && newData.child('v').val().length < 1500)"
       }
     },
