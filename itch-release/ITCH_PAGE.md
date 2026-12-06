@@ -4,7 +4,7 @@ Everything in this folder is ready to upload. Follow the checklist, then paste t
 
 | File | Where it goes on itch.io |
 |---|---|
-| `deep-dive-abyss-ii-html5.zip` | **Uploads**: tick "This file will be played in the browser" |
+| `deep-dive-abyss-ii-html5.zip` | **Uploads**: tick "This file will be played in the browser" (for online play, set up Firebase first: see `FIREBASE_SETUP.md`) |
 | `cover_630x500.png` (or the sharper `cover_1260x1000.png`) | **Cover image** |
 | `screenshots/screenshot_1.png` to `_6.png` | **Screenshots** |
 | `trailer.mp4` (51 s, 1080p, with music) | Upload to YouTube, then paste the link in **Gameplay video or trailer** |
@@ -96,8 +96,8 @@ Your progress saves automatically in your browser.
 
 ## 5. Things that work differently on itch.io
 
-- **No online features.** Sign-in, the server picker, live divers, chat and the shared leaderboard all run on Claude's platform, so the itch build hides them. Saves stay in each player's browser.
-- **No admin on itch.** Admin is owner-only, and itch has no Claude owner, so nobody on itch gets the Admin Panel or Admin Rod.
+- **Online play needs your Firebase project.** As uploaded, the zip runs offline: Claude's online servers aren't available outside Claude. To turn on live divers, servers, chat, the shared leaderboard and cloud saves, follow `FIREBASE_SETUP.md`, then upload the re-zipped file.
+- **Admin on itch.** With Firebase set up, you (the owner, by player ID) get the admin buttons and can make other players admins. The security rules stop anyone else from doing it. Without Firebase, nobody on itch has admin.
 - **The Leviathan art comes from the picture you supplied.** Make sure you own it, or have permission to use it, before you publish publicly.
 
 ## 6. Launch-day post (Devlog, or itch's "Announce")

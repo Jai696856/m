@@ -1,0 +1,36 @@
+{
+  "rules": {
+    "lb": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && ($id == auth.uid || (auth.uid == 'PASTE_YOUR_PLAYER_ID'))",
+        ".validate": "!newData.exists() || (newData.child('v').isString() && newData.child('v').val().length < 3000)"
+      }
+    },
+    "chat": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && ($id == auth.uid || (auth.uid == 'PASTE_YOUR_PLAYER_ID' && !newData.exists()))",
+        ".validate": "!newData.exists() || (newData.child('v').isString() && newData.child('v').val().length < 6000)"
+      }
+    },
+    "presence": {
+      ".read": true,
+      "$peer": {
+        ".write": "auth != null && $peer.beginsWith(auth.uid + '_')",
+        ".validate": "!newData.exists() || (newData.child('by').val() == auth.uid && newData.child('v').isString() && newData.child('v').val().length < 1500)"
+      }
+    },
+    "data": {
+      "users": {
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid",
+          "$doc": {
+            ".validate": "!newData.exists() || (newData.child('v').isString() && newData.child('v').val().length < 600000)"
+          }
+        }
+      }
+    }
+  }
+}
