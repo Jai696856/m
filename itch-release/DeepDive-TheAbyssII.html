@@ -135,8 +135,8 @@ button:active:not(:disabled){transform:translateY(.15em)}
 .bp .tg{display:flex;align-items:center;justify-content:space-between;gap:.4em;font-size:.55em;background:#1a1630;border:.2em solid #3a2c5a;padding:.5em;cursor:pointer;color:var(--ink)}
 .bp .tg i{width:2.6em;height:1.4em;border-radius:1em;background:#3a3050;position:relative;flex:none}.bp .tg i:after{content:"";position:absolute;top:.2em;left:.2em;width:1em;height:1em;border-radius:50%;background:#888}
 .bp .tg.on i{background:#2fae4a}.bp .tg.on i:after{left:1.4em;background:#fff}
-.bp .grid{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(6.4em,1fr));gap:.35em;align-content:start;background:#14111f;border:.2em solid #2a2440;padding:.4em}
-.tile{position:relative;aspect-ratio:1;padding:.3em;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#221d33;border:.22em solid #3a3350;font-size:.5em;line-height:1.3;overflow:hidden;text-align:center;color:#fff}
+.bp .grid{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(6.4em,1fr));grid-auto-rows:max-content;gap:.35em;align-content:start;background:#14111f;border:.2em solid #2a2440;padding:.4em}
+.tile{position:relative;aspect-ratio:1;min-height:0;flex-shrink:0;padding:.3em;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#221d33;border:.22em solid #3a3350;font-size:.5em;line-height:1.3;overflow:hidden;text-align:center;color:#fff}
 .bp .tile:hover:not(:disabled),.bp .tile:focus-visible{background:#2e2746;color:#fff;outline:none}.tile.sel{border-color:#fff!important;box-shadow:0 0 0 .2em var(--gold)}
 .tile .nm{width:100%;overflow:hidden;max-height:2.7em}.tile img{max-width:90%;max-height:52%;image-rendering:pixelated;flex:1 1 auto;object-fit:contain}
 .tile .ct{position:absolute;left:.4em;bottom:.3em;color:#ddd}.tile .fv{position:absolute;right:.35em;top:.35em;width:.9em;height:.9em;background:var(--gold);border:.12em solid #000;transform:rotate(45deg)}.tile .mu{position:absolute;right:.3em;bottom:.3em;width:.9em;height:.9em;border:.12em solid #000}
@@ -184,8 +184,8 @@ button:hover:not(:disabled){transform:translateY(-.1em)}
 .badge{display:inline-flex;align-items:center;background:#0e0920;border:.15em solid #140a02;box-shadow:inset 0 0 0 .12em #3a2c5a;padding:.45em .8em}
 .tabs button{display:inline-flex;align-items:center}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:.6em;padding:.6em}.tiles.one{grid-template-columns:1fr;align-content:start;padding:0;flex:1}
-.tile{display:flex;align-items:center;gap:.8em;padding:.6em .7em;background:linear-gradient(#22184a,#140e2c);border:.16em solid #140a02;box-shadow:inset 0 0 0 .12em #3a2c5a;text-align:left}
-.tile .f{flex:1;font-size:.8em;line-height:1.8}
+.tiles .tile{display:flex;align-items:center;gap:.8em;padding:.6em .7em;background:linear-gradient(#22184a,#140e2c);border:.16em solid #140a02;box-shadow:inset 0 0 0 .12em #3a2c5a;text-align:left}
+.tiles .tile .f{flex:1;font-size:.8em;line-height:1.8}
 img.big{width:3.4em;height:3.4em;image-rendering:pixelated;flex:none;background:radial-gradient(ellipse at center,#2e4470,#120e28 75%);padding:.35em;border:.13em solid #140a02;object-fit:contain}
 .lv{display:inline-flex;gap:.22em;margin:.15em 0}.lv i{width:.8em;height:.5em;background:#3a2c5a;box-shadow:0 0 0 .1em #140a02}.lv i.on{background:var(--gold)}
 button.buy{display:inline-flex;align-items:center;white-space:nowrap}
@@ -219,7 +219,7 @@ button.arr{padding:.6em .7em}button.arr img.ic{margin:0}
 #online .ol>div.me{color:#ffd54a}#online .ol>div.adm{color:#ffb84a}#online .ol p{margin:.2em 0;font-size:1em}
 #online .ol b{font-weight:normal;color:#9fe6ff}#online .ol b.own{color:#ffd54a}#online .ol b.adm{color:#ffb84a}
 #online .ol .oa{background:#2a5a3a;margin-left:auto;white-space:nowrap}#online .ol .oa.on{background:#7a5a1a}#online .ol .oa+.ox{margin-left:.3em}#online .ol .ox{font-size:.9em;padding:.1em .4em;margin-left:auto;background:#5a1a2a}
-#online input{font:inherit;font-size:.58em;background:#0f0c20;color:var(--ink);border:.2em solid #4a3a66;padding:.55em;flex:1 1 6em;min-width:0}#online input:focus{outline:none;border-color:var(--gold)}
+#online input,#codes input{font:inherit;font-size:.58em;background:#0f0c20;color:var(--ink);border:.2em solid #4a3a66;padding:.55em;flex:1 1 6em;min-width:0}#online input:focus,#codes input:focus{outline:none;border-color:var(--gold)}
 #online .orow{display:flex;gap:.4em;align-items:center;width:100%;flex-wrap:wrap}#online .lab2{font-size:.58em;color:var(--gold)}
 #online .orow button,#online .otabs button{font-size:.55em;padding:.55em .6em}#online .otabs{display:flex;flex-wrap:wrap;gap:.25em}#online .otabs .on2{background:#2f6a3a}
 #chov{position:absolute;left:1.8em;bottom:5.2em;z-index:4;display:none;font-size:.58em;width:min(30em,70%);pointer-events:none}
@@ -231,14 +231,22 @@ button.arr{padding:.6em .7em}button.arr img.ic{margin:0}
 .itch [data-a=onl],.itch [data-a=signin],.itch #onl,.itch #acct,.itch #chov,.itch #ghl{display:none!important}
 #ghl{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}#ghl .gl{position:absolute;transform:translate(-50%,-100%);display:none;text-align:center;white-space:nowrap}#ghl b{display:block;font-weight:normal;font-size:.56em;color:#9fe6ff;text-shadow:.12em .12em #000}#ghl b.adm{color:#ffd54a}#ghl i{display:none;font-style:normal;font-size:.5em;background:#f4f4ff;color:#12101e;padding:.35em .6em;margin-bottom:.4em;max-width:22em;white-space:normal;border:.15em solid #12101e}
 #onl{position:absolute;right:.8em;top:15em;z-index:3;font-size:.55em;color:#7dff9a;background:rgba(5,6,10,.62);border:.2em solid #2f6a3a;padding:.4em .6em;display:none}
-#oacc{user-select:text;-webkit-user-select:text}</style></head><body>
+#trinv{position:absolute;left:50%;top:3.6em;transform:translateX(-50%);z-index:7;display:none;align-items:center;gap:.6em;background:#1b1430;border:.2em solid var(--gold);box-shadow:0 0 0 .15em #000;padding:.5em .8em;font-size:.6em;white-space:nowrap}#trinv button{font-size:.9em;padding:.5em .7em}
+#online .ol .ox.ot{background:#2f6a3a}
+.trd{max-width:62em;width:96%;max-height:94%;display:flex;flex-direction:column}.trd .tcols{display:grid;grid-template-columns:1.4fr 1fr;gap:.6em;overflow:auto;min-height:0;flex:1;text-align:left}
+.trd .tcol{background:#14111f;border:.2em solid #2a2440;padding:.5em;min-width:0}.trd h3{font-size:.6em;color:var(--gold);margin:.3em 0;font-weight:normal}.trd .say{font-size:.6em;margin:.3em 0}.trd .dim{font-size:.5em}
+.trd .tline{display:flex;align-items:center;gap:.4em;font-size:.58em;margin:.3em 0}.trd .tline .lab2{flex:1;color:var(--gold)}.trd .tline button{padding:.35em .6em;font-size:.95em}
+.trd input{font:inherit;width:7em;background:#0f0c20;color:var(--ink);border:.2em solid #4a3a66;padding:.4em}.trd input:focus{outline:none;border-color:var(--gold)}
+.trd .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2em,1fr));grid-auto-rows:max-content;gap:.3em;margin:.3em 0}.trd .tgrid .tile:disabled{opacity:1;cursor:default}
+@media (max-width:700px){.trd .tcols{grid-template-columns:1fr}}
+#oacc{user-select:text;-webkit-user-select:text}#oamsg{font-size:.5em;margin:.3em 0;line-height:1.6}</style></head><body>
 <div id="stage"><canvas id="cv"></canvas>
 <div id="hud"><div id="h1" class="hb"></div><div id="h2" class="hb"></div><div id="hq" class="hb"></div><div id="warn"></div><div id="hg" class="hb"></div><div id="hint" class="hb"></div><div id="adb"></div></div>
 <div id="hub"><div id="top"><div id="lv" class="hb"></div><div id="mn" class="hb"></div><div id="debt" class="hb"></div></div><div id="say" class="hb"></div>
 <div id="nav"><button class="go" data-a="go">DIVE</button><button data-a="market">MARKET</button><button data-a="salt">OLD SALT</button><button data-a="jour">JOURNAL</button><button data-a="inv">INVENTORY</button><button data-a="ebag">EQUIP BAG</button><button data-a="locker">LOCKER</button><button data-a="onl">ONLINE</button><button data-a="pause">MENU</button></div></div>
 <div id="tc"><div id="stk"><i id="knob"></i></div><button id="bh">SHOOT</button><button id="bq" class="tb">SONAR</button><button id="bf" class="tb">FLARE</button><button id="bp" class="tb" aria-label="Pause">PAUSE</button></div>
 <div id="toast"></div><div id="ghl"></div><div id="chov"><div class="cl"></div><input id="chin" maxlength="90" autocomplete="off" placeholder="Chat: Enter to send, Esc to close"></div><button id="onl" data-a="onl"></button><div id="ban"></div>
-<div id="menu" class="p"></div><div id="liftp" class="p"></div><div id="market" class="p"></div><div id="salt" class="p"></div><div id="npc" class="p"></div><div id="talk" class="p"></div><div id="jour" class="p"></div><div id="locker" class="p"></div><div id="inv" class="p"></div><div id="ushop" class="p"></div><div id="fade"></div><div id="full" class="p"></div><div id="pause" class="p"></div><div id="admin" class="p"></div><div id="online" class="p"></div><div id="srv" class="p"></div><div id="end" class="p"></div>
+<div id="menu" class="p"></div><div id="liftp" class="p"></div><div id="market" class="p"></div><div id="salt" class="p"></div><div id="npc" class="p"></div><div id="talk" class="p"></div><div id="jour" class="p"></div><div id="locker" class="p"></div><div id="inv" class="p"></div><div id="ushop" class="p"></div><div id="altar" class="p"></div><div id="codes" class="p"></div><div id="trade" class="p"></div><div id="trinv"></div><div id="fade"></div><div id="full" class="p"></div><div id="pause" class="p"></div><div id="admin" class="p"></div><div id="online" class="p"></div><div id="srv" class="p"></div><div id="end" class="p"></div>
 <div id="how" class="p"><div class="box"><h2>HOW TO DIVE</h2><div class="list" style="text-align:left">
 <div class="row"><span><b>Swim</b> with WASD or the arrow keys. On a phone, drag anywhere on the left side.</span></div>
 <div class="row"><span><b>Harpoon.</b> Click, press SPACE, or tap SHOOT to fire a spear the way you face. A dotted line shows where it will go. Hit a fish and the reel starts: click and hold (or hold SPACE) to push the white bar right, let go and it slides left. You get 2 seconds to steady the bar before the fish starts moving. Keep the fish line inside the bar to fill the progress bar. Never let it slip out for a PERFECT catch and a $10 bonus. The <b>!</b> over your head shows how rare the fish is. Four harpoons are sold at the Gear Market. More are sold at diving-bell shops in the deep (swim under the bell to go in, and your air refills), and two are hidden in glowing gear caches inside the caves.</span></div>
@@ -351,6 +359,26 @@ function room(uid){
  window.addEventListener('pagehide',function(){try{mine.remove()}catch(e){}});
  return ROOM;
 }
+/* accounts: an email + password keeps the same player ID on every device */
+function aw(e){var c=String(e&&e.code||'');
+ if(/operation-not-allowed/.test(c))return 'Email accounts are switched off. In Firebase: Authentication > Sign-in method > Email/Password > Enable.';
+ if(/email-already-in-use|credential-already-in-use/.test(c))return 'That email already has an account. Press LOG IN instead.';
+ if(/invalid-email/.test(c))return 'That email address does not look right.';
+ if(/weak-password/.test(c))return 'Password needs at least 6 characters.';
+ if(/wrong-password|user-not-found|invalid-credential|invalid-login/.test(c))return 'Wrong email or password.';
+ if(/too-many-requests/.test(c))return 'Too many tries. Wait a minute and try again.';
+ if(/requires-recent-login/.test(c))return 'Log out and log in again, then retry.';
+ return why(e)}
+function relo(pull){try{if(pull)sessionStorage.setItem('ddPull','1')}catch(e){}setTimeout(function(){location.reload()},400)}
+C.pull=function(){try{var v=sessionStorage.getItem('ddPull');sessionStorage.removeItem('ddPull');return v=='1'}catch(e){return false}};
+C.acct={
+ email:function(){var u=auth&&auth.currentUser;return u&&!u.isAnonymous?(u.email||'account'):''},
+ create:function(em,pw){return init().then(function(){var u=auth.currentUser,cr=firebase.auth.EmailAuthProvider.credential(em,pw);
+  return (u&&u.isAnonymous?u.linkWithCredential(cr):auth.createUserWithEmailAndPassword(em,pw)).then(function(){return 'Account made. Your player ID is now kept forever: log in with it on any device.'})}).catch(function(e){throw aw(e)})},
+ login:function(em,pw){return init().then(function(){return auth.signInWithEmailAndPassword(em,pw)}).then(function(){relo(1);return 'Logged in. Loading your diver...'}).catch(function(e){throw aw(e)})},
+ logout:function(){return init().then(function(){return auth.signOut()}).then(function(){relo(0);return 'Logged out.'}).catch(function(e){throw aw(e)})},
+ reset:function(em){return init().then(function(){return auth.sendPasswordResetEmail(em)}).then(function(){return 'Password reset email sent.'}).catch(function(e){throw aw(e)})}
+};
 window.DD_FB.on=1;
 window.claude={use:function(n){
  return init().then(function(uid){
@@ -885,10 +913,20 @@ const A={
  menu(){mode='menu';rMenu();show('menu');acctLine()},how(){from=cur;show('how')},
  back(){if(from=='menu')rMenu();if(from=='pause')rPause();show(from)},
  snd(){S.snd=S.snd?0:1;save();if(cur=='menu')rMenu();else rPause()},
- close(){if(cur=='talk')return A.tkx();if(mode=='paused'||cur=='ushop'||cur=='npc'||cur=='altar'){mode='dive';ushop=null;npcO=null}show('')},
+ close(){if(cur=='talk')return A.tkx();if(cur=='trade')return A.tx();if(mode=='paused'||cur=='ushop'||cur=='npc'||cur=='altar'){mode='dive';ushop=null;npcO=null}show('')},
  ustab(v){usTab=v=='mkt'?'mkt':'here';SFX.click();rUshop()},
  alt(v){let k=null;if(v=='e'){if(!(S.relE>0))return;S.relE--;k=enRoll(3)}else if(v=='x'){if(!(S.relX>0))return;S.relX--;const L=EMK();k=L[Math.random()*L.length|0]}else{const i=+v;if(!(S.relc[i]>0))return;S.relc[i]--;k=enRoll(i)}
   S.ench[S.he]=k;altRes=k;save();const big=ENCH[k][5]||ENCH[k][4]<8;(big?SFX.perfect:SFX.star)();if(big)banner('ENCHANTED: '+ENCH[k][0].toUpperCase(),HD().n);flash();rAltar()},
+ trq(v){if(!NET.room||!NET.con||!svOn()||TR)return;const p=trPeer(v);if(!p)return say('That diver left.');TR={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),w:v,st:'ask',m:0,fi:[],hi:[],e:0,x:0,ok:0,sn:''};trMsg='';NET.lp='';trOpen()},
+ tyes(){const inv=$('#trinv'),k=inv&&inv.dataset.k,pk=inv&&inv.dataset.p,p=pk&&trPeer(pk),t=p&&(p.presence||{}).tr;if(!t||t.id!==k||TR)return;TR={id:k,w:pk,st:'open',m:0,fi:[],hi:[],e:0,x:0,ok:0,sn:''};trMsg='';NET.lp='';inv.style.display='none';trOpen()},
+ tno(){const inv=$('#trinv');if(!inv)return;const k=inv.dataset.k,pk=inv.dataset.p;trDis.add(k);inv.style.display='none';inv.dataset.k='';if(!TR&&k&&pk){TR={id:k,w:pk,st:'no',m:0,fi:[],hi:[],e:0,x:0,ok:0,sn:''};NET.lp='';setTimeout(()=>{if(TR&&TR.id===k&&TR.st=='no'){TR=null;NET.lp=''}},3000)}},
+ tx(){if(TR&&TR.st=='open'){TR.st='no';NET.lp='';const id=TR.id;setTimeout(()=>{if(TR&&TR.id===id)trEnd('Trade cancelled.')},1200);return}trEnd(TR&&TR.st=='done'?'':'Trade cancelled.')},
+ tadd(v){if(!TR||TR.st!='open'||typeof v!='string')return;if(TR.ok)return say('You accepted. Press CANCEL to change your offer.');if(v[0]=='f'){const i=+v.slice(1);const q=S.bag[i];if(!q||q.fav||TR.fi.includes(i))return;if(TR.fi.length>=TRMAXF)return say('Up to '+TRMAXF+' fish per trade.');TR.fi.push(i)}else{const id=v.slice(1);if(!S.hs.includes(id)||id==S.he||id=='rusty'||id=='admin'||TR.hi.includes(id))return;if(TR.hi.length>=TRMAXH)return say('Up to '+TRMAXH+' rods per trade.');TR.hi.push(id)}trChg()},
+ tfish(v){if(!TR)return;if(TR.ok)return say('You accepted. Press CANCEL to change your offer.');TR.fi=TR.fi.filter(i=>i!==+v);trChg()},
+ trod(v){if(!TR)return;if(TR.ok)return say('You accepted. Press CANCEL to change your offer.');TR.hi=TR.hi.filter(i=>i!==v);trChg()},
+ tmset(){const i=$('#tmon');if(!i||!TR)return;if(TR.ok){i.value=TR.m||'';return say('You accepted. Press CANCEL to change your offer.')}let m=Math.floor(+String(i.value).replace(/[^0-9]/g,''))||0;if(m>S.money){m=Math.max(0,Math.floor(S.money));say('You only have '+fmt(m)+'.')}TR.m=m;trChg()},
+ trel(v){if(!TR)return;if(TR.ok)return say('You accepted. Press CANCEL to change your offer.');const k=v[0],up=v[1]=='+',have=k=='e'?S.relE|0:S.relX|0;TR[k]=Math.max(0,Math.min(have,(TR[k]|0)+(up?1:-1)));if(up&&TR[k]>=have&&!have)say('You have none of those.');trChg()},
+ tok(){if(!TR||TR.st!='open')return;const t=trTheir();if(!t)return say('Waiting for the other diver...');const i=$('#tmon');if(i&&(+i.value||0)!==TR.m){A.tmset()}TR.ok=1;TR.sn=trHash(trClean(t.of));trMsg='';NET.lp='';rTrade();trTick()},
  codes(){codeFrom=cur||'pause';codeMsg='';rCodes();show('codes')},
  cback(){if(codeFrom=='menu'){rMenu();show('menu')}else{rPause();show('pause')}},
  credeem(){const i=$('#cin');if(!i)return;const v=i.value.trim().toUpperCase().replace(/\s+/g,''),c=CODES[v];S.codes=S.codes||[];
@@ -902,6 +940,7 @@ const A={
  urefill(){const n=HD().sp;if(spears>=n||S.money<120)return;S.money-=120;spears=n;SFX.coin();save();rUshop()},
  usell(){const t=Math.round(sellTotal()*.8),n=sellN();if(!n)return;S.money+=t;S.xp+=t;S.stats.earned+=t;S.bag=S.bag.filter(f=>f.fav);save();SFX.coin();say(`Sold ${n} fish for ${fmt(t)}`);rUshop()},
  ocopy(){const id=ACC.id||'';const f=()=>{try{prompt('Your player ID (copy it):',id)}catch(e){}};try{navigator.clipboard.writeText(id).then(()=>say('Player ID copied.',1800),f)}catch(e){f()}},
+anew(){accDo('create')},alog(){accDo('login')},aout(){accDo('logout')},arst(){accDo('reset')},
  pause(){if(mode=='dive')mode='paused';rPause();show('pause')},
  admS(v){admS(v)},
  start(){if(ITCH)return A.play();NET.svFrom=cur;rSrv(S.reg?'pick':'new');show('srv')},
@@ -2156,7 +2195,7 @@ function chatSend(t){t=cln(t,90);if(!t)return;const now=Date.now();if(now-(NET.l
  if(NET.db&&ACC.id&&NET.canW!==false&&!NET.chNo){NET.my.push({t,ts:now,sv:NET.sv});NET.my=NET.my.slice(-10);const body={nm:nick(),msgs:NET.my.slice(),ts:now},ref=NET.db.doc('chat/'+ACC.id);NET.cq=NET.cq.then(()=>ref.set(body)).catch(e=>{if(e&&e.code=='invalid_argument'){NET.chNo=1;NET.dirty=1}})}}
 function chOpen(){if(!netCanChat()){A.onl();return}const e=$('#chov'),i=$('#chin');if(!e||!i)return;NET.chOpen=1;e.classList.add('op');NET.chk='';chovUpd();for(const k in K)delete K[k];i.focus();setTimeout(()=>i.focus(),0)}
 function chClose(){const e=$('#chov'),i=$('#chin');NET.chOpen=0;if(e)e.classList.remove('op');if(i){i.value='';i.blur()}NET.chk='';chovUpd()}
-function netKey(e){const t=e.target;if(!t||t.tagName!='INPUT')return false;if(t.id=='chin'){if(e.key=='Enter'){chatSend(t.value);chClose()}else if(e.key=='Escape')chClose();return true}if(t.id=='ocin'&&e.key=='Enter'){A.osend();return true}if(t.id=='onick'&&e.key=='Enter'){A.onick();return true}if(t.id=='snick'&&e.key=='Enter'){A.snew();return true}if(t.id=='cin'&&e.key=='Enter'){A.credeem();return true}return e.key!='Escape'}
+function netKey(e){const t=e.target;if(!t||t.tagName!='INPUT')return false;if(t.id=='chin'){if(e.key=='Enter'){chatSend(t.value);chClose()}else if(e.key=='Escape')chClose();return true}if(t.id=='ocin'&&e.key=='Enter'){A.osend();return true}if(t.id=='onick'&&e.key=='Enter'){A.onick();return true}if(t.id=='snick'&&e.key=='Enter'){A.snew();return true}if(t.id=='cin'&&e.key=='Enter'){A.credeem();return true}if(t.id=='tmon'&&e.key=='Enter'){A.tmset();return true}return e.key!='Escape'}
 function chovUpd(){const e=$('#chov');if(!e)return;const now=Date.now(),op=NET.chOpen,vis=mode!='menu'&&cur!='online',L=NET.chat.filter(m=>m.sv===NET.sv&&(op||now-m.rt<15000)).slice(-6),key=vis+'|'+op+'|'+L.map(m=>m.k).join(',');if(key==NET.chk)return;NET.chk=key;
  e.style.display=vis&&(L.length||op)?'block':'none';e.style.bottom=mode=='dock'?'7.6em':'';const box=e.querySelector('.cl');box.textContent='';for(const m of L){const d=document.createElement('div'),b=document.createElement('b');b.textContent=m.nm+': ';if(m.own)b.className='own';else if(m.id&&m.id===NET.ownerId)b.className='adm';d.append(b,document.createTextNode(m.t));box.appendChild(d)}}
 function bubble(t,x,y){if(t.length>22)t=t.slice(0,21)+'…';c.font='8px "Press Start 2P",monospace';const w=Math.ceil(c.measureText(t).width)+6;R(Math.round(x-w/2),Math.round(y-10),w,12,'rgba(250,250,255,.92)');R(Math.round(x-1),Math.round(y+2),3,2,'rgba(250,250,255,.92)');c.textAlign='center';c.fillStyle='#12101e';c.fillText(t,Math.round(x),Math.round(y));c.textAlign='left'}
@@ -2174,9 +2213,9 @@ function hubGhosts(){if(!NET.room)return;for(const p of NET.peers){if(p.sameTab|
 function netTick(dt){ghLabels();NET.pt-=dt;NET.lt-=dt;NET.rt-=dt;
  if(NET.room&&NET.pt<=0){const dv=!!J&&['dive','modal','paused'].includes(mode);NET.pt=dv||mode=='dock'?.1:.5;const p={sv:NET.sv||'off',nm:nick(),m:dv?'dive':mode=='dock'?'dock':'menu',lv:lv(),he:String(S.he||'').slice(0,20),x:null,y:null,d:null,hx:null,dr:1,mv:0};
   if(dv){p.x=J.x|0;p.y=J.y|0;p.dr=J.dir>0?1:-1;p.d=J.y/PX|0;p.mv=Math.hypot(J.vx,J.vy)>6?1:0}else if(mode=='dock'){p.hx=hx|0;p.dr=hdir>0?1:-1;p.mv=hw>0?1:0}
-  const k=JSON.stringify(p)+S.look.skin+S.look.tee+S.look.pants+S.look.head+S.look.hair;if(k!=NET.lp){NET.lp=k;p.lk=Object.assign({},S.look);p.ts=Date.now();NET.room.presence(p).catch(()=>{})}}
+  p.tr=trPub();const k=JSON.stringify(p)+S.look.skin+S.look.tee+S.look.pants+S.look.head+S.look.hair;if(k!=NET.lp){NET.lp=k;p.lk=Object.assign({},S.look);p.tr=trPub();p.ts=Date.now();NET.room.presence(p).catch(()=>{})}}
  if(NET.lt<=0){NET.lt=15;lbPush()}
- if(NET.rt<=0){NET.rt=.4;chovUpd();const ob=$('#onl');if(ob){const n=peerList().length,t=!svOn()?'OFFLINE':NET.room&&NET.con?svName(NET.sv)+' · '+n+' ONLINE':NET.db?svName(NET.sv)+' · SOLO':'';ob.textContent=t?t+(touch?'':' [O]'):'';ob.style.display=t&&mode!='menu'&&!cur?'block':'none'}if(NET.dirty&&cur=='online'){NET.dirty=0;onlRender()}if(cur=='srv'&&NET.sst=='pick'&&JSON.stringify(svCounts())+!!(NET.room&&NET.con)!=NET.svk)rSrv('pick')}}
+ if(NET.rt<=0){NET.rt=.4;chovUpd();try{trTick()}catch(e){}const ob=$('#onl');if(ob){const n=peerList().length,t=!svOn()?'OFFLINE':NET.room&&NET.con?svName(NET.sv)+' · '+n+' ONLINE':NET.db?svName(NET.sv)+' · SOLO':'';ob.textContent=t?t+(touch?'':' [O]'):'';ob.style.display=t&&mode!='menu'&&!cur?'block':'none'}if(NET.dirty&&cur=='online'){NET.dirty=0;onlRender()}if(cur=='srv'&&NET.sst=='pick'&&JSON.stringify(svCounts())+!!(NET.room&&NET.con)!=NET.svk)rSrv('pick')}}
 const SRV=[['shallows','SUNLIT SHALLOWS','Chill. New divers welcome.'],['reef','CORAL REEF','Busy and friendly.'],['twilight','TWILIGHT ZONE','For explorers.'],['midnight','MIDNIGHT TRENCH','Serious hunters.'],['abyss','THE ABYSS','Boss hunters.'],['hadal','HADAL DEEP','Leviathan raids.']],SVCAP=20;
 const svName=id=>(SRV.find(x=>x[0]==id)||[0,'OFFLINE'])[1],svOn=()=>!!NET.sv&&NET.sv!='off',sameSv=q=>svOn()&&q&&q.sv===NET.sv;
 function svCounts(){const c={},seen=new Set();for(const p of NET.peers){if(p.kind!='viewer')continue;const k=p.by||p.peer;if(seen.has(k))continue;seen.add(k);const v=p.sameTab?NET.sv:(p.presence||{}).sv;if(typeof v=='string')c[v]=(c[v]||0)+1}return c}
@@ -2187,9 +2226,76 @@ function rSrv(st){NET.sst=st;const c=svCounts(),live=!!(NET.room&&NET.con);NET.s
  $('#sacc').textContent=ACC.st=='wait'?'Signing in...':!ACC.u?'Not signed in. You can still play, but sign in to keep a cloud save, chat and see other divers.':(ACC.name?'Signed in as '+ACC.name+'. ':'Signed in. ')+(live?'Live servers are up.':NET.room?'Connecting to the servers...':'Live servers are not available right now, so you will dive solo.'+(window.DD_FB&&DD_FB.err?' PROBLEM: '+DD_FB.err:''));
  if(ni)setTimeout(()=>ni.focus(),0)}
 
+/* ===== TRADING: two divers on the same server swap money, fish, rods and relics ===== */
+let TR=null,trDis=new Set(),trK='',trMiss=0,trMsg='';
+const TRMAXF=6,TRMAXH=3;
+const myPeer=()=>{const p=NET.peers.find(p=>p.sameTab);return p?p.peer:''};
+const trPeer=k=>NET.peers.find(p=>p.peer===k&&!p.sameTab);
+const trHash=o=>{const t=JSON.stringify(o||{});let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)+'.'+t.length};
+const trFish=it=>({i:it.i,v:it.v,sz:it.sz,kg:it.kg,mu:it.mu||undefined});
+function trOf(){const o={m:TR.m|0,f:TR.fi.map(i=>trFish(S.bag[i])),h:TR.hi.map(id=>[id,S.ench[id]||'']),e:TR.e|0,x:TR.x|0};return o}
+function trPub(){return TR&&TR.st!='end'?{id:TR.id,w:TR.w,st:TR.st,of:TR.st=='ask'?0:TR.fo||trOf(),ok:TR.ok,sn:TR.sn}:null}
+function trTheir(){if(!TR)return null;const p=trPeer(TR.w);const t=p&&(p.presence||{}).tr;return t&&t.id===TR.id&&t.w===myPeer()?t:null}
+/* their offer comes from another player's browser: keep only things that can exist */
+function trClean(o){o=o&&typeof o=='object'?o:{};const n=(v,mx)=>Math.max(0,Math.min(mx,Math.floor(+v)||0));
+ const f=(Array.isArray(o.f)?o.f:[]).slice(0,TRMAXF).filter(q=>q&&F[q.i]).map(q=>({i:q.i|0,v:n(q.v,F[q.i].v*40),sz:n(q.sz,9)||1,kg:typeof q.kg=='number'||typeof q.kg=='string'?q.kg:undefined,mu:MUT[q.mu]?q.mu:undefined}));
+ const h=(Array.isArray(o.h)?o.h:[]).slice(0,TRMAXH).filter(q=>Array.isArray(q)&&HARPS.some(x=>x.id===q[0])&&q[0]!='admin'&&q[0]!='rusty').map(q=>[q[0],ENCH[q[1]]?q[1]:'']);
+ return {m:n(o.m,1e9),f,h,e:n(o.e,99),x:n(o.x,99)}}
+function trName(k){const p=trPeer(k);return p?cln((p.presence||{}).nm,16)||'Diver':'Diver'}
+function trOpen(){if(cur!='trade'){if(cur!='online'){NET.from=cur;NET.fromMode=mode;if(mode=='dive')mode='paused'}}trK='';rTrade();show('trade')}
+function trEnd(msg){if(TR)TR.st='end';NET.lp='';const was=cur=='trade';TR=null;trMsg='';if(msg)say(msg,2600);if(was){rOnl();show('online')}}
+function trApply(t){if(!TR||(S.trd||[]).includes(TR.id))return;const mine=trOf(),their=trClean(t.of);TR.fo=mine;
+ if(mine.m>S.money||mine.e>(S.relE|0)||mine.x>(S.relX|0)||TR.hi.some(id=>!S.hs.includes(id)||id==S.he))return trEnd('Trade failed: your offer changed.');
+ S.money-=mine.m;S.relE=(S.relE|0)-mine.e;S.relX=(S.relX|0)-mine.x;
+ TR.fi.slice().sort((a,b)=>b-a).forEach(i=>S.bag.splice(i,1));
+ for(const id of TR.hi){S.hs=S.hs.filter(x=>x!==id);delete S.ench[id]}
+ S.money+=their.m;S.relE=(S.relE|0)+their.e;S.relX=(S.relX|0)+their.x;let extra=0;
+ for(const q of their.f){S.bag.push(Object.assign({},q));const nn=F[q.i].n;if(!S.idx[nn])S.idx[nn]={n:1,big:0}}
+ for(const [id,en] of their.h){if(S.hs.includes(id)){extra+=Math.round((HARPS.find(x=>x.id==id).p||0)/2)}else{S.hs.push(id);if(en)S.ench[id]=en}}
+ S.money+=extra;S.trd=(S.trd||[]).concat(TR.id).slice(-40);save();SFX.chest();
+ banner('TRADE DONE','with '+trName(TR.w));if(extra)say('You already had one of those rods, so you got '+fmt(extra)+' for it.',3500);
+ TR.st='done';TR.doneAt=Date.now();NET.lp='';if(mode=='dock')hubHud();rTrade()}
+function trTick(){const me=myPeer();
+ if(!TR){const inv=$('#trinv');let ask=null;if(svOn()&&NET.room&&me)for(const p of peerList()){const t=(p.presence||{}).tr;if(!p.sameTab&&t&&t.st=='ask'&&t.w===me&&typeof t.id=='string'&&!trDis.has(t.id)){ask=[p,t];break}}
+  if(inv){if(ask&&mode!='menu'){const k=ask[1].id;if(inv.dataset.k!==k){inv.dataset.k=k;inv.innerHTML='<span></span><button data-a="tyes" class="main">OPEN</button><button data-a="tno">NO</button>';inv.firstChild.textContent=(cln(ask[0].presence.nm,16)||'Diver')+' wants to trade!';inv.dataset.p=ask[0].peer;SFX.ui&&SFX.ui()}inv.style.display='flex'}else{inv.style.display='none';inv.dataset.k=''}}return}
+ const inv=$('#trinv');if(inv)inv.style.display='none';if(TR.st=='no')return;
+ if(TR.st=='done'){if(Date.now()-TR.doneAt>4000)trEnd('');return}
+ const t=trTheir();if(!t){if(TR.st!='ask'&&++trMiss>8)return trEnd(trName(TR.w)+' left the trade.');if(TR.st=='ask'&&!trPeer(TR.w))return trEnd('That diver left.')}else trMiss=0;
+ if(t&&t.st=='no')return trEnd(trName(TR.w)+(TR.st=='ask'?' said no to the trade.':' cancelled the trade.'));
+ if(t&&TR.st=='ask'&&(t.st=='open'||t.st=='done')){TR.st='open';SFX.click()}
+ if(t&&TR.st=='open'){const th=trHash(trClean(t.of));
+  if(TR.ok&&TR.sn!==th){TR.ok=0;TR.sn='';trMsg='They changed their offer. Check it, then accept again.'}
+  if(TR.ok&&t.ok&&TR.sn===th&&t.sn===trHash(trOf()))trApply(t)}
+ const k=JSON.stringify(t)+JSON.stringify(trPub())+trMsg;if(k!==trK&&cur=='trade'){trK=k;rTrade()}}
+function trTile(x,a,v,extra){const col=RT[x.r][1];return`<button class="tile" data-a="${a}" data-v="${v}" style="border-bottom-color:${col}!important"${a?'':' disabled'}><span class="nm" style="${x.ec?'color:'+x.ec:''}">${x.n}</span><img src="${x.img}" alt=""><span class="ct">${extra||''}</span>${x.mu?`<span class="mu" style="background:${MUT[x.mu][2]}"></span>`:''}</button>`}
+const trFx=q=>{const s=F[q.i];return {n:(q.mu?MUT[q.mu][0]+' ':'')+s.n,r:rar(s),img:fishTile(s,q.mu),mu:q.mu}};
+const trHx=(id,en)=>{const h=HARPS.find(x=>x.id==id);return {n:h.n,r:h.r,img:harpImg(h),ec:en&&ENCH[en]?ENCH[en][2]:''}};
+function trList(o,mine){let h='';
+ h+=`<div class="tline"><span class="lab2">MONEY</span>${mine?`<input id="tmon" inputmode="numeric" maxlength="10" value="${o.m||''}" placeholder="0"><button data-a="tmset">SET</button>`:'<b>'+fmt(o.m)+'</b>'}</div>`;
+ const rl=(k,n,c)=>`<div class="tline"><span class="lab2" style="color:${c}">${n}</span><b>${o[k]}</b>${mine?`<button data-a="trel" data-v="${k}-">-</button><button data-a="trel" data-v="${k}+">+</button>`:''}</div>`;
+ h+=rl('e','ENCHANT RELICS','#c07aff')+rl('x','EMPEROR RELICS','#ffd54a');
+ const tiles=[];o.f.forEach((q,j)=>tiles.push(trTile(trFx(q),mine?'tfish':'',mine?TR.fi[j]:'',fmt(q.v))));o.h.forEach(([id,en])=>tiles.push(trTile(trHx(id,en),mine?'trod':'',mine?id:'',en&&ENCH[en]?ENCH[en][0]:'')));
+ h+=`<div class="tgrid">${tiles.join('')||'<p class="dim">No fish or rods.</p>'}</div>`;return h}
+function rTrade(){const el=$('#trade');if(!el)return;if(!TR){el.innerHTML='';return}const nm=trName(TR.w),t=trTheir();let h=`<div class="box trd"><h2>TRADE WITH ${nm.toUpperCase().replace(/[<>&"]/g,'')}</h2>`;
+ if(TR.st=='ask'){h+=`<p class="say">Waiting for ${'<span id="tnm"></span>'} to accept...</p><div class="bar"><button data-a="tx">CANCEL</button></div></div>`;el.innerHTML=h;$('#tnm').textContent=nm;return}
+ if(TR.st=='done'){el.innerHTML=h+'<p class="say">Trade done! Check your bag.</p><div class="bar"><button data-a="tx">CLOSE</button></div></div>';return}
+ const mine=trOf(),their=t?trClean(t.of):{m:0,f:[],h:[],e:0,x:0};
+ const st=trMsg||(TR.ok&&t&&t.ok?'Swapping...':TR.ok?'You accepted. Waiting for them...':t&&t.ok?'They accepted! Press ACCEPT to swap.':'Pick what to give. When you are both happy, both press ACCEPT.');
+ const fl=S.bag.map((q,i)=>[q,i]).filter(([q,i])=>!TR.fi.includes(i)&&!q.fav).sort((a,b)=>b[0].v-a[0].v).slice(0,40);
+ const rl=HARPS.filter(x=>S.hs.includes(x.id)&&x.id!=S.he&&x.id!='rusty'&&x.id!='admin'&&!TR.hi.includes(x.id));
+ h+=`<p class="say" id="tst">${st}</p><div class="tcols"><div class="tcol"><h3>YOU GIVE</h3>${trList(mine,1)}<h3>TAP TO ADD</h3><div class="tgrid">${fl.map(([q,i])=>trTile(trFx(q),'tadd','f'+i,fmt(q.v))).join('')}${rl.map(x=>trTile(trHx(x.id,S.ench[x.id]),'tadd','h'+x.id,S.ench[x.id]?ENCH[S.ench[x.id]][0]:'')).join('')}</div><p class="dim">Up to ${TRMAXF} fish and ${TRMAXH} rods. Your equipped rod and favourite fish can't be traded.</p></div>
+ <div class="tcol"><h3>THEY GIVE ${t&&t.ok?'<span class="ok">ACCEPTED</span>':''}</h3>${trList(their,0)}</div></div>
+ <div class="bar"><button data-a="tok" class="main"${TR.ok?' disabled':''}>${TR.ok?'ACCEPTED':'ACCEPT'}</button><button data-a="tx">CANCEL</button></div></div>`;
+ const sc=el.querySelector('.tcols'),top=sc?sc.scrollTop:0,ti=$('#tmon'),tf=ti&&document.activeElement===ti,tv=ti&&ti.value;el.innerHTML=h;const sc2=el.querySelector('.tcols');if(sc2)sc2.scrollTop=top;if(tf){const n=$('#tmon');if(n){n.value=tv;n.focus()}}}
+function trChg(){if(!TR||TR.st!='open')return;if(TR.ok){TR.ok=0;TR.sn=''}TR.ok=0;TR.sn='';trMsg='';NET.lp='';rTrade()}
+
+function accRow(){const e=DD_FB.acct.email();if(e)setTimeout(()=>{const x=$('#oaem');if(x)x.textContent=e},0);return e?'<div class="orow"><span class="lab2">ACCOUNT</span><span class="snm" id="oaem"></span><button data-a="aout">LOG OUT</button></div><p class="dim" id="oamsg">Logged in. Log in with the same email on any device to be the same diver.</p>':'<div class="orow"><span class="lab2">ACCOUNT</span><input id="oaem" type="email" maxlength="80" placeholder="Email" autocomplete="username"><input id="oapw" type="password" maxlength="64" placeholder="Password (6+ letters)" autocomplete="current-password"></div><div class="orow"><button data-a="anew" class="main">CREATE ACCOUNT</button><button data-a="alog">LOG IN</button><button data-a="arst">FORGOT PASSWORD</button></div><p class="dim" id="oamsg">Make an account so your player ID never changes. On other devices, press LOG IN.</p>'}
+function accDo(k){const m=$('#oamsg'),em=(($('#oaem')||{}).value||'').trim(),pw=($('#oapw')||{}).value||'';const show=t=>{const g=$('#oamsg');if(g)g.textContent=t};
+ if(k!='logout'&&!em)return show('Type your email first.');if((k=='create'||k=='login')&&pw.length<6)return show('Password needs at least 6 characters.');
+ show('Working...');DD_FB.acct[k](em,pw).then(t=>{if(k=='create'){rOnl()}show(t)},t=>show(String(t)))}
 function rOnl(){$('#online').innerHTML=`<div class="box"><h2>ONLINE</h2><p class="acc" id="oacc"></p>
  <div class="orow"><span class="lab2">DIVER NAME</span><input id="onick" maxlength="16" autocomplete="off"><button data-a="onick">SAVE</button>${ACC.id?'<button data-a="ocopy">COPY ID</button>':''}${ACC.st!='cloud'?'<button data-a="signin" class="main">SIGN IN</button>':''}</div>
- <div class="orow"><span class="lab2">SERVER</span><span id="osv" class="snm"></span><button data-a="sswitch">SWITCH SERVER</button></div><div class="ocols"><div class="ocol"><h3 id="ophd">DIVERS ONLINE</h3><div class="ol" id="oppl"></div></div>
+ ${window.DD_FB&&DD_FB.acct?accRow():''}<div class="orow"><span class="lab2">SERVER</span><span id="osv" class="snm"></span><button data-a="sswitch">SWITCH SERVER</button></div><div class="ocols"><div class="ocol"><h3 id="ophd">DIVERS ONLINE</h3><div class="ol" id="oppl"></div></div>
  <div class="ocol"><h3>LEADERBOARD</h3><div class="otabs">${LBT.map(([k,n])=>`<button data-a="otab" data-v="${k}" class="${NET.tab==k?'on2':''}">${n}</button>`).join('')}</div><div class="ol" id="olb"></div></div>
  <div class="ocol"><h3>CHAT</h3><div class="ol" id="ochat"></div><div class="orow"><input id="ocin" maxlength="90" placeholder="Say something..." autocomplete="off"><button data-a="osend">SEND</button></div></div></div>
  <div class="bar"><button data-a="onx">BACK</button>${ACC.own?'<button data-a="oclr">CLEAR ALL CHAT</button>':''}</div></div>`;$('#onick').value=nick();NET.dirty=0;onlRender()}
@@ -2201,7 +2307,7 @@ function onlRender(){const ac=$('#oacc');if(!ac)return;
   'Signed in'+(ACC.name?' as '+ACC.name:'')+'. Your player ID: '+ACC.id+'. '+(ACC.st=='cloud'?'Cloud save on. ':'Progress saves on this device. ')+(NET.room?(NET.con?'Live room connected. ':'Connecting to the live room... '):'Live room not available for this visitor. ')+(NET.canW===false||NET.lbNo||NET.chNo?'Your scores and saved chat are not posted: the game server turned them down.':'')+(window.DD_FB&&DD_FB.err?' PROBLEM: '+DD_FB.err:'');
  const pl=$('#oppl'),ps=peerList();pl.textContent='';$('#ophd').textContent='DIVERS ON SERVER'+(NET.room&&svOn()?' ('+ps.length+')':'');const so=$('#osv');if(so)so.textContent=svName(NET.sv);
  if(!svOn())pl.appendChild(oNote('You are playing offline. Switch to a server to see other divers.'));else if(!NET.room){pl.appendChild(oNote('Live divers show up when you are connected to the live room.'));const rec=NET.lb.filter(e=>Date.now()-e.ts<5*60000);if(rec.length){pl.appendChild(oNote('Recently active:'));for(const e of rec)pl.appendChild(oRow(e.nm,'LV '+e.lv))}}
- else for(const p of ps){const q=p.presence||{},me=p.isMe&&p.sameTab||(ACC.id&&p.by===ACC.id),own=p.by&&p.by===NET.ownerId,d=pNum(q.d),zz=d!=null?ZONES[zoneOf(d)].n:'';{const r=oRow((me?nick()+' (you)':cln(q.nm,16)||'Diver')+(own?' (OWNER)':p.by&&NET.admins.has(p.by)?' (ADMIN)':''),q.m=='dive'?(d||0)+'m':q.m=='dock'?'On the dock':'Title screen',me?'me':own?'adm':'');if(ACC.own&&p.by&&!me&&p.by!==ACC.id)r.appendChild(admBtn(p.by));pl.appendChild(r)}}
+ else for(const p of ps){const q=p.presence||{},me=p.isMe&&p.sameTab||(ACC.id&&p.by===ACC.id),own=p.by&&p.by===NET.ownerId,d=pNum(q.d),zz=d!=null?ZONES[zoneOf(d)].n:'';{const r=oRow((me?nick()+' (you)':cln(q.nm,16)||'Diver')+(own?' (OWNER)':p.by&&NET.admins.has(p.by)?' (ADMIN)':''),q.m=='dive'?(d||0)+'m':q.m=='dock'?'On the dock':'Title screen',me?'me':own?'adm':'');if(!me&&!p.sameTab&&p.by!==ACC.id){const tb=document.createElement('button');tb.textContent='TRADE';tb.title='Trade with this diver';tb.className='ox ot';tb.dataset.a='trq';tb.dataset.v=p.peer;r.appendChild(tb)}if(ACC.own&&p.by&&!me&&p.by!==ACC.id)r.appendChild(admBtn(p.by));pl.appendChild(r)}}
  const lb=$('#olb');lb.textContent='';if(!NET.db)lb.appendChild(oNote(ACC.u?'Leaderboard unavailable right now.':'Sign in to see the leaderboard.'));else{const f=NET.tab,sv=e=>f=='kg'&&e.kg===-1?Infinity:e[f],L=NET.lb.slice().sort((a,b)=>sv(b)-sv(a)).slice(0,25);if(!L.length)lb.appendChild(oNote('No scores yet. Be the first!'));
   L.forEach((e,i)=>{const v=f=='maxM'?e.maxM+'m':f=='earned'?fmt(e.earned):f=='kg'?fmtKg(e.kg):String(e.caught),r=oRow((i+1)+'. '+e.nm+(e.id===NET.ownerId?' (OWNER)':NET.admins.has(e.id)?' (ADMIN)':''),v,e.id===ACC.id?'me':e.id===NET.ownerId?'adm':'');if(ACC.own&&e.id!==ACC.id){r.appendChild(admBtn(e.id));const x=document.createElement('button');x.textContent='X';x.title='Remove from leaderboard';x.className='ox';x.dataset.a='olbx';x.dataset.v=e.id;r.appendChild(x)}lb.appendChild(r)})}
  const ch=$('#ochat'),atB=ch.scrollTop+ch.clientHeight>=ch.scrollHeight-8;ch.textContent='';if(!NET.chat.some(m=>m.sv===NET.sv))ch.appendChild(oNote(netCanChat()?'No messages yet. Say hi!':!svOn()?'Join a server to chat.':'Chat needs sign-in.'));for(const m of NET.chat.filter(m=>m.sv===NET.sv).slice(-50)){const d=document.createElement('div'),b=document.createElement('b');b.textContent=m.nm+': ';b.className=m.own?'own':m.id===NET.ownerId?'adm':'';d.append(b,document.createTextNode(m.t));d.className='cm';ch.appendChild(d)}if(atB)ch.scrollTop=1e9;
@@ -2210,7 +2316,7 @@ function onlRender(){const ac=$('#oacc');if(!ac)return;
 async function signIn(){if(ITCH){ACC.st='local';return}let done=0;const to=setTimeout(()=>{if(!done){ACC.st='local';acctLine()}},10000);
  try{const u=window.claude&&window.claude.use?await window.claude.use('user'):null;if(!u){ACC.st='local';return}ACC.u=u;ACC.own=!!(await u.isOwner());try{admOwn()}catch(e){}ACC.id=await u.id();try{const me=await u.me();ACC.name=(me&&me.name)||''}catch(e){}
   const db=ACC.id?await window.claude.use('db'):null;if(db){const ref=db.collection('data/users/'+ACC.id).doc('save'),sn=await ref.get();ACC.ref=ref;ACC.st='cloud';
-   if(sn.exists){const d=sn.data()||{};if(typeof d.s=='string'&&(d.ts||0)>(S.ts||0)&&mode=='menu'){try{norm(JSON.parse(d.s));save();ACC.dirty=0;rMenu();say('Cloud save loaded.')}catch(e){}}}else ACC.dirty=1}else ACC.st='local'}
+   if(sn.exists){const d=sn.data()||{};if(typeof d.s=='string'&&((d.ts||0)>(S.ts||0)||window.DD_FB&&DD_FB.pull&&DD_FB.pull())&&mode=='menu'){try{norm(JSON.parse(d.s));save();ACC.dirty=0;rMenu();say('Cloud save loaded.')}catch(e){}}}else ACC.dirty=1}else ACC.st='local'}
  catch(e){ACC.st='local'}finally{done=1;clearTimeout(to);if(cur=='menu')rMenu();acctLine();netInit().then(()=>{if(cur=='online')rOnl();if(cur=='menu')rMenu();if(cur=='srv')rSrv(NET.sst||'pick')})}}
 setInterval(()=>{if(!ACC.ref||!ACC.dirty||ACC.busy)return;ACC.dirty=0;ACC.busy=1;ACC.ref.set({s:JSON.stringify(S),ts:S.ts||Date.now()}).catch(e=>{if(e&&e.code=='invalid_argument'){ACC.ref=null;ACC.st='local';acctLine()}else ACC.dirty=1}).finally(()=>ACC.busy=0)},5000);
 window.claude?.hot?.snapshot?.(()=>S);

@@ -11,10 +11,11 @@ Setup takes about 10 minutes and needs a Google account.
 
 ## 2. Turn on anonymous sign-in
 
-Players don't make accounts. Each browser gets its own player automatically.
+Each browser gets its own player automatically. Players can also make an email account to keep the same player on every device.
 
 1. In the left menu, open **Build > Authentication** and click **Get started**.
 2. On the **Sign-in method** tab, click **Anonymous**, switch it on, and click **Save**.
+3. Still on **Sign-in method**, click **Add new provider**, pick **Email/Password**, switch on the first toggle, and click **Save**. This lets players make an account so their player ID stays the same on every device.
 
 ## 3. Create the Realtime Database
 
@@ -50,7 +51,9 @@ These values are safe to publish: Firebase web settings are meant to be public. 
 3. Press **O** to open the Online panel, then **COPY ID**.
 4. Paste that ID into the file between the quotes of `ownerUid: ""`, and save.
 
-Your player ID belongs to this browser. If you clear its site data, or play on another device, you get a new ID. Do steps 5 and 6 again with the new ID to stay the owner.
+To keep that ID for good, make an account: in the Online panel, type an email and a password next to **ACCOUNT** and press **CREATE ACCOUNT**. Your ID doesn't change when you do this. On any other device, or after your browser forgets you, press **LOG IN** with the same email and password and you are the same player again, owner powers included.
+
+Without an account, the ID belongs to this browser only: clearing its site data or switching device gives you a new ID.
 
 ## 6. Publish the security rules
 
@@ -74,6 +77,8 @@ The rules make sure that:
 - **PLAY** asks for a diver name, then shows the server list (Sunlit Shallows, Coral Reef and the rest, up to 20 divers each), plus an option to play offline.
 - Press **C** to chat and **O** for the Online panel: divers on your server, the leaderboard, chat, and your player ID.
 - Other divers appear as ghost divers with name tags, on the dock and underwater.
+- **TRADE** next to a diver in the Online panel sends them a trade request. Both players pick money, fish, rods (with their enchant) and relics, and the swap happens when both press **ACCEPT**.
+- **ACCOUNT** in the Online panel: create an account, log in, log out.
 - Saves go to the cloud and also stay in the browser.
 - As owner, you get **ADMIN +/−** buttons next to players and leaderboard entries, an **X** to remove leaderboard entries, and **CLEAR ALL CHAT**. Admins get the Admin Panel and the Admin Rod.
 
