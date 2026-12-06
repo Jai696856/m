@@ -10,7 +10,7 @@ window.DD_FB = {
   databaseURL: "https://multiplayer-dive-default-rtdb.firebaseio.com",
   projectId: "multiplayer-dive",
   appId: "1:33550350539:web:862b8961e1e8ba9f12434e",
-  ownerUid: "hS7DvIzYI9dHPWI8KPNz3ngYra63"   /* your player ID: gives you the owner powers (admin, moderation) */
+  ownerUid: "S7d6S7UhUeO5XNmJ9YhubrcOj9F2,hS7DvIzYI9dHPWI8KPNz3ngYra63"   /* your player ID: gives you the owner powers (admin, moderation) */
 };
 </script>
 <meta charset="utf-8">
@@ -350,7 +350,7 @@ function room(uid){
 window.DD_FB.on=1;
 window.claude={use:function(n){
  return init().then(function(uid){
-  if(n=='user')return {isOwner:function(){return Promise.resolve(!!C.ownerUid&&C.ownerUid===uid)},id:function(){return Promise.resolve(uid)},me:function(){return Promise.resolve({name:''})},can:function(){return Promise.resolve(true)}};
+  if(n=='user')return {isOwner:function(){return Promise.resolve(String(C.ownerUid||'').split(',').map(function(x){return x.trim()}).indexOf(uid)>=0)},id:function(){return Promise.resolve(uid)},me:function(){return Promise.resolve({name:''})},can:function(){return Promise.resolve(true)}};
   if(n=='db')return DB;
   if(n=='room')return room(uid);
   return null;
